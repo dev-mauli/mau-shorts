@@ -1,0 +1,4 @@
+# Dev Mauli: Published Shorts
+
+- 2026-11-30 | Binary search (1 in a billion in ~30 steps) + the (low + high) / 2 overflow bug | algorithms | Find 1 in a Billion in 30 Steps #shorts | https://www.youtube.com/shorts/k-JP4P9mPsA | tags 6, hashtags 6
+- 2026-12-01 | What happens when you type a URL (DNS, TCP 3-way handshake, TLS, GET/200, DOM/layout/paint) + HTTP/3 runs on QUIC over UDP | backend | What Really Happens When You Hit Enter #shorts | https://www.youtube.com/shorts/C-wbmgOZPRc | tags 7, hashtags 5
