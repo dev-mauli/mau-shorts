@@ -7,7 +7,9 @@ export const P = {
   sea: '#9DB4B0', seaDark: '#86A09B', land: '#DCC9A0', forest: '#7E8B5A', skin: '#E3B98F', edge: '#F7EFDC',
   royal: '#3D5A80', green: '#4F6D4A', wine: '#7A2E3A', stone: '#B9A98C', stoneDark: '#9C8C70', sky: '#E7D7AE',
 };
-const SERIF = 'Caladea';
+// Myth Mau is in Hindi: every label/ribbon/slip/caption uses Noto Sans Devanagari (never let Devanagari fall back)
+export const DEVA = 'NotoDeva';
+const SERIF = "NotoDeva, Caladea";
 
 // ═════════════════════════ CUT PAPER ═════════════════════════
 /** draw a path as a piece of cut paper: soft shadow, light paper edge, then the fill. path() builds the path. */
@@ -59,7 +61,7 @@ export function dashedRoute(pts, p = 1) {
 }
 export function compass(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); circle(0, 0, 110, 'rgba(233,220,188,0.9)'); ctx.strokeStyle = P.ink; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, 110, 0, TAU); ctx.stroke(); for (let i = 0; i < 4; i++) { ctx.save(); ctx.rotate(i * Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, -100); ctx.lineTo(18, 0); ctx.lineTo(-18, 0); ctx.closePath(); ctx.fillStyle = i ? P.ink : P.crimson; ctx.fill(); ctx.restore(); } ctx.font = `700 40px ${SERIF}`; ctx.fillStyle = P.ink; ctx.textAlign = 'center'; ctx.fillText('N', 0, -120); ctx.restore(); }
 /** ink map label (small caps serif) */
-export function label(text, x, y, size = 36, color = P.ink) { ctx.font = `700 ${size}px ${SERIF}`; ctx.letterSpacing = '4px'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = color; ctx.fillText(text, x, y); ctx.letterSpacing = '0px'; }
+export function label(text, x, y, size = 36, color = P.ink) { ctx.font = `700 ${size}px ${SERIF}`; ctx.letterSpacing = '0px'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = color; ctx.fillText(text, x, y); ctx.letterSpacing = '0px'; }
 
 // ═════════════════════════ PEOPLE: paper cut-outs ═════════════════════════
 /** a paper figure standing on (x, y). o = { h (default 640), dir, role: 'king'|'queen'|'sailor'|'scholar'|'guard'|'merchant'|'worker', walk, arm (deg raise of front arm) } */
@@ -137,10 +139,10 @@ export function timeline(years, x, y, w, p = 0, active = -1) {
   const mx = x + w * clamp(p); cut(P_poly([[mx, y - 26], [mx - 26, y - 70], [mx + 26, y - 70]]), P.crimson, { shadow: 0.5, edge: 4 });
 }
 /** a pinned paper slip with a few words (for names, places, numbers) */
-export function slip(text, x, y, sc = 1, rot = -0.03, size = 54) { if (sc <= 0) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc); ctx.font = `700 ${size}px ${SERIF}`; const w = ctx.measureText(text).width + 70; cut(P_rr(-w / 2, -size * 0.8, w, size * 1.6, 4), P.edge); ctx.fillStyle = P.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, 4); circle(0, -size * 0.8 + 6, 10, P.crimson); ctx.restore(); }
+export function slip(text, x, y, sc = 1, rot = -0.03, size = 54) { if (sc <= 0) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc); ctx.font = `700 ${size}px ${SERIF}`; const w = ctx.measureText(text).width + 70; cut(P_rr(-w / 2, -size * 0.8, w, size * 1.6, 4), P.edge); ctx.fillStyle = P.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, 4); circle(-w / 2 + 16, -size * 0.8 + 16, 9, P.crimson); ctx.restore(); }
 
 // ═════════════════════════ CAPTION LOOK ═════════════════════════
-export const CAPLOOK = { font: `700 88px ${SERIF}`, y: 1640, maxW: 940, fg: P.ink, hi: P.crimson };
+export const CAPLOOK = { font: `800 84px ${SERIF}`, y: 1640, maxW: 940, fg: P.ink, hi: P.crimson };
 /** caption on a torn paper strip */
 export function captionStrip(words, x, y, sc = 1, look = CAPLOOK) {
   ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.font = look.font; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
@@ -352,5 +354,194 @@ export function parvati(o) {
   for (const k of [-1, 1]) circle(k * 70, -755, 9, M.gold);
   // front arm reaching
   ctx.save(); ctx.translate(70, -640); ctx.rotate(rd(lerp(-10, -58, clamp(o.reach || 0)))); cut(P_rr(-20, 0, 40, 290, 20), skin, { shadow: 0.5, edge: 4 }); for (let i = 0; i < 3; i++) { rr(-22, 220 + i * 14, 44, 8, 4); ctx.fillStyle = M.gold; ctx.fill(); } cut(P_circ(0, 300, 30), skin, { shadow: 0.3, edge: 3 }); ctx.restore();
+  ctx.restore();
+}
+
+// ═════════════════════════════════════════════════════════════════════════════════════════════
+// MYTH MAU KIT, run 2 (Nachiketa, Katha Upanishad): a boy, a rishi, cows, Yama, the gate of Yamaloka,
+// havan kund, diya, horse, palace, gold coins. Dignified simple faces; no fear imagery on deities.
+// ═════════════════════════════════════════════════════════════════════════════════════════════
+Object.assign(M, { yama: '#3E5577', yamaShade: '#31445F', yamaRobe: '#7A1F2B', stoneNight: '#2A2D52', stoneNight2: '#363A66', beard: '#EDE6D8', cowOld: '#B7AC9C', cowOldShade: '#958A7B', earth: '#5A4232', earthDark: '#43301F' });
+function face(cx, cy, r, mood = 'calm', ink = M.hair) {
+  ctx.save(); ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = Math.max(3, r * 0.07); ctx.lineCap = 'round';
+  for (const k of [-1, 1]) {
+    if (mood === 'closed') { ctx.beginPath(); ctx.arc(cx + k * r * 0.36, cy - r * 0.02, r * 0.16, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); }
+    else circle(cx + k * r * 0.36, cy - r * 0.05, r * 0.085, ink);
+    ctx.beginPath();
+    if (mood === 'angry') { ctx.moveTo(cx + k * r * 0.55, cy - r * 0.34); ctx.lineTo(cx + k * r * 0.16, cy - r * 0.2); }
+    else if (mood === 'ask') { ctx.moveTo(cx + k * r * 0.56, cy - r * 0.26); ctx.quadraticCurveTo(cx + k * r * 0.36, cy - r * 0.44, cx + k * r * 0.16, cy - r * 0.3); }
+    else { ctx.arc(cx + k * r * 0.36, cy - r * 0.14, r * 0.2, 1.25 * Math.PI, 1.75 * Math.PI); }
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  if (mood === 'angry') { ctx.moveTo(cx - r * 0.2, cy + r * 0.42); ctx.quadraticCurveTo(cx, cy + r * 0.32, cx + r * 0.2, cy + r * 0.42); }
+  else if (mood === 'ask') { ctx.arc(cx, cy + r * 0.4, r * 0.1, 0, TAU); }
+  else { ctx.arc(cx, cy + r * 0.22, r * 0.24, 0.22 * Math.PI, 0.78 * Math.PI); }
+  ctx.strokeStyle = '#7A4A40'; ctx.stroke(); ctx.restore();
+}
+/** Nachiketa: a young boy in a saffron dhoti, sacred thread, small shikha. o = { x, y (feet), h (default 520), dir,
+ *  arm (deg the front arm lifts), seated, namaste, walk (phase), mood 'calm'|'ask'|'closed', glow 0..1 (light in the chest) } */
+export function boy(o) {
+  const h = o.h || 520, s = h / 640, d = o.dir || 1, skin = M.skinWarm, wk = o.walk != null ? Math.sin(o.walk) : 0, t = o.t || 0;
+  ctx.save(); ctx.translate(o.x, o.y); ctx.scale(s * d, s);
+  if (o.seated) {
+    cut(() => { ctx.beginPath(); ctx.ellipse(0, -60, 190, 62, 0, 0, TAU); }, M.saffron, { shadow: 0.6, edge: 5 });
+    cut(() => { ctx.beginPath(); ctx.ellipse(-120, -40, 46, 26, 0, 0, TAU); ctx.ellipse(120, -40, 46, 26, 0, 0, TAU); }, skin, { shadow: 0.3, edge: 3 });
+    ctx.translate(0, 170);
+  } else {
+    for (const k of [-1, 1]) cut(P_poly([[k * 26 - 18, -230], [k * 26 + 18, -230], [k * 26 + 15 + k * wk * 26, 0], [k * 26 - 15 + k * wk * 26, 0]]), skin, { shadow: 0.5, edge: 4 });
+    cut(P_poly([[-88, -330], [88, -330], [100, -150], [30, -120], [0, -170], [-30, -120], [-100, -150]]), M.saffron);
+    rr(-88, -338, 176, 22, 8); ctx.fillStyle = M.crimson; ctx.fill();
+  }
+  // back arm
+  if (!o.namaste) cut(() => { ctx.beginPath(); ctx.save(); ctx.translate(-62, -450); ctx.rotate(rd(12 - wk * 16)); ctx.roundRect(-17, 0, 34, 190, 17); ctx.restore(); }, skin, { shadow: 0.5, edge: 4 });
+  // torso
+  cut(P_rr(-78, -480, 156, 160, 36), skin);
+  ctx.strokeStyle = '#F7F2E6'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-50, -478); ctx.lineTo(62, -330); ctx.stroke();   // sacred thread
+  if ((o.glow || 0) > 0) { sunburst(0, -400, 90, t, o.glow, M.marigold, M.saffron, 14); cut(() => { ctx.beginPath(); ctx.moveTo(0, -440 - 30 * o.glow); ctx.quadraticCurveTo(22, -405, 0, -385); ctx.quadraticCurveTo(-22, -405, 0, -440 - 30 * o.glow); }, '#FFE9A8', { shadow: 0, edge: 2 }); }
+  // neck + head
+  cut(P_rr(-20, -515, 40, 46, 12), skin, { shadow: 0.2, edge: 3 });
+  cut(P_circ(0, -575, 70), skin);
+  ctx.fillStyle = M.hair; ctx.beginPath(); ctx.arc(0, -585, 72, Math.PI * 1.02, Math.PI * 1.98); ctx.quadraticCurveTo(10, -610, -72, -590); ctx.fill();
+  cut(() => { ctx.beginPath(); ctx.moveTo(-28, -650); ctx.quadraticCurveTo(-70, -700, -40, -730); ctx.quadraticCurveTo(-30, -690, -8, -652); ctx.closePath(); }, M.hair, { shadow: 0.3, edge: 3 });   // shikha
+  ctx.fillStyle = M.crimson; ctx.beginPath(); ctx.ellipse(0, -610, 4, 10, 0, 0, TAU); ctx.fill();   // tilak
+  face(10, -568, 60, o.mood || 'calm');
+  // front arm
+  if (o.namaste) { for (const k of [-1, 1]) { cut(P_poly([[k * 62, -470], [k * 92, -460], [k * 84, -350], [k * 56, -352]]), skin, { shadow: 0.4, edge: 4 }); cut(P_poly([[k * 84, -362], [k * 60, -340], [k * 8, -392], [k * 18, -418]]), skin, { shadow: 0.4, edge: 4 }); } cut(P_poly([[-14, -380], [14, -380], [10, -470], [0, -482], [-10, -470]]), skin, { shadow: 0.3, edge: 3 }); }
+  else cut(() => { ctx.beginPath(); ctx.save(); ctx.translate(58, -450); ctx.rotate(rd(-(o.arm || 0) - 12 + wk * 16)); ctx.roundRect(-17, 0, 34, 190, 17); ctx.restore(); }, skin, { shadow: 0.5, edge: 4 });
+  ctx.restore();
+}
+/** a rishi: long saffron robe, white beard, top-knot, rudraksha. o = { x, y (feet), h (default 820), dir, arm (deg), mood, pointing } */
+export function rishi(o) {
+  const h = o.h || 820, s = h / 820, d = o.dir || 1, skin = '#D7A27C';
+  ctx.save(); ctx.translate(o.x, o.y); ctx.scale(s * d, s);
+  cut(() => { ctx.beginPath(); ctx.save(); ctx.translate(-80, -600); ctx.rotate(rd(10)); ctx.roundRect(-24, 0, 48, 280, 24); ctx.restore(); }, M.saffron, { shadow: 0.5, edge: 4 });
+  cut(P_poly([[-100, -620], [100, -620], [150, 0], [-150, 0]]), M.saffron);
+  cut(P_poly([[-100, -620], [10, -620], [120, -200], [70, -180]]), '#F4EEDC', { shadow: 0.4, edge: 4 });     // white angavastram
+  rr(-150, -20, 300, 20, 6); ctx.fillStyle = M.crimson; ctx.fill();
+  for (let i = 0; i <= 12; i++) { const a = Math.PI * (0.18 + 0.64 * i / 12); circle(Math.cos(a) * 80, -640 + Math.sin(a) * 120, 8, '#6B3A22'); }
+  cut(P_rr(-26, -670, 52, 50, 14), skin, { shadow: 0.3, edge: 3 });
+  cut(P_circ(0, -730, 78), skin);
+  // beard
+  cut(() => { ctx.beginPath(); ctx.moveTo(-66, -720); ctx.quadraticCurveTo(-70, -600, 0, -560); ctx.quadraticCurveTo(70, -600, 66, -720); ctx.quadraticCurveTo(0, -680, -66, -720); ctx.closePath(); }, M.beard, { shadow: 0.3, edge: 3 });
+  // hair + top knot
+  ctx.fillStyle = '#CFC8BC'; ctx.beginPath(); ctx.arc(0, -742, 80, Math.PI * 1.02, Math.PI * 1.98); ctx.quadraticCurveTo(0, -770, -80, -752); ctx.fill();
+  cut(P_circ(0, -830, 36), '#CFC8BC', { shadow: 0.3, edge: 3 });
+  ctx.strokeStyle = '#F4F1EA'; ctx.lineWidth = 5; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-36, -778 + i * 9); ctx.lineTo(36, -778 + i * 9); ctx.stroke(); }
+  face(8, -735, 66, o.mood || 'calm', '#3A2E28');
+  // front arm
+  ctx.save(); ctx.translate(80, -600); ctx.rotate(rd(-(o.arm || 0) - 8)); cut(P_rr(-24, 0, 48, 290, 24), M.saffron, { shadow: 0.5, edge: 4 }); cut(P_circ(0, 300, 28), skin, { shadow: 0.3, edge: 3 }); if (o.pointing) cut(P_rr(-8, 300, 16, 60, 8), skin, { shadow: 0, edge: 2 }); ctx.restore();
+  ctx.restore();
+}
+/** a cow in profile (cut paper). old = thin, grey, ribs and a bowed head. dir faces right by default */
+export function cow(x, y, s = 1, dir = 1, old = 1, walk = 0) {
+  const body = lerpColor('#E9DFCC', M.cowOld, old), shade = lerpColor('#CDBFA6', M.cowOldShade, old), wk = Math.sin(walk);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s * dir, s);
+  for (const [lx, ph] of [[-120, 0], [-80, 1], [90, 1], [130, 0]]) cut(P_rr(lx - 12 + (ph ? wk : -wk) * 14, -170, 24, 170, 10), shade, { shadow: 0.4, edge: 3 });
+  cut(() => { ctx.beginPath(); ctx.moveTo(-170, -270); ctx.quadraticCurveTo(-190, -200, -150, -160); ctx.lineTo(160, -160 - old * 0); ctx.quadraticCurveTo(200, -210, 170, -280); ctx.quadraticCurveTo(0, -300 + old * 25, -170, -270); ctx.closePath(); }, body, { shadow: 0.6, edge: 5 });
+  ctx.strokeStyle = 'rgba(62,44,30,0.4)'; ctx.lineWidth = 4; ctx.lineCap = 'round'; for (let i = 0; i < 4 * old; i++) { ctx.beginPath(); ctx.moveTo(-40 + i * 34, -260); ctx.quadraticCurveTo(-30 + i * 34, -210, -40 + i * 34, -175); ctx.stroke(); }
+  cut(() => { ctx.beginPath(); ctx.moveTo(-175, -255); ctx.quadraticCurveTo(-230, -230, -225, -140); ctx.lineTo(-215, -140); ctx.quadraticCurveTo(-215, -220, -170, -240); }, shade, { shadow: 0, edge: 2 });   // tail
+  ctx.save(); ctx.translate(170, -265); ctx.rotate(rd(20 + old * 18));
+  cut(P_rr(-10, -30, 120, 60, 26), body, { shadow: 0.4, edge: 4 }); cut(P_poly([[10, -28], [-12, -70], [22, -34]]), '#E6DCC4', { shadow: 0, edge: 2 }); circle(70, -8, 6, P.ink); ell(112, 4, 14, 18, '#C9A08A');
+  ctx.restore(); ctx.restore();
+}
+/** the gate of Yamaloka: dark stone arch with gold trim; open 0..1 swings the doors, light pours out */
+export function yamaGate(x, y, s = 1, open = 0, t = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (open > 0) sunburst(0, -420, 320, t, open, M.marigold, M.saffron, 20);
+  cut(() => { ctx.beginPath(); ctx.moveTo(-420, 0); ctx.lineTo(-420, -620); ctx.arc(0, -620, 420, Math.PI, TAU); ctx.lineTo(420, 0); ctx.lineTo(280, 0); ctx.lineTo(280, -600); ctx.arc(0, -600, 280, 0, Math.PI, true); ctx.lineTo(-280, 0); ctx.closePath(); }, M.stoneNight2, { shadow: 0.8, edge: 6 });
+  ctx.strokeStyle = M.gold; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(0, -620, 380, Math.PI, TAU); ctx.stroke();
+  for (let i = 0; i < 9; i++) { const a = Math.PI + i / 8 * Math.PI; circle(Math.cos(a) * 350, -620 + Math.sin(a) * 350, 10, M.gold); }
+  cut(P_circ(0, -1010, 40), M.gold, { shadow: 0.4, edge: 4 });
+  // doors
+  const dw = 280 * (1 - open);
+  const inner = () => { ctx.beginPath(); ctx.moveTo(-280, 0); ctx.lineTo(-280, -600); ctx.arc(0, -600, 280, Math.PI, TAU); ctx.lineTo(280, 0); ctx.closePath(); };
+  ctx.save(); inner(); ctx.clip(); ctx.fillStyle = open > 0 ? `rgba(255,226,150,${0.25 + 0.6 * open})` : '#14122E'; ctx.fillRect(-300, -900, 600, 900);
+  for (const k of [-1, 1]) { cut(P_rr(k > 0 ? 280 - dw : -280, -900, dw, 900, 0), '#4A2E2A', { shadow: 0.5, edge: 0 }); for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) circle(k > 0 ? 280 - dw * (0.3 + c * 0.4) : -280 + dw * (0.3 + c * 0.4), -720 + r * 170, 9, M.goldDeep); }
+  ctx.restore(); ctx.restore();
+}
+/** Yama, lord of dharma and death: dark blue-grey skin, crimson robe, tall gold crown, mace (gada) and noose (pasha).
+ *  Calm and dignified, never frightening. o = { x, y (feet), h (default 1000), dir, seated, bless 0..1 (raises the right hand) } */
+export function yama(o) {
+  const h = o.h || 1000, s = h / 1000, d = o.dir || 1, skin = M.yama;
+  ctx.save(); ctx.translate(o.x, o.y); ctx.scale(s * d, s);
+  // mace in the left hand (behind)
+  ctx.save(); ctx.translate(-235, -560); cut(P_rr(-12, 0, 24, 560, 8), M.goldDeep, { shadow: 0.5, edge: 4 }); cut(() => { ctx.beginPath(); ctx.ellipse(0, -60, 70, 90, 0, 0, TAU); }, M.gold, { shadow: 0.5, edge: 5 }); ctx.strokeStyle = M.goldDeep; ctx.lineWidth = 6; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.ellipse(0, -60, 70 - Math.abs(i) * 30, 90, 0, Math.PI * 0.5, Math.PI * 1.5, i > 0); ctx.stroke(); } cut(P_circ(0, -160, 16), M.gold, { shadow: 0.2, edge: 3 }); ctx.restore();
+  cut(() => { ctx.beginPath(); ctx.save(); ctx.translate(-120, -700); ctx.rotate(rd(42)); ctx.roundRect(-30, 0, 60, 190, 30); ctx.restore(); }, skin, { shadow: 0.5, edge: 4 });
+  cut(P_circ(-237, -545, 34), skin, { shadow: 0.3, edge: 3 });
+  // robe
+  cut(P_poly([[-130, -720], [130, -720], [200, 0], [-200, 0]]), M.yamaRobe);
+  cut(P_poly([[200, -20], [200, 0], [-200, 0], [-200, -20]]), M.gold, { shadow: 0, edge: 2 });
+  cut(P_poly([[-130, -720], [130, -720], [110, -460], [-110, -460]]), skin, { shadow: 0.3, edge: 4 });
+  cut(P_poly([[-125, -470], [125, -470], [130, -430], [-130, -430]]), M.gold, { shadow: 0.3, edge: 3 });
+  for (let i = 0; i <= 14; i++) { const a = Math.PI * (0.15 + 0.7 * i / 14); circle(Math.cos(a) * 110, -720 + Math.sin(a) * 150, 9, M.gold); }
+  // noose (pasha) at the right hip
+  ctx.strokeStyle = M.goldDeep; ctx.lineWidth = 9; ctx.beginPath(); ctx.ellipse(150, -330, 46, 56, 0.2, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(150, -386); ctx.lineTo(140, -440); ctx.stroke();
+  // head
+  cut(P_rr(-32, -790, 64, 80, 18), skin, { shadow: 0.3, edge: 3 });
+  cut(P_circ(0, -860, 90), skin);
+  ctx.fillStyle = '#1E2438'; ctx.beginPath(); ctx.moveTo(-40, -812); ctx.quadraticCurveTo(0, -800, 40, -812); ctx.quadraticCurveTo(0, -790, -40, -812); ctx.fill();   // moustache
+  face(0, -865, 80, 'calm', '#151A2A');
+  ctx.fillStyle = M.marigold; ctx.beginPath(); ctx.ellipse(0, -920, 5, 12, 0, 0, TAU); ctx.fill();
+  for (const k of [-1, 1]) cut(P_circ(k * 90, -840, 16), M.gold, { shadow: 0.3, edge: 3 });
+  // tall crown (mukuta)
+  cut(P_poly([[-92, -930], [-80, -1030], [-40, -1000], [0, -1120], [40, -1000], [80, -1030], [92, -930]]), M.gold, { shadow: 0.5, edge: 4 });
+  cut(P_rr(-96, -950, 192, 34, 10), M.goldDeep, { shadow: 0.3, edge: 3 }); circle(0, -1040, 16, M.crimson);
+  // right hand: blessing (abhaya) lifts with bless
+  ctx.save(); ctx.translate(120, -700); ctx.rotate(rd(lerp(-12, -150, clamp(o.bless || 0))));
+  cut(P_rr(-30, 0, 60, 240, 30), skin, { shadow: 0.5, edge: 4 }); cut(() => { ctx.beginPath(); ctx.ellipse(0, 260, 36, 44, 0, 0, TAU); }, skin, { shadow: 0.3, edge: 3 });
+  ctx.restore();
+  ctx.restore();
+}
+/** square brick havan kund with a fire. s scale, f fire 0..1 */
+export function havan(x, y, s = 1, t = 0, f = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (f > 0) { sunburst(0, -150, 170, t, 0.5 * f, M.marigold, M.saffron, 14); for (const [w, hh, c, k] of [[90, 260, M.crimson, 0], [66, 200, M.saffron, 1], [36, 130, '#F6D58A', 2]]) cut(() => { const sc = f * (1 + 0.06 * Math.sin(t * 9 + k)); ctx.beginPath(); ctx.moveTo(-w, -40); ctx.quadraticCurveTo(-w * 1.1, -40 - hh * 0.5 * sc, Math.sin(t * 6 + k) * 10, -40 - hh * sc); ctx.quadraticCurveTo(w * 1.1, -40 - hh * 0.5 * sc, w, -40); ctx.closePath(); }, c, { shadow: 0.3, edge: 3 }); }
+  cut(P_poly([[-170, -60], [170, -60], [140, 0], [-140, 0]]), '#A8503E', { shadow: 0.6, edge: 5 });
+  ctx.strokeStyle = 'rgba(62,30,20,0.5)'; ctx.lineWidth = 4; for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * 45, -60); ctx.lineTo(i * 40, 0); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(-155, -30); ctx.lineTo(155, -30); ctx.stroke();
+  ctx.restore();
+}
+/** a clay diya; lit 0..1 grows the flame, glow adds a soft burst */
+export function diya(x, y, s = 1, t = 0, lit = 1, glow = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (glow > 0) sunburst(0, -70, 110, t, glow, M.marigold, M.saffron, 16);
+  if (lit > 0) { const fl = lit * (1 + 0.08 * Math.sin(t * 10 + x)); cut(() => { ctx.beginPath(); ctx.moveTo(-22, -30); ctx.quadraticCurveTo(-26, -70 * fl, 0, -120 * fl); ctx.quadraticCurveTo(26, -70 * fl, 22, -30); ctx.closePath(); }, M.saffron, { shadow: 0, edge: 3 }); cut(() => { ctx.beginPath(); ctx.moveTo(-11, -32); ctx.quadraticCurveTo(-12, -60 * fl, 0, -84 * fl); ctx.quadraticCurveTo(12, -60 * fl, 11, -32); ctx.closePath(); }, '#FFE9A8', { shadow: 0, edge: 0 }); }
+  cut(() => { ctx.beginPath(); ctx.moveTo(-90, -40); ctx.quadraticCurveTo(-80, 10, 0, 12); ctx.quadraticCurveTo(80, 10, 90, -40); ctx.lineTo(120, -50); ctx.lineTo(60, -40); ctx.closePath(); }, '#B4603A', { shadow: 0.5, edge: 4 });
+  ctx.restore();
+}
+/** cut-paper horse in profile (royal, with a saddle cloth) */
+export function horse(x, y, s = 1, dir = 1, t = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s * dir, s); const c = '#F4EEDC', sh = '#D9CFBB';
+  for (const [lx, k] of [[-110, 0], [-70, 1], [90, 1], [130, 0]]) cut(P_rr(lx - 13, -200, 26, 200, 10), sh, { shadow: 0.4, edge: 3 });
+  cut(() => { ctx.beginPath(); ctx.ellipse(10, -250, 170, 75, 0, 0, TAU); }, c, { shadow: 0.6, edge: 5 });
+  cut(P_poly([[120, -290], [160, -300], [250, -430], [215, -460], [130, -330]]), c, { shadow: 0.4, edge: 4 });
+  cut(() => { ctx.beginPath(); ctx.ellipse(250, -430, 70, 32, 0.5, 0, TAU); }, c, { shadow: 0.4, edge: 4 });
+  cut(P_poly([[200, -470], [214, -510], [226, -462]]), c, { shadow: 0, edge: 2 }); circle(250, -446, 6, P.ink);
+  cut(P_poly([[130, -300], [210, -470], [180, -480], [110, -320]]), M.hair, { shadow: 0.2, edge: 2 });
+  cut(() => { ctx.beginPath(); ctx.moveTo(-155, -270); ctx.quadraticCurveTo(-230, -230, -200, -120); ctx.quadraticCurveTo(-180, -200, -150, -230); }, M.hair, { shadow: 0, edge: 2 });
+  cut(P_rr(-60, -330, 120, 100, 12), M.crimson, { shadow: 0.3, edge: 3 }); rr(-60, -244, 120, 14, 4); ctx.fillStyle = M.gold; ctx.fill();
+  ctx.restore();
+}
+/** a small palace with three domes and a flag */
+export function palace(x, y, s = 1, t = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  cut(P_rr(-260, -260, 520, 260, 6), '#E6C98C'); for (const [dx, r, hh] of [[-170, 70, 300], [0, 110, 380], [170, 70, 300]]) { cut(P_rr(dx - r, -hh, r * 2, hh - 250, 4), '#E6C98C'); cut(() => { ctx.beginPath(); ctx.moveTo(dx - r, -hh); ctx.quadraticCurveTo(dx - r, -hh - r * 1.3, dx, -hh - r * 1.6); ctx.quadraticCurveTo(dx + r, -hh - r * 1.3, dx + r, -hh); ctx.closePath(); }, M.gold); }
+  for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(-200 + i * 100 - 26, 0); ctx.lineTo(-200 + i * 100 - 26, -110); ctx.arc(-200 + i * 100, -110, 26, Math.PI, TAU); ctx.lineTo(-200 + i * 100 + 26, 0); ctx.closePath(); ctx.fillStyle = M.goldDeep; ctx.fill(); }
+  cut(P_rr(-4, -660, 8, 120, 3), P.ink, { shadow: 0, edge: 2 }); cut(P_poly([[4, -660], [90 + Math.sin(t * 4) * 8, -635], [4, -610]]), M.saffron, { shadow: 0.2, edge: 2 });
+  ctx.restore();
+}
+/** a heap of gold coins */
+export function coins(x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  for (let i = 0; i < 16; i++) { const row = i < 7 ? 0 : i < 12 ? 1 : i < 15 ? 2 : 3, n = [7, 5, 3, 1][row], k = i - [0, 7, 12, 15][row]; const cx = (k - (n - 1) / 2) * 62, cy = -24 - row * 40; cut(() => { ctx.beginPath(); ctx.ellipse(cx, cy, 40, 22, 0, 0, TAU); }, i % 3 ? M.gold : M.marigold, { shadow: 0.3, edge: 3 }); ctx.strokeStyle = M.goldDeep; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(cx, cy, 26, 13, 0, 0, TAU); ctx.stroke(); }
+  ctx.restore();
+}
+/** a crescent moon (cut paper) */
+export function moon(x, y, r, c = M.moon) { cut(() => { ctx.beginPath(); ctx.arc(x, y, r, rd(110), rd(290)); ctx.arc(x + r * 0.4, y - r * 0.15, r * 0.8, rd(290), rd(110), true); ctx.closePath(); }, c, { shadow: 0.4, edge: 3 }); }
+/** a question mark in a cut-paper bubble (pure shape, no font) */
+export function askBubble(x, y, sc = 1) {
+  if (sc <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+  cut(P_circ(0, 0, 60), '#F3E9D2', { shadow: 0.5, edge: 4 }); cut(P_poly([[-14, 50], [-30, 86], [12, 56]]), '#F3E9D2', { shadow: 0, edge: 0 });
+  ctx.strokeStyle = M.crimson; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, -14, 20, Math.PI * 1.05, Math.PI * 2.35); ctx.lineTo(0, 16); ctx.stroke(); circle(0, 36, 7, M.crimson);
   ctx.restore();
 }
