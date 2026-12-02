@@ -6,4 +6,5 @@ Restore into a fresh inside-out project:
 - fonts/Mono-Regular.ttf, fonts/Mono-Bold.ttf -> fonts/ (DejaVu Sans Mono)
 Keep key visuals between y 250 and 1230 (captions 1250-1550). Code cards: size 44, <= 32 chars per line.
 Added 2026-12-01 (network/system): dashLine, arrowHead, flowArrow, packet, isoBox, dbCyl, laptop, server, addressBar, keycap, padlock, keyGlyph, treeNode, treeEdge, layerStack, laneHeads. codeCard highlights GET as a keyword.
-Not built yet (add when needed): SQL table rows, stack/queue columns, graph nodes, load balancer / queue blocks.
+Added 2026-12-02 (SQL): sqlTable (table/index card with header, hlRow, hlCols, colA ghosting; returns rowY/colX), ghostChip (dashed 'missing' chip), rowBar (row-width segments). codeCard: SQL keywords (CREATE INDEX ON AND EXPLAIN ANALYZE), 'single-quoted' strings, -- comments, o.starColor tints '*'.
+Not built yet (add when needed): stack/queue columns, graph nodes, load balancer / queue blocks.

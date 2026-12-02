@@ -415,8 +415,8 @@ export function pointer(x, y, label, color, a = 1, size = 46) {
 }
 
 // tiny Java/C-ish highlighter: keywords, numbers, comments
-const KW = new Set(['GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'const', 'let', 'def']);
-function tokens(s) { return s.match(/\/\/.*$|"[^"]*"|\d[\d_,]*|[A-Za-z_]\w*|\s+|./g) || []; }
+const KW = new Set(['GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def']);
+function tokens(s) { return s.match(/\/\/.*$|--.*$|"[^"]*"|'[^']*'|\d[\d_,]*|[A-Za-z_]\w*|\s+|./g) || []; }
 /** code card: lines (<= 6, short), hl = highlighted line index, hlColor, title. size = font px (>= 40 keeps it phone-readable) */
 export function codeCard(x, y, w, lines, o = {}) {
   const size = o.size ?? 44, lh = size * 1.5, pad = 40, head = 70, h = head + pad + lines.length * lh + pad * 0.6;
@@ -436,7 +436,7 @@ export function codeCard(x, y, w, lines, o = {}) {
     const strike = o.strike === i;
     for (const tk of tokens(ln)) {
       let col = D.text;
-      if (tk.startsWith('//')) col = D.com; else if (KW.has(tk)) col = D.kw; else if (/^\d/.test(tk)) col = D.num; else if (tk.startsWith('"')) col = D.str;
+      if (tk.startsWith('//') || tk.startsWith('--')) col = D.com; else if (KW.has(tk)) col = D.kw; else if (/^\d/.test(tk)) col = D.num; else if (tk.startsWith('"') || tk.startsWith("'")) col = D.str; else if (tk === '*') col = o.starColor ?? D.text;
       if (o.dimOthers && i !== o.hl) col = D.faint;
       ctx.fillStyle = col; ctx.fillText(tk, cx, ly); cx += ctx.measureText(tk).width;
     }
@@ -633,4 +633,56 @@ export function layerStack(x, y, w, layers, o = {}) {
 /** a lane diagram of a handshake: client at left x1, server at right x2, vertical time axis from y0 */
 export function laneHeads(x1, x2, y0, y1, o = {}) {
   dashLine(x1, y0, x1, y1, D.faint, 4, 0, o.a ?? 1); dashLine(x2, y0, x2, y1, D.faint, 4, 0, o.a ?? 1);
+}
+
+// ═════════════════════════ DEV MAULI · SQL VOCAB (added 2026-12-02) ═════════════════════════
+/** SQL table / index card. cols [{name, w}], rows [[cell strings]]. x,y = top-left.
+ *  o: title, stroke, size (font), rowH, hlRow (row index), hlColor, hlCols (Set of col idx to tint hlColor), hlA (0..1),
+ *  colA(ci) -> alpha for a column (ghosting), rowA(ri) -> alpha for a row, headColor.
+ *  Returns { w, h, rowY(ri) (centre), colX(ci) (centre), colL(ci) } */
+export function sqlTable(x, y, cols, rows, o = {}) {
+  const size = o.size ?? 32, rowH = o.rowH ?? size * 2.3, head = o.title ? 70 : 0, hdr = size * 2.1;
+  const w = cols.reduce((a, c) => a + c.w, 0), h = head + hdr + rows.length * rowH + 10, a = o.a ?? 1;
+  const colL = (ci) => x + cols.slice(0, ci).reduce((s2, c) => s2 + c.w, 0);
+  const colX = (ci) => colL(ci) + cols[ci].w / 2, rowY = (ri) => y + head + hdr + ri * rowH + rowH / 2;
+  if (a <= 0) return { w, h, rowY, colX, colL };
+  ctx.save(); ctx.globalAlpha *= a;
+  card(x, y, w, h, { fill: o.fill ?? '#151823', stroke: o.stroke ?? D.border, lw: o.lw ?? 4, top: false });
+  if (o.title) { mono(o.title, x + w / 2, y + 38, 30, o.titleColor ?? D.dim, 'center', 700); ctx.fillStyle = D.border; ctx.fillRect(x, y + head, w, 3); }
+  // header row
+  ctx.fillStyle = '#1b1f2c'; ctx.fillRect(x + 3, y + head + 3, w - 6, hdr - 3);
+  cols.forEach((c, ci) => { const ca = o.colA ? o.colA(ci) : 1; if (ca > 0) mono(c.name, colX(ci), y + head + hdr / 2 + 2, size * 0.9, o.hlCols?.has(ci) ? (o.colColor ?? D.cyan) : (o.headColor ?? D.dim), 'center', 700, ca); });
+  ctx.fillStyle = D.border; ctx.fillRect(x, y + head + hdr, w, 3);
+  rows.forEach((r, ri) => {
+    const ra = o.rowA ? o.rowA(ri) : 1; if (ra <= 0) return;
+    const ry = y + head + hdr + ri * rowH;
+    if (ri > 0) { ctx.fillStyle = D.grid; ctx.fillRect(x + 10, ry, w - 20, 2); }
+    const isHl = ri === o.hlRow;
+    if (isHl && (o.hlA ?? 1) > 0) { ctx.save(); ctx.globalAlpha *= (o.hlA ?? 1) * ra; rr(x + 8, ry + 5, w - 16, rowH - 10, 10); ctx.fillStyle = (o.hlColor ?? D.amber) + '30'; ctx.fill();
+      ctx.strokeStyle = o.hlColor ?? D.amber; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); }
+    r.forEach((v, ci) => { const ca = o.colA ? o.colA(ci) : 1; if (ca <= 0) return;
+      const col = isHl && (o.hlA ?? 1) > 0.5 ? (o.hlColor ?? D.amber) : (o.cellColor ? o.cellColor(ri, ci) : D.text);
+      mono(String(v), colX(ci), ry + rowH / 2 + 2, size, col, 'center', isHl ? 700 : 400, ra * ca); });
+  });
+  ctx.restore();
+  return { w, h, rowY, colX, colL };
+}
+/** dashed ghost chip for something that is NOT there (missing column): pink dashed outline + label */
+export function ghostChip(x, y, label, o = {}) {
+  const a = o.a ?? 1, size = o.size ?? 40; if (a <= 0) return;
+  const w = monoW(label, size, 700) + 70, h = size * 2;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(o.s ?? 1, o.s ?? 1);
+  ctx.setLineDash([14, 12]); rr(-w / 2, -h / 2, w, h, 16); ctx.fillStyle = o.fill ?? D.pinkBg; ctx.fill(); ctx.strokeStyle = o.color ?? D.pink; ctx.lineWidth = 5; ctx.stroke();
+  ctx.setLineDash([]); ctx.restore();
+  mono(label, x, y + 2, size * (o.s ?? 1), o.color ?? D.pink, 'center', 700, a);
+}
+/** stacked row-width bar: segs [{label, w, c}] laid left→right from x; p 0..1 reveals segments in order. y = top */
+export function rowBar(x, y, segs, h = 110, p = 1, o = {}) {
+  let cx = x; const n = segs.length;
+  segs.forEach((sg, i) => { const q = clamp(p * n - i); if (q <= 0) { cx += sg.w + 8; return; }
+    ctx.save(); ctx.globalAlpha *= (o.a ?? 1) * clamp(q * 3);
+    rr(cx, y, sg.w * (0.6 + 0.4 * q), h, 14); ctx.fillStyle = (sg.c ?? D.cyan) + '33'; ctx.fill(); ctx.strokeStyle = sg.c ?? D.cyan; ctx.lineWidth = 5; ctx.stroke(); ctx.restore();
+    mono(sg.label, cx + sg.w / 2, y + h / 2 + 2, sg.size ?? 34, sg.c ?? D.cyan, 'center', 700, (o.a ?? 1) * clamp(q * 3));
+    cx += sg.w + 8; });
+  return cx;
 }
