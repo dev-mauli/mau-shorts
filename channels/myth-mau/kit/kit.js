@@ -1,6 +1,6 @@
 // Paper Atlas: the COMPONENT ZOO. History told with paper cut-outs on aged parchment: every shape is cut paper
 // (light edge + soft drop shadow), maps are stylized, routes are crimson, dates ride on gold ribbons.
-import { ctx, W, H, TAU, lerp, clamp, rnd, rr, circle, ell, line } from './lib.js';
+import { ctx, setCtx, W, H, TAU, lerp, clamp, rnd, rr, circle, ell, line } from './lib.js';
 
 export const P = {
   parch: '#E9DCBC', parchDark: '#D6C39B', ink: '#3E2C1E', sepia: '#8A6A48', crimson: '#A8322D', gold: '#C8952F',
@@ -398,6 +398,7 @@ export function boy(o) {
   // torso
   cut(P_rr(-78, -480, 156, 160, 36), skin);
   ctx.strokeStyle = '#F7F2E6'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-50, -478); ctx.lineTo(62, -330); ctx.stroke();   // sacred thread
+  if (o.seated) cut(P_rr(-86, -350, 172, 66, 22), M.saffron, { shadow: 0.3, edge: 4 });   // dhoti waist joins the torso to the lap
   if ((o.glow || 0) > 0) { sunburst(0, -400, 90, t, o.glow, M.marigold, M.saffron, 14); cut(() => { ctx.beginPath(); ctx.moveTo(0, -440 - 30 * o.glow); ctx.quadraticCurveTo(22, -405, 0, -385); ctx.quadraticCurveTo(-22, -405, 0, -440 - 30 * o.glow); }, '#FFE9A8', { shadow: 0, edge: 2 }); }
   // neck + head
   cut(P_rr(-20, -515, 40, 46, 12), skin, { shadow: 0.2, edge: 3 });
@@ -726,3 +727,158 @@ export function medallion(x, y, r, name, fill = M.saffron, sc = 1, size = 56) {
 export function gada(x, y, s = 1, a = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s); cut(P_rr(-10, -20, 20, 260, 8), M.goldDeep, { shadow: 0.4, edge: 3 }); cut(() => { ctx.beginPath(); ctx.ellipse(0, -80, 62, 80, 0, 0, TAU); }, M.gold, { shadow: 0.5, edge: 4 }); ctx.strokeStyle = M.goldDeep; ctx.lineWidth = 5; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.ellipse(0, -80, 62 - Math.abs(i) * 26, 80, 0, Math.PI * 0.5, Math.PI * 1.5, i > 0); ctx.stroke(); } cut(P_circ(0, -170, 14), M.gold, { shadow: 0.2, edge: 3 }); ctx.restore(); }
 /** a rolling hill silhouette with its top at (x, y) */
 export function hill(x, y, w, col = '#4A3A5E') { cut(() => { ctx.beginPath(); ctx.moveTo(x - w, H + 300); ctx.quadraticCurveTo(x - w * 0.45, y, x, y); ctx.quadraticCurveTo(x + w * 0.45, y, x + w, H + 300); ctx.closePath(); }, col, { shadow: 0.6, edge: 5 }); }
+
+// ═════════════════════════════════════════════════════════════════════════════════════════════
+// MYTH MAU KIT, run 4 (Ardhanarishvara, Shiva Purana): offscreen layers (silhouette / half reveals), limb, lotus,
+// splitHalo, Ardhanarishvara (right half Shiva = viewer's LEFT, left half Parvati = viewer's RIGHT), Brahma (four heads,
+// three shown; four arms: pothi, akshamala, kamandalu, abhaya; seated on a lotus), bird.
+// ═════════════════════════════════════════════════════════════════════════════════════════════
+Object.assign(M, { brahma: '#D9A066', brahmaShade: '#BF8650', kohl: '#2A2030', brass: '#C9962E', nightWater: '#2B3F7A', nightWater2: '#1D2B5C' });
+let _LA = null, _LB = null;
+const _mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+/** draw fn() into an offscreen layer with the CURRENT transform (camera etc.). Then composite it with layerPut(). Don't nest. */
+export function layerDraw(fn) {
+  const main = ctx, T = main.getTransform(); if (!_LA) { _LA = _mk(); _LB = _mk(); }
+  const lc = _LA.getContext('2d'); lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalAlpha = 1; lc.globalCompositeOperation = 'source-over'; lc.clearRect(0, 0, W, H); lc.setTransform(T); lc.letterSpacing = '0px';
+  setCtx(lc); try { fn(); } finally { setCtx(main); }
+}
+/** composite the last layerDraw: a alpha, tint colour + tintA (silhouette), clip [x0, y0, x1, y1] in world coords */
+export function layerPut({ a = 1, tint = null, tintA = 0, clip = null } = {}) {
+  if (a <= 0 || !_LA) return; let src = _LA;
+  if (tint && tintA > 0) { const bc = _LB.getContext('2d'); bc.setTransform(1, 0, 0, 1, 0, 0); bc.globalCompositeOperation = 'source-over'; bc.globalAlpha = 1; bc.clearRect(0, 0, W, H); bc.drawImage(_LA, 0, 0); bc.globalCompositeOperation = 'source-atop'; bc.globalAlpha = clamp(tintA); bc.fillStyle = tint; bc.fillRect(0, 0, W, H); bc.globalCompositeOperation = 'source-over'; bc.globalAlpha = 1; src = _LB; }
+  ctx.save(); if (clip) { ctx.beginPath(); ctx.rect(clip[0], clip[1], clip[2] - clip[0], clip[3] - clip[1]); ctx.clip(); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha *= a; ctx.drawImage(src, 0, 0); ctx.restore();
+}
+/** a cut-paper limb along pts (shoulder → elbow → hand), width w */
+export function limb(pts, w, col, sh = 0.5) {
+  const path = () => { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); };
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (sh) { ctx.shadowColor = 'rgba(40,25,20,0.35)'; ctx.shadowBlur = 12 * sh; ctx.shadowOffsetX = 5 * sh; ctx.shadowOffsetY = 8 * sh; path(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.shadowColor = 'transparent'; }
+  path(); ctx.strokeStyle = P.edge; ctx.lineWidth = w + 8; ctx.stroke(); path(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.restore();
+}
+/** a lotus: open 0..1 (0 = closed bud), spread = fan width */
+export function lotus(x, y, s = 1, open = 1, spread = 0.32, col = M.lotus, deep = M.lotusDeep) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  cut(() => { ctx.beginPath(); ctx.ellipse(0, 6, 150 * (0.5 + spread), 30, 0, 0, TAU); }, M.leaf, { shadow: 0.5, edge: 4 });
+  const petal = (a, len, w, c) => cut(() => { ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-w, -len * 0.5, 0, -len); ctx.quadraticCurveTo(w, -len * 0.5, 0, 0); ctx.restore(); }, c, { shadow: 0.3, edge: 3 });
+  const o = clamp(open);
+  for (let i = -3; i <= 3; i++) petal(i * spread * o, 150, 50, deep);
+  for (let i = -2; i <= 2; i++) petal((i + 0.5 * Math.sign(i)) * spread * 0.8 * o, 118, 46, col);
+  if (o > 0.4) circle(0, -40, 18 * o, M.marigold);
+  ctx.restore();
+}
+/** halo split down the middle: left half cl, right half cr, gold rim */
+export function splitHalo(x, y, r, a = 1, cl = M.ash, cr = M.crimson) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; cut(P_circ(x, y, r), M.gold, { shadow: 0.4, edge: 6 });
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r * 0.86, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fillStyle = cl; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r * 0.86, -Math.PI / 2, Math.PI / 2); ctx.closePath(); ctx.fillStyle = cr; ctx.fill();
+  line([[x, y - r * 0.86], [x, y + r * 0.86]], M.gold, 6); ctx.restore();
+}
+/** Ardhanarishvara, standing on (x, y) feet. h = figure height (≈ head-top; trishul rises ~20% higher). o.t time.
+ *  Viewer's LEFT half = Shiva (ash skin, jata + crescent moon + Ganga, third eye, blue throat, serpent, tiger skin, trishul with damru);
+ *  viewer's RIGHT half = Parvati (warm skin, crown, kohl eye, earring, marigold blouse, crimson sari, bangles, lotus). */
+export function ardhanari(o) {
+  const h = o.h || 1100, s = h / 1100, t = o.t || 0, ash = M.ash, ashS = M.ashShade, warm = M.skinWarm;
+  ctx.save(); ctx.translate(o.x, o.y); ctx.scale(s, s);
+  const Lh = (fn) => { ctx.save(); ctx.beginPath(); ctx.rect(-3000, -3000, 3000, 6000); ctx.clip(); fn(); ctx.restore(); };
+  const Rh = (fn) => { ctx.save(); ctx.beginPath(); ctx.rect(0, -3000, 3000, 6000); ctx.clip(); fn(); ctx.restore(); };
+  // hair behind: Shiva's locks (left), Parvati's long braid (right)
+  Lh(() => cut(() => { ctx.beginPath(); ctx.moveTo(0, -1060); ctx.bezierCurveTo(-120, -1050, -150, -900, -190, -800); ctx.quadraticCurveTo(-160, -810, -150, -785); ctx.quadraticCurveTo(-130, -815, -110, -795); ctx.lineTo(-60, -860); ctx.lineTo(0, -860); ctx.closePath(); }, M.hair, { shadow: 0.5, edge: 4 }));
+  Rh(() => cut(() => { ctx.beginPath(); ctx.moveTo(0, -1060); ctx.bezierCurveTo(110, -1060, 140, -950, 130, -860); ctx.quadraticCurveTo(150, -760, 120, -680); ctx.lineTo(95, -690); ctx.quadraticCurveTo(110, -780, 70, -860); ctx.lineTo(0, -860); ctx.closePath(); }, M.hair, { shadow: 0.5, edge: 4 }));
+  // trishul with damru (held by Shiva's raised hand)
+  ctx.save(); ctx.translate(-270, -40);
+  cut(P_rr(-11, -1120, 22, 1120, 8), '#8A6A48', { shadow: 0.6, edge: 4 });
+  cut(() => { ctx.beginPath(); ctx.moveTo(-110, -1180); ctx.quadraticCurveTo(-100, -1080, 0, -1060); ctx.quadraticCurveTo(100, -1080, 110, -1180); ctx.lineTo(90, -1180); ctx.quadraticCurveTo(80, -1100, 14, -1092); ctx.lineTo(14, -1250); ctx.lineTo(0, -1290); ctx.lineTo(-14, -1250); ctx.lineTo(-14, -1092); ctx.quadraticCurveTo(-80, -1100, -90, -1180); ctx.closePath(); }, '#C9CED6', { shadow: 0.6, edge: 4 });
+  cut(P_poly([[-110, -1180], [-125, -1225], [-90, -1185]]), '#C9CED6', { shadow: 0, edge: 3 }); cut(P_poly([[110, -1180], [125, -1225], [90, -1185]]), '#C9CED6', { shadow: 0, edge: 3 });
+  ctx.save(); ctx.translate(0, -985); cut(P_poly([[-42, -52], [42, -52], [0, 0]]), M.saffron, { shadow: 0.4, edge: 3 }); cut(P_poly([[-42, 52], [42, 52], [0, 0]]), M.saffron, { shadow: 0.4, edge: 3 }); rr(-42, -58, 84, 12, 4); ctx.fillStyle = M.crimson; ctx.fill(); rr(-42, 46, 84, 12, 4); ctx.fill(); line([[0, 0], [-56, 28]], M.crimson, 5); circle(-60, 32, 8, M.gold); ctx.restore();
+  ctx.restore();
+  // legs / feet: Shiva's ash leg (left); Parvati's foot under the sari (right)
+  cut(P_poly([[-25, -480], [-105, -480], [-118, -20], [-58, -20]]), ash, { shadow: 0.5, edge: 4 });
+  cut(() => { ctx.beginPath(); ctx.ellipse(-100, -14, 52, 20, 0, 0, TAU); }, ash, { shadow: 0.4, edge: 4 });
+  cut(() => { ctx.beginPath(); ctx.ellipse(92, -12, 48, 18, 0, 0, TAU); }, warm, { shadow: 0.4, edge: 4 });
+  // lower garments: tiger skin (left), crimson sari with gold border (right)
+  Lh(() => { cut(P_poly([[0, -600], [-138, -600], [-160, -340], [-120, -320], [-90, -345], [-55, -318], [-20, -340], [0, -330]]), M.tiger, { shadow: 0.5, edge: 4 }); for (let i = 0; i < 5; i++) { ctx.fillStyle = M.tigerStripe; ctx.beginPath(); ctx.ellipse(-25 - i * 26, -470 + (i % 2) * 40, 7, 26, 0.35, 0, TAU); ctx.fill(); } });
+  Rh(() => { cut(P_poly([[0, -600], [128, -600], [150, -330], [190, -30], [0, -30]]), M.crimson, { shadow: 0.5, edge: 4 }); cut(P_poly([[0, -80], [184, -80], [190, -30], [0, -30]]), M.gold, { shadow: 0, edge: 2 }); ctx.strokeStyle = 'rgba(60,15,20,0.35)'; ctx.lineWidth = 5; for (const x of [45, 90, 135]) { ctx.beginPath(); ctx.moveTo(x * 0.7, -560); ctx.lineTo(x, -90); ctx.stroke(); } for (let i = 0; i < 4; i++) circle(70 + i * 16, -24, 5, M.gold); });
+  // torso
+  Lh(() => { cut(P_poly([[0, -890], [-148, -875], [-132, -590], [0, -590]]), ash, { shadow: 0.5, edge: 4 }); ctx.strokeStyle = ashS; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-70, -820); ctx.quadraticCurveTo(-60, -760, -20, -740); ctx.stroke(); for (let i = 0; i <= 8; i++) { const a = Math.PI * (0.5 + 0.42 * i / 8); circle(Math.cos(a) * 105, -880 + Math.sin(a) * 150, 8, '#6B3A22'); } });
+  Rh(() => { cut(P_poly([[0, -890], [128, -875], [96, -690], [116, -590], [0, -590]]), warm, { shadow: 0.5, edge: 4 }); cut(P_poly([[0, -855], [122, -855], [108, -740], [0, -740]]), M.marigold, { shadow: 0.3, edge: 3 }); cut(P_poly([[96, -880], [132, -868], [60, -600], [0, -590], [0, -640]]), M.saffron, { shadow: 0.4, edge: 3 }); for (let i = 0; i <= 7; i++) { const a = Math.PI * (0.5 - 0.42 * i / 7); circle(Math.cos(a) * 70, -900 + Math.sin(a) * 90, 7, M.gold); } });
+  rr(-140, -612, 268, 28, 8); ctx.fillStyle = M.gold; ctx.fill(); circle(0, -598, 16, M.crimson);
+  // serpent around Shiva's half of the neck, hood at the left shoulder
+  Lh(() => { ctx.save(); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(4, -860); ctx.quadraticCurveTo(-70, -840, -118, -880); ctx.strokeStyle = M.edge; ctx.lineWidth = 24; ctx.stroke(); ctx.strokeStyle = M.leaf; ctx.lineWidth = 16; ctx.stroke(); ctx.restore(); });
+  // cobra hood raised at the shoulder: broad hood, light belly band, small head on top with eyes
+  ctx.save(); ctx.translate(-124, -912); ctx.rotate(-0.12);
+  cut(() => { ctx.beginPath(); ctx.moveTo(0, 46); ctx.bezierCurveTo(-44, 30, -46, -26, -22, -48); ctx.quadraticCurveTo(0, -60, 22, -48); ctx.bezierCurveTo(46, -26, 44, 30, 0, 46); ctx.closePath(); }, M.leaf, { shadow: 0.4, edge: 4 });
+  cut(() => { ctx.beginPath(); ctx.ellipse(0, 2, 13, 34, 0, 0, TAU); }, M.leafLight, { shadow: 0, edge: 0 });
+  ctx.strokeStyle = M.leaf; ctx.lineWidth = 3; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-12, -18 + i * 13); ctx.lineTo(12, -18 + i * 13); ctx.stroke(); }
+  cut(() => { ctx.beginPath(); ctx.ellipse(0, -58, 16, 13, 0, 0, TAU); }, M.leaf, { shadow: 0.2, edge: 3 }); circle(-7, -60, 3.5, '#F2C14E'); circle(7, -60, 3.5, '#F2C14E');
+  ctx.restore();
+  // arms: Shiva holds the trishul; Parvati raises a lotus
+  limb([[-132, -850], [-222, -705], [-262, -805]], 50, ash); cut(P_circ(-266, -818, 32), ash, { shadow: 0.3, edge: 4 }); rr(-205, -760, 46, 16, 6); ctx.save(); ctx.translate(-178, -770); ctx.rotate(-1.0); ctx.fillStyle = M.gold; ctx.fillRect(-26, -8, 52, 16); ctx.restore();
+  limb([[120, -850], [188, -705], [178, -808]], 42, warm); for (let i = 0; i < 3; i++) { ctx.save(); ctx.translate(184, -760 - i * 14); ctx.fillStyle = M.gold; ctx.fillRect(-24, -4, 48, 8); ctx.restore(); }
+  line([[178, -820], [186, -905]], M.leaf, 7); cut(P_circ(176, -820, 28), warm, { shadow: 0.3, edge: 3 }); lotus(188, -900, 0.42, 1, 0.34);
+  // neck: blue throat (Shiva) / warm (Parvati)
+  Lh(() => cut(P_rr(-42, -945, 50, 70, 16), lerpColor(ash, M.throat, 0.85), { shadow: 0.3, edge: 4 }));
+  Rh(() => cut(P_rr(-8, -945, 46, 70, 16), warm, { shadow: 0.3, edge: 4 }));
+  // head
+  Lh(() => cut(P_circ(0, -1000, 84), ash, { shadow: 0.5, edge: 5 }));
+  Rh(() => cut(P_circ(0, -1000, 84), warm, { shadow: 0.5, edge: 5 }));
+  Lh(() => { ctx.fillStyle = M.hair; ctx.beginPath(); ctx.arc(0, -1010, 86, Math.PI * 1.05, Math.PI * 1.5); ctx.lineTo(0, -1068); ctx.quadraticCurveTo(-40, -1060, -70, -1046); ctx.closePath(); ctx.fill(); });
+  Rh(() => { ctx.fillStyle = M.hair; ctx.beginPath(); ctx.arc(0, -1010, 86, Math.PI * 1.5, Math.PI * 1.95); ctx.quadraticCurveTo(40, -1060, 0, -1066); ctx.closePath(); ctx.fill(); });
+  // Shiva's jata (left) with crescent moon and Ganga; Parvati's gold crown (right)
+  Lh(() => { cut(() => { ctx.beginPath(); ctx.ellipse(0, -1125, 58, 66, 0, 0, TAU); ctx.ellipse(0, -1195, 40, 44, 0, 0, TAU); }, M.hair, { shadow: 0.5, edge: 4 }); ctx.strokeStyle = M.hair2; ctx.lineWidth = 5; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(0, -1140 + i * 18, 42 - i * 4, 1.1 * Math.PI, 1.9 * Math.PI); ctx.stroke(); } });
+  Lh(() => { ctx.save(); ctx.strokeStyle = M.ganga; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-14, -1230); for (let i = 0; i <= 9; i++) ctx.lineTo(-14 - i * 7 + Math.sin(i * 0.9 + t * 4) * 6, -1230 - i * 11); ctx.stroke(); circle(-80, -1332, 8, M.ganga); ctx.restore(); });
+  cut(() => { ctx.beginPath(); ctx.arc(-58, -1150, 36, rd(110), rd(290)); ctx.arc(-44, -1156, 29, rd(290), rd(110), true); ctx.closePath(); }, M.moon, { shadow: 0.4, edge: 3 });
+  Rh(() => { cut(P_poly([[0, -1060], [76, -1058], [66, -1120], [44, -1170], [16, -1215], [0, -1225]]), M.gold, { shadow: 0.5, edge: 4 }); for (const [x, y, c] of [[30, -1100, M.crimson], [26, -1160, M.peacock], [52, -1125, M.crimson]]) circle(x, y, 8, c); ctx.strokeStyle = M.goldDeep; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, -1078); ctx.lineTo(72, -1076); ctx.stroke(); });
+  // face: tripundra (left), third eye on the centre line, calm closed eye (Shiva), open kohl eye (Parvati)
+  Lh(() => { ctx.strokeStyle = '#F4F1EA'; ctx.lineWidth = 5; ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-58, -1050 + i * 10); ctx.lineTo(-8, -1050 + i * 10); ctx.stroke(); } });
+  ctx.fillStyle = M.crimson; ctx.beginPath(); ctx.ellipse(0, -1040, 6, 14, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = M.hair; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(-34, -1002, 15, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); ctx.beginPath(); ctx.arc(-34, -1010, 22, 1.2 * Math.PI, 1.8 * Math.PI); ctx.lineWidth = 6; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(18, -1000); ctx.quadraticCurveTo(34, -1014, 52, -1000); ctx.quadraticCurveTo(34, -990, 18, -1000); ctx.closePath(); ctx.fillStyle = '#F7F2E6'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = M.kohl; ctx.stroke(); circle(35, -1001, 5.5, M.kohl);
+  ctx.beginPath(); ctx.moveTo(52, -1000); ctx.lineTo(60, -1006); ctx.stroke();
+  ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(34, -1012, 20, 1.22 * Math.PI, 1.8 * Math.PI); ctx.stroke();
+  ctx.strokeStyle = M.hair; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, -992); ctx.lineTo(-5, -968); ctx.lineTo(4, -965); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, -966, 18, 0.22 * Math.PI, 0.78 * Math.PI); ctx.strokeStyle = '#9A4A50'; ctx.stroke();
+  // earrings: big gold ring (Shiva), jhumka (Parvati)
+  ctx.beginPath(); ctx.arc(-86, -965, 15, 0, TAU); ctx.strokeStyle = M.gold; ctx.lineWidth = 7; ctx.stroke();
+  cut(P_circ(86, -978, 9), M.gold, { shadow: 0.2, edge: 2 }); cut(() => { ctx.beginPath(); ctx.arc(86, -950, 16, Math.PI, TAU); ctx.closePath(); }, M.gold, { shadow: 0.3, edge: 3 }); for (let i = 0; i < 3; i++) circle(76 + i * 10, -944, 3.5, M.crimson);
+  ctx.restore();
+}
+/** Brahma seated on a lotus: four heads (three shown), white beards, gold crowns; four arms with pothi (Veda), akshamala,
+ *  kamandalu, abhaya. o = { x, y (lotus base), s (1 ≈ 800 px tall), eyes 'calm'|'closed'|'ask', t } */
+export function brahma(o) {
+  const s = o.s || 1, sk = M.brahma, mood = o.eyes || 'calm';
+  ctx.save(); ctx.translate(o.x, o.y); ctx.scale(s, s);
+  lotus(0, 0, 1.6, 1, 0.42);
+  // upper arms (behind): pothi (left), akshamala (right)
+  limb([[-110, -470], [-235, -430], [-250, -560]], 40, sk); cut(P_circ(-250, -572, 26), sk, { shadow: 0.3, edge: 3 });
+  ctx.save(); ctx.translate(-262, -615); ctx.rotate(-0.12); for (let i = 0; i < 3; i++) cut(P_rr(-95, -22 - i * 12, 190, 40, 14), i ? '#D9B978' : '#E6C98C', { shadow: 0.4, edge: 3 }); ctx.strokeStyle = 'rgba(62,44,30,0.6)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-70, -30); ctx.lineTo(70, -30); ctx.moveTo(-70, -16); ctx.lineTo(70, -16); ctx.stroke(); ctx.restore();
+  limb([[110, -470], [235, -430], [250, -560]], 40, sk); cut(P_circ(250, -572, 26), sk, { shadow: 0.3, edge: 3 });
+  for (let i = 0; i <= 14; i++) { const a = Math.PI * (-0.2 + 1.4 * i / 14); circle(250 + Math.cos(a) * 34, -540 + Math.sin(a) * 50, 7, '#6B3A22'); }
+  // seated legs + robe
+  cut(() => { ctx.beginPath(); ctx.ellipse(0, -150, 250, 80, 0, 0, TAU); }, M.crimson, { shadow: 0.6, edge: 5 });
+  cut(() => { ctx.beginPath(); ctx.ellipse(0, -112, 250, 22, 0, 0, Math.PI); }, M.gold, { shadow: 0, edge: 2 });
+  // torso, sacred thread, angavastram
+  cut(P_poly([[-118, -490], [118, -490], [104, -210], [-104, -210]]), sk);
+  cut(P_poly([[-118, -490], [-40, -490], [104, -260], [104, -210], [70, -210]]), M.saffron, { shadow: 0.4, edge: 3 });
+  ctx.strokeStyle = '#F7F2E6'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(60, -488); ctx.lineTo(-70, -260); ctx.stroke();
+  // lower arms: kamandalu on the knee (left), abhaya (right)
+  limb([[-112, -455], [-175, -320], [-205, -215]], 42, sk);
+  ctx.save(); ctx.translate(-215, -150); cut(() => { ctx.beginPath(); ctx.ellipse(0, 0, 58, 50, 0, 0, TAU); }, M.brass, { shadow: 0.5, edge: 4 }); cut(P_rr(-20, -72, 40, 30, 8), M.brass, { shadow: 0.3, edge: 3 }); cut(P_poly([[40, -20], [92, -54], [96, -44], [50, -6]]), M.brass, { shadow: 0.3, edge: 3 }); ctx.beginPath(); ctx.arc(0, -60, 42, Math.PI * 1.1, Math.PI * 1.9); ctx.strokeStyle = M.goldDeep; ctx.lineWidth = 6; ctx.stroke(); ctx.restore();
+  cut(P_circ(-205, -210, 26), sk, { shadow: 0.3, edge: 3 });
+  limb([[112, -455], [182, -330], [178, -420]], 42, sk); cut(P_rr(152, -478, 52, 66, 20), sk, { shadow: 0.3, edge: 3 }); ctx.strokeStyle = M.brahmaShade; ctx.lineWidth = 3; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(162 + i * 13, -476); ctx.lineTo(162 + i * 13, -456); ctx.stroke(); }
+  // three heads (side ones behind), white beards, gold crowns
+  const head = (hx, hy, r, crownH, m) => {
+    cut(P_rr(hx - r * 0.35, hy + r * 0.6, r * 0.7, r * 0.6, 10), sk, { shadow: 0.2, edge: 3 });
+    cut(P_circ(hx, hy, r), sk);
+    cut(() => { ctx.beginPath(); ctx.moveTo(hx - r * 0.86, hy + r * 0.05); ctx.quadraticCurveTo(hx - r * 0.9, hy + r * 1.35, hx, hy + r * 1.7); ctx.quadraticCurveTo(hx + r * 0.9, hy + r * 1.35, hx + r * 0.86, hy + r * 0.05); ctx.quadraticCurveTo(hx, hy + r * 0.55, hx - r * 0.86, hy + r * 0.05); ctx.closePath(); }, M.beard, { shadow: 0.3, edge: 3 });
+    cut(P_poly([[hx - r * 0.82, hy - r * 0.55], [hx - r * 0.6, hy - r * 0.55 - crownH * 0.6], [hx - r * 0.25, hy - r * 0.55 - crownH * 0.85], [hx, hy - r * 0.55 - crownH], [hx + r * 0.25, hy - r * 0.55 - crownH * 0.85], [hx + r * 0.6, hy - r * 0.55 - crownH * 0.6], [hx + r * 0.82, hy - r * 0.55]]), M.gold, { shadow: 0.4, edge: 4 });
+    circle(hx, hy - r * 0.55 - crownH * 0.45, r * 0.12, M.crimson);
+    rr(hx - r * 0.84, hy - r * 0.62, r * 1.68, r * 0.16, 4); ctx.fillStyle = M.goldDeep; ctx.fill();
+    face(hx, hy - r * 0.05, r * 0.85, m, '#4A3426');
+  };
+  head(-108, -585, 56, 90, mood); head(108, -585, 56, 90, mood); head(0, -615, 70, 120, mood);
+  ctx.restore();
+}
+/** a small paper bird in flight (wings flap with t) */
+export function bird(x, y, s = 1, t = 0, col = '#3E2C1E') { const f = Math.sin(t * 9 + x) * 0.5; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); cut(P_poly([[-70, -40 * (1 + f)], [-30, -6], [0, 4], [30, -6], [70, -40 * (1 + f)], [20, 10], [0, 18], [-20, 10]]), col, { shadow: 0.3, edge: 3 }); ctx.restore(); }
