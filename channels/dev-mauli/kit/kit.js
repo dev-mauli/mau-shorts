@@ -1,6 +1,6 @@
 // Inside Out engine: the COMPONENT ZOO. Every reusable thing on screen lives here.
 // All functions draw immediately with the shared ctx, in 1080x1920 canvas pixels unless a scale is given.
-import { ctx, C, W, H, TAU, lerp, clamp, rnd, rr, circle, ell, line, fillAll } from './lib.js';
+import { ctx, C, W, H, TAU, lerp, clamp, rnd, rr, circle, ell, line, fillAll, eo } from './lib.js';
 
 // ═════════════════════════ PROPS ═════════════════════════
 /** a piece of gum (pill shape). s = scale (1 = 80x52 px) */
@@ -415,7 +415,7 @@ export function pointer(x, y, label, color, a = 1, size = 46) {
 }
 
 // tiny Java/C-ish highlighter: keywords, numbers, comments
-const KW = new Set(['GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def']);
+const KW = new Set(['GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float']);
 function tokens(s) { return s.match(/\/\/.*$|--.*$|"[^"]*"|'[^']*'|\d[\d_,]*|[A-Za-z_]\w*|\s+|./g) || []; }
 /** code card: lines (<= 6, short), hl = highlighted line index, hlColor, title. size = font px (>= 40 keeps it phone-readable) */
 export function codeCard(x, y, w, lines, o = {}) {
@@ -685,4 +685,49 @@ export function rowBar(x, y, segs, h = 110, p = 1, o = {}) {
     mono(sg.label, cx + sg.w / 2, y + h / 2 + 2, sg.size ?? 34, sg.c ?? D.cyan, 'center', 700, (o.a ?? 1) * clamp(q * 3));
     cx += sg.w + 8; });
   return cx;
+}
+
+// ═════════════════════════ DEV MAULI · NUMBERS / FLOATING POINT VOCAB (added 2026-12-04) ═════════════════════════
+/** fraction bar: a whole (0..1) of width w at x,y (top-left); pieces [{f, c, label, p}] stack left→right,
+ *  p 0..1 = grow-in. o.target = fraction to mark with an amber line + o.targetLabel. Returns {xAt(f)} */
+export function fracBar(x, y, w, h, pieces, o = {}) {
+  const a = o.a ?? 1, xAt = (f) => x + w * f;
+  card(x, y, w, h, { a, r: 18, top: false, fill: D.bg2, stroke: D.border });
+  ctx.save(); ctx.globalAlpha *= a;
+  let acc = 0;
+  pieces.forEach((pc) => { const q = clamp(pc.p ?? 1); if (q <= 0) { acc += pc.f; return; }
+    const px = xAt(acc), pw = w * pc.f * eo(q), c = pc.c ?? D.cyan;
+    ctx.save(); ctx.globalAlpha *= clamp(q * 3); rr(px + 4, y + 8, Math.max(2, pw - 8), h - 16, Math.min(12, pw / 3)); ctx.fillStyle = c + '40'; ctx.fill();
+    ctx.strokeStyle = c; ctx.lineWidth = 5; ctx.stroke(); ctx.restore();
+    if (pc.label && q > 0.3) mono(pc.label, px + w * pc.f / 2, y - 44, pc.size ?? 42, c, 'center', 700, a * clamp((q - 0.3) * 3));
+    acc += pc.f; });
+  ctx.restore();
+  if (o.target != null && (o.targetA ?? 1) > 0) { const tx = xAt(o.target), ta = a * (o.targetA ?? 1);
+    ctx.save(); ctx.globalAlpha *= ta; line([[tx, y - 16], [tx, y + h + 16]], D.amber, 7); ctx.restore();
+    if (o.targetLabel) mono(o.targetLabel, tx, y + h + 60, 44, D.amber, 'center', 700, ta); }
+  return { xAt };
+}
+/** number line from x1 to x2 at y. ticks [{x, label, c, size, up, a, big}] (label below unless up). */
+export function numLine(x1, x2, y, ticks = [], o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; line([[x1, y], [x2, y]], o.color ?? D.dim, 6);
+  arrowHead(x2 + 20, y, 0, o.color ?? D.dim, 28); ctx.restore();
+  ticks.forEach((tk) => { const ta = a * (tk.a ?? 1); if (ta <= 0) return; const c = tk.c ?? D.text, len = tk.big ? 44 : 30;
+    ctx.save(); ctx.globalAlpha *= ta; line([[tk.x, y - len], [tk.x, y + len]], c, tk.big ? 8 : 6); ctx.restore();
+    if (tk.label) mono(tk.label, tk.x, tk.up ? y - len - 44 : y + len + 46, tk.size ?? 40, c, 'center', 700, ta); });
+}
+/** CPU chip (line art) with a mono label in the middle. x,y = centre */
+export function chip(x, y, s = 1, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  ctx.strokeStyle = o.color ?? D.text; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  for (let k = -3; k <= 3; k++) { const d = k * 40; ctx.beginPath();
+    ctx.moveTo(d, -150); ctx.lineTo(d, -190); ctx.moveTo(d, 150); ctx.lineTo(d, 190); ctx.moveTo(-150, d); ctx.lineTo(-190, d); ctx.moveTo(150, d); ctx.lineTo(190, d); ctx.stroke(); }
+  rr(-150, -150, 300, 300, 26); ctx.fillStyle = '#141824'; ctx.fill(); ctx.stroke();
+  rr(-95, -95, 190, 190, 14); ctx.strokeStyle = o.core ?? D.cyan; ctx.lineWidth = 5; ctx.stroke();
+  ctx.restore(); if (o.label) mono(o.label, x, y + 2, (o.size ?? 46) * s, o.core ?? D.cyan, 'center', 700, a);
+}
+/** a tape of bit cells (strings '0'/'1'), centre-left x, y; bits [{v, state, a, dx, dy}] using cell(). Returns xs */
+export function bitTape(x, y, size, gap, bits) {
+  return bits.map((b, i) => { const bx = x + size / 2 + i * (size + gap) + (b.dx || 0);
+    if ((b.a ?? 1) > 0) cell(bx, y + (b.dy || 0), size, b.v, { state: b.state, a: b.a, scale: b.s }); return bx; });
 }
