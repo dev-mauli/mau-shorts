@@ -573,10 +573,10 @@ export function warrior(o) {
   // legs
   for (const k of [-1, 1]) cut(P_poly([[k * 34 - 22, -300], [k * 34 + 22, -300], [k * 34 + 20, 0], [k * 34 - 20, 0]]), skin, { shadow: 0.5, edge: 4 });
   // dhoti
-  cut(P_poly([[-110, -470], [110, -470], [130, -220], [40, -180], [0, -240], [-40, -180], [-130, -220]]), M.warriorRobe);
+  cut(P_poly([[-110, -470], [110, -470], [130, -220], [40, -180], [0, -240], [-40, -180], [-130, -220]]), o.robe || M.warriorRobe);
   rr(-112, -480, 224, 30, 8); ctx.fillStyle = M.gold; ctx.fill();
   // back arm (bow arm when drawing)
-  if (!o.namaste) { ctx.save(); ctx.translate(-80, -720); ctx.rotate(rd(lerp(10, -80, dr))); cut(P_rr(-22, 0, 44, 230, 22), skin, { shadow: 0.5, edge: 4 }); ctx.restore(); }
+  if (!o.namaste && o.wheel == null) { ctx.save(); ctx.translate(-80, -720); ctx.rotate(rd(lerp(10, -80, dr))); cut(P_rr(-22, 0, 44, 230, 22), skin, { shadow: 0.5, edge: 4 }); ctx.restore(); }
   // torso + armour
   cut(P_rr(-100, -760, 200, 300, 50), skin);
   cut(P_poly([[-100, -640], [100, -640], [96, -500], [-96, -500]]), M.armour, { shadow: 0.4, edge: 4 });
@@ -592,7 +592,15 @@ export function warrior(o) {
   ctx.fillStyle = M.crimson; ctx.beginPath(); ctx.ellipse(0, -912, 5, 12, 0, 0, TAU); ctx.fill();
   face(12, -862, 72, o.mood || 'calm');
   // front arm + bow
-  if (o.namaste) {
+  if (o.wheel != null) {
+    // run 5: both arms lift a chariot wheel overhead (Abhimanyu). wheel 0..1 = low (in front) → overhead
+    const wp = clamp(o.wheel), A = rd(lerp(25, 158, wp)), L_ = 270;
+    const hands = [[-80 - Math.sin(A) * L_, -720 + Math.cos(A) * L_], [80 + Math.sin(A) * L_, -720 + Math.cos(A) * L_]];
+    const wy = lerp(-560, -1160, wp);
+    rathWheel(0, wy, lerp(150, 200, wp), (o.t || 0) * 0.3);
+    limb([[-80, -720], hands[0]], 44, skin); limb([[80, -720], hands[1]], 44, skin);
+    for (const hp of hands) cut(P_circ(hp[0], hp[1], 26), skin, { shadow: 0.3, edge: 3 });
+  } else if (o.namaste) {
     for (const k of [-1, 1]) { cut(P_poly([[k * 88, -740], [k * 120, -720], [k * 106, -590], [k * 76, -594]]), skin, { shadow: 0.4, edge: 4 }); cut(P_poly([[k * 106, -604], [k * 80, -580], [k * 10, -640], [k * 22, -668]]), skin, { shadow: 0.4, edge: 4 }); }
     cut(P_poly([[-16, -630], [16, -630], [12, -730], [0, -744], [-12, -730]]), skin, { shadow: 0.3, edge: 3 });
   } else {
@@ -882,3 +890,55 @@ export function brahma(o) {
 }
 /** a small paper bird in flight (wings flap with t) */
 export function bird(x, y, s = 1, t = 0, col = '#3E2C1E') { const f = Math.sin(t * 9 + x) * 0.5; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); cut(P_poly([[-70, -40 * (1 + f)], [-30, -6], [0, 4], [30, -6], [70, -40 * (1 + f)], [20, 10], [0, 18], [-20, 10]]), col, { shadow: 0.3, edge: 3 }); ctx.restore(); }
+
+// ═════════════════════════════════════════════════════════════════════════════════════════════
+// MYTH MAU KIT, run 5 (Abhimanyu and the Chakravyuha, Drona Parva): rathWheel, chakravyuh (top-down spiral army
+// formation with an entry route), tick / cross marks, warrior({ wheel, robe }) (arms lift a chariot wheel; robe colour).
+// ═════════════════════════════════════════════════════════════════════════════════════════════
+/** a chariot wheel (cut paper): rim, 8 spokes, hub. rot = turn */
+export function rathWheel(x, y, r, rot = 0, col = M.bark, rim = M.goldDeep) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  cut(() => { ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.arc(0, 0, r * 0.8, 0, TAU, true); }, col, { shadow: 0.6, edge: 5 });
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.9, 0, TAU); ctx.strokeStyle = rim; ctx.lineWidth = r * 0.05; ctx.stroke();
+  for (let i = 0; i < 8; i++) { ctx.save(); ctx.rotate(i * TAU / 8); cut(P_rr(-r * 0.045, r * 0.12, r * 0.09, r * 0.7, 3), col, { shadow: 0.2, edge: 2 }); ctx.restore(); }
+  cut(P_circ(0, 0, r * 0.18), rim, { shadow: 0.3, edge: 3 }); circle(0, 0, r * 0.07, M.hair);
+  ctx.restore();
+}
+/** Chakravyuha seen from above: rings of soldier tokens with flags (alternate rings turn opposite ways), a spiral
+ *  entry gap. o = { x, y, s, spin (time), rings (7), route 0..1 (crimson path in to the centre), back 0..1 (gold path of
+ *  followers that stops at the gate), blocked 0..1 (crimson bar at the gate), closing 0..1 (rings tighten), glowC (centre glow) } */
+export function chakravyuh(o) {
+  const s = o.s || 1, R = o.rings || 7, sp = o.spin || 0, close = clamp(o.closing || 0);
+  ctx.save(); ctx.translate(o.x, o.y); ctx.scale(s, s);
+  // ground disc
+  cut(P_circ(0, 0, 470), 'rgba(90,58,40,0.55)', { shadow: 0.8, edge: 0 });
+  const spiral = (u) => { const a = -Math.PI / 2 + u * TAU * 2.6, rr_ = lerp(450, 30, u); return [Math.cos(a) * rr_, Math.sin(a) * rr_]; };
+  for (let k = 0; k < R; k++) {
+    const rad = lerp(420, 90, k / (R - 1)) * (1 - close * 0.25 * (k / R)), n = Math.round(10 + rad / 16), dir = k % 2 ? 1 : -1;
+    ctx.beginPath(); ctx.arc(0, 0, rad, 0, TAU); ctx.strokeStyle = 'rgba(246,235,196,0.18)'; ctx.lineWidth = 3; ctx.stroke();
+    for (let i = 0; i < n; i++) {
+      const a = i / n * TAU + dir * sp * 0.25 + k * 0.4, x = Math.cos(a) * rad, y = Math.sin(a) * rad;
+      const gapA = ((a + Math.PI / 2 - k * 0.9) % TAU + TAU) % TAU; if (gapA < 0.35) continue;   // the entry gap winds inward
+      const c = k % 3 === 0 ? M.crimson : k % 3 === 1 ? '#5A3A6E' : M.saffron;
+      cut(P_circ(x, y, 13), c, { shadow: 0.3, edge: 3 });
+      ctx.fillStyle = M.gold; ctx.beginPath(); ctx.moveTo(x, y - 12); ctx.lineTo(x + dir * 18, y - 22); ctx.lineTo(x, y - 30); ctx.fill();
+    }
+  }
+  if ((o.glowC || 0) > 0) sunburst(0, 0, 90, sp, o.glowC);
+  const path = (p, col, w, dash) => { if (p <= 0) return; ctx.save(); ctx.setLineDash(dash ? [26, 16] : []); ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i <= 120 * p; i++) { const q = spiral(i / 120); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } ctx.strokeStyle = P.edge; ctx.lineWidth = w + 8; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.restore(); };
+  const entry = [[0, -640], spiral(0)];
+  const lead = (p, col, w, dash) => { if (p <= 0) return; ctx.save(); ctx.setLineDash(dash ? [26, 16] : []); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(entry[0][0], entry[0][1]); ctx.lineTo(entry[0][0], lerp(entry[0][1], entry[1][1], clamp(p))); ctx.strokeStyle = P.edge; ctx.lineWidth = w + 8; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.restore(); };
+  if ((o.back || 0) > 0) { ctx.save(); ctx.translate(-34, 0); lead(clamp(o.back) * 0.85, M.gold, 14, true); ctx.restore(); }
+  const rt = clamp(o.route || 0); lead(rt * 4, M.crimson, 16, false); path(clamp((rt - 0.25) / 0.75), M.crimson, 16, false);
+  if (rt > 0) { const q = rt < 0.25 ? [0, lerp(-640, -450, rt * 4)] : spiral(clamp((rt - 0.25) / 0.75)); cut(P_circ(q[0], q[1], 26), M.marigold, { shadow: 0.5, edge: 5 }); }
+  if ((o.blocked || 0) > 0) { const b = clamp(o.blocked); ctx.save(); ctx.translate(-20, -560); ctx.scale(b, 1); cut(P_rr(-110, -16, 220, 32, 10), M.crimson, { shadow: 0.6, edge: 5 }); ctx.restore(); }
+  ctx.restore();
+}
+/** a gold tick in a circle, or a crimson cross in a circle (good = true/false), pop scale sc */
+export function mark(x, y, good = true, sc = 1) {
+  if (sc <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+  cut(P_circ(0, 0, 70), good ? M.gold : M.crimson, { shadow: 0.5, edge: 6 });
+  ctx.strokeStyle = '#FFF4D8'; ctx.lineWidth = 18; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
+  if (good) { ctx.moveTo(-30, 2); ctx.lineTo(-8, 26); ctx.lineTo(34, -24); } else { ctx.moveTo(-26, -26); ctx.lineTo(26, 26); ctx.moveTo(26, -26); ctx.lineTo(-26, 26); }
+  ctx.stroke(); ctx.restore();
+}
