@@ -1,0 +1,32 @@
+# Myth Mau kit: everyday emotion (Hindi, warm devotional flat 2D)
+
+The house format since 2026-12-05 (approved by Pandurang after the Urmila test Short).
+A COMPLETE project template built on the faceless-shorts Inside Out engine, not a patch:
+copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders/, review/.
+
+## Story shape (every video)
+1. 0-6 s HOOK FROM EVERYDAY LIFE: a feeling the viewer knows, shown in a modern Indian home ("क्या आपने कभी महसूस किया है...").
+2. THE MYTH that holds that feeling, told simply and warmly, one vivid moment, named source; folk versions flagged ("लोक कथाओं में...").
+3. THE CONNECTION back to the viewer's own life ("आज भी हर घर में एक उर्मिला है...") with 1-2 concrete modern images.
+4. A SOFT QUESTION for the comments + a warm closing line (namaste / diya).
+
+## Files
+- script.json: the Urmila example (lang "hi", voice, music "devotional", lines + caps with one *yellow word each).
+- src/shots.js: the Urmila example shot list (25 shots, one per line). Rewrite per video.
+- src/core/myth.js: the look. glow, stars, skyNight, mandala (light, sparse), petals, diya (lit 0..1), woman({modern, saree, border, blouse,
+  hands: diya|down|fold|up|eat|rest, eyes: open|down|closed|cam, mouth: soft|smile|sad, tear, tilt, ghost, holding}), walker (back-view
+  silhouette: bow, hair, saree), lakshman (front, bow in right hand, eyes open|wide), palace + URMILA_WIN, ground, tree, forestNight, hut,
+  sunsetSky, wall, windowNight, lampHang, table, plate, clock, trunk, icon(brush|cap|plane|tiffin|clothes|tea), house, nameText (Tiro
+  Devanagari for elegant names, 'Deva' 900 or 'Inter'), frame (ornate folk-tale border), zzz, star5, bed.
+- src/core/lib.js: palette C incl. the devotional colours (night, saffron, flame, gold, maroon, dskin, dhair, capHi ...).
+- src/core/captions.js + timing.js: Devanagari captions ('Deva' = Noto Sans Devanagari 900), Unicode word matching.
+- src/main.js: soft cuts (warm flash 0.22, punch-in 0.05; per shot `punch`, `noFlash`).
+- tools/voice_hi.py: Kokoro with script.json "lang": "hi" and "।" as a sentence end. tools/words_hi.py: word timing by Devanagari length.
+- tools/mix.py: adds music "devotional" (original tanpura drone + bansuri-like Bhairavi phrases) and cues bell, chime, ignite, crickets.
+- Older gods/props live in ../kit/kit.js (Paper Atlas engine). Port a component into myth.js in THIS look (flat, warm, dignified) when a story needs it.
+
+## Lessons from QA
+- Back-view silhouettes: round head + small bun, never a pointed top (reads as a hood).
+- Keep mandalas light (alpha ≤ 0.4) and behind faces; never let petals cover a face.
+- Write numbers as words in caps too ("चौदह"): Latin digits fall back to another font.
+- Keep key action above y 1250 (caption zone 1250-1550).
