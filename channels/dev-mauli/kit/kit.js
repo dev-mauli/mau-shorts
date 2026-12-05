@@ -731,3 +731,32 @@ export function bitTape(x, y, size, gap, bits) {
   return bits.map((b, i) => { const bx = x + size / 2 + i * (size + gap) + (b.dx || 0);
     if ((b.a ?? 1) > 0) cell(bx, y + (b.dy || 0), size, b.v, { state: b.state, a: b.a, scale: b.s }); return bx; });
 }
+
+// ═════════════════════════ DEV MAULI · AI TOOLS VOCAB (added 2026-12-05) ═════════════════════════
+/** 4-point AI sparkle glyph (filled), r = radius */
+export function aiGlyph(x, y, r, color = D.cyan, a = 1, rot = 0) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath();
+  for (let i = 0; i < 4; i++) { const an = i * Math.PI / 2; ctx.lineTo(Math.cos(an) * r, Math.sin(an) * r); ctx.lineTo(Math.cos(an + Math.PI / 4) * r * 0.28, Math.sin(an + Math.PI / 4) * r * 0.28); }
+  ctx.closePath(); ctx.fillStyle = color; ctx.fill(); ctx.restore();
+}
+/** chat bubble. x,y = top-left; lines [{t, c, b}] (mono); o: side 'left'|'right' (tail side), fill, stroke, size, a, s (pop scale about top-left), ai (draws a sparkle avatar left of it), show (# of chars typed across all lines). Returns h */
+export function chatBubble(x, y, w, lines, o = {}) {
+  const size = o.size ?? 40, lh = size * 1.45, pad = 34, h = pad * 2 + lines.length * lh - (lh - size) , a = o.a ?? 1, s = o.s ?? 1;
+  if (a <= 0 || s <= 0) return h;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  const r = 30; rr(0, 0, w, h, o.side === 'right' ? [r, r, 6, r] : [r, r, r, 6]); ctx.fillStyle = o.fill ?? D.card; ctx.fill();
+  ctx.strokeStyle = o.stroke ?? D.border; ctx.lineWidth = 4; ctx.stroke();
+  let left = o.show ?? 1e9;
+  lines.forEach((l, i) => { if (left <= 0) return; const txt = l.t.slice(0, Math.max(0, left)); left -= l.t.length;
+    mono(txt, pad, pad + i * lh + size / 2, size, l.c ?? D.text, 'left', l.b ? 700 : 400); });
+  ctx.restore();
+  if (o.ai) { circle(x - 62, y + h - 40, 40, '#14213a'); ctx.save(); ctx.globalAlpha *= a; ctx.beginPath(); ctx.arc(x - 62, y + h - 40, 40, 0, TAU); ctx.strokeStyle = D.cyan; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); aiGlyph(x - 62, y + h - 40, 24, D.cyan, a); }
+  return h;
+}
+/** line-art die showing 5 pips. x,y = centre, s = scale (1 = 160 px), rot rad */
+export function dice(x, y, s = 1, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(o.rot ?? 0); ctx.scale(s, s);
+  rr(-80, -80, 160, 160, 28); ctx.fillStyle = D.bg2; ctx.fill(); ctx.strokeStyle = o.color ?? D.text; ctx.lineWidth = 7; ctx.stroke();
+  for (const [px, py] of [[-40, -40], [40, -40], [0, 0], [-40, 40], [40, 40]]) circle(px, py, 13, o.color ?? D.text);
+  ctx.restore();
+}
