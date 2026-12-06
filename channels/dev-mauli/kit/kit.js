@@ -760,3 +760,51 @@ export function dice(x, y, s = 1, o = {}) {
   for (const [px, py] of [[-40, -40], [40, -40], [0, 0], [-40, 40], [40, 40]]) circle(px, py, 13, o.color ?? D.text);
   ctx.restore();
 }
+
+// ═════════════════════════ DEV MAULI · HASHING VOCAB (added 2026-12-06) ═════════════════════════
+/** hash function "machine": card with hash() title and a spinning dashed ring. x,y = centre. o.spin 0..1, o.a, o.label */
+export function hashBox(x, y, w, h, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return;
+  card(x - w / 2, y - h / 2, w, h, { a, stroke: o.stroke ?? D.kw, lw: 6, fill: '#171a28' });
+  ctx.save(); ctx.globalAlpha *= a;
+  const r = Math.min(w, h) * 0.2, cy = y - h * 0.08, sp = o.spin ?? 0;
+  ctx.setLineDash([14, 12]); ctx.lineDashOffset = -(o.t ?? 0) * 80 * (0.3 + sp); ctx.strokeStyle = sp > 0.05 ? D.cyan : D.faint; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(x, cy, r, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(x, cy, r * 0.45, 0, TAU); ctx.strokeStyle = sp > 0.05 ? D.cyan : D.faint; ctx.stroke();
+  ctx.restore();
+  mono(o.label ?? 'hash()', x, y + h * 0.33, o.size ?? 52, D.kw, 'center', 700, a);
+}
+/** vertical array of slots (buckets). x = left of the cells, y = top, n rows of rowH, cell width w.
+ *  o.vals[i] = label, o.state[i] = cell state ('n'|'active'|'danger'|'ok'|'dim'|'blue'), o.a, o.rowA(i), o.index (default true).
+ *  Returns { y(i) centre, x: centre x, r: right edge }. */
+export function slotCol(x, y, n, rowH, w, o = {}) {
+  const a = o.a ?? 1, cy = (i) => y + i * rowH + rowH / 2;
+  const map = { n: [D.card, D.border, D.text], active: [D.amberBg, D.amber, D.amber], danger: [D.pinkBg, D.pink, D.pink],
+    ok: [D.greenBg, D.green, D.green], dim: [D.bg2, D.faint, D.faint], blue: ['#14213a', D.blue, D.blue] };
+  for (let i = 0; i < n; i++) {
+    const ra = a * (o.rowA ? o.rowA(i) : 1); if (ra <= 0) continue;
+    const [f, b, tc] = map[(o.state && o.state[i]) || 'n'];
+    card(x, cy(i) - rowH * 0.42, w, rowH * 0.84, { a: ra, fill: f, stroke: b, r: 14, lw: (o.state && o.state[i] && o.state[i] !== 'n') ? 6 : 4, top: false });
+    if (o.index !== false) mono(String(i), x - 34, cy(i) + 2, o.idxSize ?? 34, D.dim, 'right', 400, ra);
+    const v = o.vals && o.vals[i]; if (v) mono(v, x + w / 2, cy(i) + 2, o.size ?? Math.min(40, rowH * 0.42), tc, 'center', 700, ra);
+  }
+  return { y: cy, x: x + w / 2, r: x + w };
+}
+/** linked-list chain to the right of a slot: starts at x0, centre y; items [{t, c, a}]; arrows between. Returns end x. */
+export function chain(x0, y, items, o = {}) {
+  const size = o.size ?? 36, gap = o.gap ?? 60, h = o.h ?? size * 1.9; let x = x0;
+  items.forEach((it, i) => {
+    const a = it.a ?? 1, w = o.w ?? (monoW(it.t, size, 700) + 44);
+    if (a > 0) {
+      flowArrow(x, y, x + gap - 8, y, it.c ?? D.dim, 1, o.t ?? 0, a);
+      card(x + gap, y - h / 2, w, h, { a, fill: D.bg2, stroke: it.c ?? D.border, lw: 5, r: 14, top: false });
+      mono(it.t, x + gap + w / 2, y + 2, size, it.c ?? D.text, 'center', 700, a);
+    }
+    x += gap + w;
+  });
+  return x;
+}
+/** big Big-O label, e.g. 'O(1)'. color, scale s, a */
+export function bigO(x, y, text, color = D.green, s = 1, a = 1) {
+  if (a <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); mono(text, 0, 0, 220, color, 'center', 700, a); ctx.restore();
+}
