@@ -30,3 +30,11 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Keep mandalas light (alpha ≤ 0.4) and behind faces; never let petals cover a face.
 - Write numbers as words in caps too ("चौदह"): Latin digits fall back to another font.
 - Keep key action above y 1250 (caption zone 1250-1550).
+
+## Added 2026-12-06 (Shabari run)
+- woman(): new options hairC (grey hair for elders; braid beads follow it), ascetic (no sindoor/gold/jhumka; rudraksha mala + chandan tilak), wrinkle 0..1, prop(hx, hy) draws any prop at the chest hands (basket, covered dish).
+- lakshman(): skin/skinD/dhoti/dhotiD/cloth/smile/blessing (left hand raised in abhaya) params. ram(o): Shri Ram in vanvas (shyam blue skin, yellow pitambar, jata, bow) on the same rig.
+- sage(): rishi teacher (white beard + jata, saffron robe, rudraksha, tripundra; hand 'bless'|'down').
+- basket(x,y,s,n) fruit basket · berTree · lakeDawn (Pampa lake, lotuses) · lotusFlat · door(x,y,w,h,open,lit) · phone(x,y,s,t,ring,label) · heart · coveredDish · steam.
+- Lesson: in the 'Deva' caption font the anusvara on ईं ("गईं") is invisible; reword (e.g. "छू लिए") or avoid ईं in caps.
+- Lesson: kneeling figure = woman({showLegs:false, tilt ≤ 0.32}) on a folded saree lap ellipse; keep the bow gentle.
