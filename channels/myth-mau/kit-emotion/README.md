@@ -38,3 +38,13 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - basket(x,y,s,n) fruit basket · berTree · lakeDawn (Pampa lake, lotuses) · lotusFlat · door(x,y,w,h,open,lit) · phone(x,y,s,t,ring,label) · heart · coveredDish · steam.
 - Lesson: in the 'Deva' caption font the anusvara on ईं ("गईं") is invisible; reword (e.g. "छू लिए") or avoid ईं in caps.
 - Lesson: kneeling figure = woman({showLegs:false, tilt ≤ 0.32}) on a folded saree lap ellipse; keep the bow gentle.
+
+## Added 2026-12-07 (Dhruva run)
+- child(o): a boy (big head, small body). prince (dhoti, angavastra, small mukut; crown:false = forest top-knot + rudraksha) or modern (shirt/shorts). hands down|reach|fold|lap|hold(prop) · eyes open|down|closed|cam|up · mouth soft|smile|sad|open · tear · seated (cross-legged) · bob · glowA.
+- king(o): seated king (crown, moustache, maroon angavastra), arm rest|hold (child on his knee), eyes open|down|side. throne(x,y,s): simhasana. hall(t, fy): palace interior (pillars, arches, lamps, carpet).
+- vishnu(o): four-armed Shri Vishnu, shyam blue, kirita mukut, urdhva pundra, makara kundala, kaustubha, vaijayanti, pitambar; upper right chakra (viewer's left), upper left shankha, lower right padma (bless 0..1 lifts it), lower left on the gada. Parts: chakra(x,y,r,rot,a), shankh(x,y,s,rot), gadaFlat(x,y,s,rot).
+- poleSky(t,{cx,cy,rot,trail,bright}): night sky wheeling round the still Dhruva tara. adultShadow(x,y,h,point): a parent's shadow on the wall. sunHot, snow, report (test paper, red cross, no digits), trophy, books, cloud.
+- woman(): new options crown (queen's mukut), flip (mirror the figure), hands 'stop' (palm out) and 'touch' (right hand to touch=[x,y] local), mouth 'stern' (with angled brows), unmarried (no sindoor/mangalsutra).
+- Lesson: a raised 'stop' palm must point at the person it addresses: mirror the woman with flip:true rather than letting the arm cross another figure (it landed on the king's face).
+- Lesson: kneeling with showLegs:false: put the saree lap ellipse right under the torso (y + ~0.18*s*1000) and on the floor line, or she floats.
+- Lesson: 156 Hindi words at hm_omega x1.08 ≈ 58.6 s with lead 0.4 / gap 0.28 / outro 1.1; 190+ words runs ~76 s.
