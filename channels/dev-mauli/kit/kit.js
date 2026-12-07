@@ -808,3 +808,43 @@ export function chain(x0, y, items, o = {}) {
 export function bigO(x, y, text, color = D.green, s = 1, a = 1) {
   if (a <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); mono(text, 0, 0, 220, color, 'center', 700, a); ctx.restore();
 }
+
+// ═════════════════════════ DEV MAULI · RATE LIMIT VOCAB (added 2026-12-07) ═════════════════════════
+/** token coin (amber ring). x,y centre, r radius. o: color, fill, a, s, label (false = no letter) */
+export function token(x, y, r = 40, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return; const c = o.color ?? D.amber, s = o.s ?? 1;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = o.fill ?? D.amberBg; ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = Math.max(4, r * 0.14); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.56, 0, TAU); ctx.lineWidth = Math.max(3, r * 0.08); ctx.stroke();
+  ctx.restore();
+}
+/** centre of token slot i inside a bucket (x centre, y top rim, h height). 3 per row from the bottom, rows staggered */
+export function bucketSlot(x, y, h, i, r = 44) {
+  const row = Math.floor(i / 3), col = i % 3;
+  return [x + (col - 1) * r * 2.2 + (row % 2 ? r * 0.35 : 0), y + h - r - 18 - row * r * 2.05];
+}
+/** token bucket (line art). x centre, y top rim, w rim width, h height.
+ *  o: n tokens shown, r token radius, color (outline), hide(i) skip token i, capLine (dashed "max" line at 10 tokens), capLabel, a, label */
+export function tokenBucket(x, y, w, h, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return; const bw = w * 0.8, col = o.color ?? D.text, r = o.r ?? 44;
+  ctx.save(); ctx.globalAlpha *= a; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(x - w / 2, y); ctx.lineTo(x - bw / 2, y + h); ctx.lineTo(x + bw / 2, y + h); ctx.lineTo(x + w / 2, y);
+  ctx.fillStyle = o.fill ?? '#141824'; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 7; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(x, y + h, bw / 2, 22, 0, 0, Math.PI); ctx.stroke();
+  ctx.restore();
+  const n = Math.max(0, Math.floor(o.n ?? 0));
+  for (let i = 0; i < n; i++) { if (o.hide && o.hide(i)) continue; const [tx, ty] = bucketSlot(x, y, h, i, r); token(tx, ty, r, { a }); }
+  ctx.save(); ctx.globalAlpha *= a; ctx.beginPath(); ctx.ellipse(x, y, w / 2, 26, 0, 0, TAU); ctx.strokeStyle = col; ctx.lineWidth = 7; ctx.stroke(); ctx.restore();
+  if (o.capLine) { const cy = y + h - r - 18 - 3 * r * 2.05 - r - 8; dashLine(x - w / 2 + 30, cy, x + w / 2 - 30, cy, o.capColor ?? D.dim, 4, 0, a * o.capLine);
+    if (o.capLabel) mono(o.capLabel, x + w / 2 + 20, cy, 34, o.capColor ?? D.dim, 'left', 700, a * o.capLine); }
+  if (o.label) mono(o.label, x, y + h + 70, 40, o.labelColor ?? D.dim, 'center', 700, a);
+}
+/** speed-limit sign: ring + big mono value + small unit. x,y centre, r radius */
+export function limitSign(x, y, r, value, unit, o = {}) {
+  const a = o.a ?? 1, s = o.s ?? 1; if (a <= 0 || s <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = D.bg2; ctx.fill(); ctx.strokeStyle = o.color ?? D.red; ctx.lineWidth = r * 0.16; ctx.stroke();
+  ctx.restore();
+  mono(String(value), x, y - r * 0.12 * s, r * 0.9 * s, D.text, 'center', 700, a);
+  mono(unit, x, y + r * 0.48 * s, r * 0.15 * s, D.dim, 'center', 700, a);
+}
