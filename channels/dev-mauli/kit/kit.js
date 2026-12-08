@@ -848,3 +848,46 @@ export function limitSign(x, y, r, value, unit, o = {}) {
   mono(String(value), x, y - r * 0.12 * s, r * 0.9 * s, D.text, 'center', 700, a);
   mono(unit, x, y + r * 0.48 * s, r * 0.15 * s, D.dim, 'center', 700, a);
 }
+
+// ═════════════════════════ DEV MAULI · AUTH / JWT VOCAB (added 2026-12-08) ═════════════════════════
+/** wrapped monospace token string with coloured parts. parts [{t, c, a}] joined by '.' (dots in o.dotColor).
+ *  x = left, y = centre of first row, cols = chars per row. o.size, o.lh, o.show (chars typed), o.dotA, o.dotColor, o.dotScale.
+ *  Returns { rows, w, h, charPos(k) -> [x, y] } */
+export function tokenText(x, y, parts, o = {}) {
+  const size = o.size ?? 46, lh = o.lh ?? size * 1.45, cols = o.cols ?? 30, cw = monoW('M', size, 700);
+  const chars = [];
+  parts.forEach((p, pi) => { if (pi > 0) chars.push({ ch: '.', c: o.dotColor ?? D.text, a: o.dotA ?? 1, dot: true }); for (const ch of p.t) chars.push({ ch, c: p.c, a: p.a ?? 1, part: pi }); });
+  const show = o.show ?? chars.length;
+  ctx.save(); ctx.font = `700 ${size}px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  chars.forEach((c, k) => { if (k >= show) return; const r = Math.floor(k / cols), cx = x + (k % cols) * cw + cw / 2, cy = y + r * lh;
+    ctx.save(); ctx.globalAlpha *= c.a; ctx.fillStyle = c.c;
+    if (c.dot && o.dotScale) { ctx.translate(cx, cy); ctx.scale(o.dotScale, o.dotScale); ctx.fillText(c.ch, 0, 0); } else ctx.fillText(c.ch, cx, cy);
+    ctx.restore(); });
+  ctx.restore();
+  const rows = Math.ceil(chars.length / cols);
+  return { rows, w: cols * cw, h: rows * lh, charPos: (k) => [x + (k % cols) * cw + cw / 2, y + Math.floor(k / cols) * lh] };
+}
+/** line-art eye (reading); open 0..1 */
+export function eye(x, y, s = 1, color = D.cyan, a = 1, open = 1) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = color; ctx.lineWidth = 10; ctx.lineCap = 'round';
+  const k = Math.max(0.05, open);
+  ctx.beginPath(); ctx.moveTo(-80, 0); ctx.quadraticCurveTo(0, -70 * k, 80, 0); ctx.quadraticCurveTo(0, 70 * k, -80, 0); ctx.closePath(); ctx.fillStyle = D.bg2; ctx.fill(); ctx.stroke();
+  if (open > 0.3) { ctx.beginPath(); ctx.arc(0, 0, 26 * k, 0, TAU); ctx.fillStyle = color; ctx.fill(); circle(8, -8, 7 * k, D.bg); }
+  ctx.restore();
+}
+/** line-art shield (integrity); p = check drawn 0..1 */
+export function shield(x, y, s = 1, color = D.green, a = 1, p = 1) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = color; ctx.lineWidth = 10; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -90); ctx.lineTo(75, -62); ctx.lineTo(70, 10); ctx.quadraticCurveTo(60, 62, 0, 95); ctx.quadraticCurveTo(-60, 62, -70, 10); ctx.lineTo(-75, -62); ctx.closePath();
+  ctx.fillStyle = D.bg2; ctx.fill(); ctx.stroke(); ctx.restore();
+  check(x, y + 2 * s, 0.75 * s, color, a, p);
+}
+/** labelled machine card (e.g. "base64url decode", "HMAC-SHA256") with a moving scan bar. x,y = centre */
+export function machine(x, y, w, h, label, o = {}) {
+  const a = o.a ?? 1, col = o.color ?? D.cyan;
+  card(x - w / 2, y - h / 2, w, h, { a, stroke: col, lw: 6, fill: '#151a26' });
+  ctx.save(); ctx.globalAlpha *= a; rr(x - w / 2 + 20, y + h / 2 - 34, w - 40, 12, 6); ctx.fillStyle = D.bg2; ctx.fill();
+  const u = ((o.t ?? 0) * 1.6) % 1; rr(x - w / 2 + 20 + (w - 140) * u, y + h / 2 - 34, 100, 12, 6); ctx.fillStyle = col; ctx.fill(); ctx.restore();
+  mono(label, x, y - 12, o.size ?? 46, col, 'center', 700, a);
+  if (o.icon === 'key') keyGlyph(x + w / 2 - 70, y - h / 2 + 2, 0.6, D.amber, -0.3, a);
+}
