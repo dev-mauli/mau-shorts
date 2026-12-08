@@ -23,3 +23,11 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - K.tag's ink pointer line is invisible on the x-ray navy: use V.xtag there.
 - Gauge labels sit inside the dial (radius 105); the title goes under the dial.
 - Engine blocks must sit above the front wheel arch (wheel top is about y -125 at s 1) or the wheel hides them.
+
+## Added 2026-12-08 (Stop Holding Your Car on the Clutch)
+- V.hill(t,{ang,px,py,fly,scroll}) sunny city scene with a road rising right; returns yAt(x). fly = flyover on pillars. V.onSlope(x,yAt,ang,fn,lift) draws fn on the slope; V.brakeGlow(x,y,s,a) red brake-light glow on a V.car.
+- V.clutchPack(x,y,s,t,{clamp,fw,ds,heat,wear,dust,hi}) x-ray side cross-section: flywheel, friction disc (yellow linings), pressure plate, diaphragm spring, shafts; spin shown as scrolling stripes (disc slower than flywheel = slipping). Returns {discX,flyX,plateX} for xtags.
+- V.pedals(x,y,s,[clutch,brake,gas],hl,labels) front-view pedals on V.footwell(); V.handbrake(x,y,s,up,hl) side-view lever; V.gearPlate(x,y,s,from,to,k) H-pattern top view; V.manualBook(x,y,s) owner's manual.
+- Lesson: V.car at s 0.65 is ~500 px long; two cars on a 1080 slope need x ≈ 260 and 820 or they touch / get cut by the frame.
+- Lesson: pedal arms reach -420*s above the pads: ctx.clip() to their panel when drawing pedals inside a card.
+- Lesson: gearPlate on footwell needs its own lighter plate (#3A404D) or it vanishes into the dark background.

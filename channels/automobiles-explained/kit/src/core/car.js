@@ -306,3 +306,140 @@ export function xtag(text, x, y, tx, ty, size, sc, pill) {
   ctx.save(); ctx.globalAlpha = clamp(sc); line([[x, y], [tx, ty]], C.cyan, 8); circle(tx, ty, 14, C.cyan); ctx.restore();
   pill(text, x, y, size, C.cyan, C.ink, sc);
 }
+
+// ═════════════ HILLS, CLUTCH & CONTROLS (added for "Stop Holding Your Car on the Clutch") ═════════════
+/** sunny hill scene: sky, flat city skyline, a road rising to the right at angle ang (rad) through (px, py).
+ *  o = { ang, px, py, fly (flyover on pillars), scroll (px the skyline slides) }. Returns yAt(x) = road top at screen x. */
+export function hill(t, o = {}) {
+  const ang = o.ang ?? 0.2, px = o.px ?? 540, py = o.py ?? 1000, k = Math.tan(ang), sc = o.scroll || 0;
+  const yAt = (x) => py - k * (x - px);
+  fillAll(C.sky);
+  circle(880, 260, 80, '#FFE58A');
+  const sk = [[-80, 360, CC.houseA], [120, 470, CC.houseB], [300, 300, CC.houseC], [470, 520, CC.houseA], [650, 380, CC.houseB], [840, 450, CC.houseC], [1010, 330, CC.houseA]];
+  const base = o.fly ? 1500 : 1180;
+  for (const [x0, h, c] of sk) { const x = x0 - sc * 0.3; ctx.fillStyle = c; ctx.fillRect(x, base - h, 170, h + 600);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'; for (let r = 0; r < Math.floor(h / 90); r++) for (let q = 0; q < 2; q++) ctx.fillRect(x + 30 + q * 70, base - h + 30 + r * 90, 40, 46); }
+  ctx.fillStyle = '#9CCB8A'; ctx.fillRect(-300, base, W + 600, 900);
+  const x0 = -300, x1 = W + 300, th = o.fly ? 90 : 900;
+  if (o.fly) { // pillars + far railing
+    for (let x = -200 + ((-sc) % 360 + 360) % 360; x < W + 200; x += 360) { rr(x - 40, yAt(x) + 60, 80, 2000, 8); ctx.fillStyle = '#C9CED8'; ctx.fill(); ctx.fillStyle = '#AEB4C0'; ctx.fillRect(x + 14, yAt(x) + 60, 26, 2000); }
+    line([[x0, yAt(x0) - 70], [x1, yAt(x1) - 70]], '#AEB4C0', 10);
+    for (let x = -260 + ((-sc) % 90 + 90) % 90; x < W + 260; x += 90) line([[x, yAt(x) - 70], [x, yAt(x)]], '#AEB4C0', 6);
+  }
+  ctx.beginPath(); ctx.moveTo(x0, yAt(x0)); ctx.lineTo(x1, yAt(x1)); ctx.lineTo(x1, yAt(x1) + th); ctx.lineTo(x0, yAt(x0) + th); ctx.closePath(); ctx.fillStyle = CC.road; ctx.fill();
+  line([[x0, yAt(x0) + 4], [x1, yAt(x1) + 4]], '#969DAE', 10);
+  if (o.fly) { ctx.beginPath(); ctx.moveTo(x0, yAt(x0) + th - 26); ctx.lineTo(x1, yAt(x1) + th - 26); ctx.lineTo(x1, yAt(x1) + th); ctx.lineTo(x0, yAt(x0) + th); ctx.closePath(); ctx.fillStyle = '#C9CED8'; ctx.fill(); }
+  return yAt;
+}
+/** draw fn() in a frame sitting on the slope at screen x (origin = road surface, x axis along the road) */
+export function onSlope(x, yAt, ang, fn, lift = 0) { ctx.save(); ctx.translate(x, yAt(x)); ctx.rotate(-ang - lift); fn(); ctx.restore(); }
+/** brake-light glow at the back of a V.car (call inside the same frame as the car: same x, y, s) */
+export function brakeGlow(x, y, s, a = 1) { if (a <= 0) return; ctx.save(); ctx.globalAlpha = 0.45 * a; circle(x - 384 * s, y - 145 * s, 46 * s, C.red); ctx.restore(); }
+
+/** x-ray clutch pack, side cross-section (axis horizontal). Engine left, gearbox right. ~700 x 640 at s 1.
+ *  o = { clamp 0..1 (0 = pedal down, gaps open; 1 = fully engaged), fw flywheel spin speed, ds disc spin speed,
+ *        heat 0..1 (red linings + heat waves), wear 0..1 (1 = new lining), dust 0..1, hi: 'disc'|'fly'|'plate' } */
+export function clutchPack(x, y, s, t, o = {}) {
+  const cl = clamp(o.clamp ?? 1), wear = o.wear ?? 1, Lw = 24 * wear, heat = o.heat || 0;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const stripes = (x0, w, h, spd, col) => { ctx.save(); rr(x0, -h, w, 2 * h, 10); ctx.clip(); for (let k = 0; k < 9; k++) { const yy = ((k * (2 * h / 9) + t * spd * 220) % (2 * h)) - h; ctx.fillStyle = col; ctx.globalAlpha = 0.55; ctx.fillRect(x0, yy, w, 14); } ctx.restore(); };
+  // crankshaft from the engine (left)
+  rr(-420, -30, 200, 60, 12); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.cyan; ctx.stroke();
+  // flywheel
+  const fx = -250, fw = 110, fh = 310, face = fx + fw;
+  rr(fx, -fh, fw, 2 * fh, 14); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = o.hi === 'fly' ? 12 : 9; ctx.strokeStyle = o.hi === 'fly' ? C.yellow : C.cyan; ctx.stroke();
+  stripes(fx, fw, fh, o.fw ?? 1, C.cyan);
+  // disc: lining | core | lining
+  const gap = (1 - cl) * 34, dx = face + gap, dh = 255, coreW = 14;
+  const lin = (lx) => { rr(lx, -dh, Lw, 2 * dh, 6); ctx.fillStyle = heat > 0 ? C.red : C.yellow; ctx.globalAlpha = heat > 0 ? 0.55 + 0.45 * heat : 1; ctx.fill(); ctx.globalAlpha = 1; if (heat <= 0) { ctx.fillStyle = C.yellow; } };
+  if (Lw > 1) lin(dx);
+  rr(dx + Lw, -dh - 10, coreW, 2 * dh + 20, 6); ctx.fillStyle = C.cyan; ctx.fill();
+  if (Lw > 1) lin(dx + Lw + coreW);
+  stripes(dx, Lw * 2 + coreW, dh, o.ds ?? 1, C.xnavy);
+  if (o.hi === 'disc') { rr(dx - 12, -dh - 22, Lw * 2 + coreW + 24, 2 * dh + 44, 14); ctx.lineWidth = 8; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+  // hub + input shaft to the gearbox (right)
+  const hubX = dx + Lw + coreW / 2;
+  rr(hubX - 30, -70, 60, 140, 12); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.cyan; ctx.stroke();
+  rr(hubX + 30, -24, 460 - hubX, 48, 10); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.stroke();
+  // pressure plate + diaphragm spring + cover
+  const px = dx + 2 * Lw + coreW + gap * 0.8, pw = 80, ph = 270;
+  rr(px, -ph, pw, 2 * ph, 12); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = o.hi === 'plate' ? 12 : 9; ctx.strokeStyle = o.hi === 'plate' ? C.yellow : C.cyan; ctx.stroke();
+  stripes(px, pw, ph, o.fw ?? 1, C.cyan);
+  ctx.strokeStyle = C.cyan; ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.moveTo(face, -fh + 10); ctx.lineTo(face + 0, -fh - 30); ctx.lineTo(260, -fh - 30); ctx.lineTo(260, -90); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(face, fh - 10); ctx.lineTo(face + 0, fh + 30); ctx.lineTo(260, fh + 30); ctx.lineTo(260, 90); ctx.stroke();
+  const sp = 40 + gap * 1.2; ctx.lineWidth = 12; ctx.strokeStyle = C.cyan;
+  for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(px + pw, sd * 150); ctx.quadraticCurveTo(px + pw + sp, sd * 120, 250, sd * 210); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(250, sd * 210); ctx.quadraticCurveTo(220, sd * 120, 200 + gap * 0.6, sd * 40); ctx.stroke(); }
+  // heat waves
+  if (heat > 0) { ctx.save(); ctx.globalAlpha = heat; ctx.strokeStyle = C.red; ctx.lineWidth = 12; ctx.lineCap = 'round';
+    for (let k = 0; k < 3; k++) { const xx = dx - 40 + k * 60, ph2 = (t * 1.2 + k / 3) % 1; ctx.globalAlpha = heat * (1 - ph2);
+      ctx.beginPath(); for (let j = 0; j <= 12; j++) { const yy = -dh - 40 - ph2 * 120 - j * 10; const xw = xx + Math.sin(j * 0.9 + t * 8 + k) * 14; j ? ctx.lineTo(xw, yy) : ctx.moveTo(xw, yy); } ctx.stroke(); }
+    ctx.restore(); }
+  // lining dust flying off
+  if (o.dust > 0) { ctx.save(); for (let i = 0; i < 26; i++) { const ph2 = (t * 0.9 + rnd(i)) % 1; ctx.globalAlpha = o.dust * (1 - ph2);
+    circle(dx + Lw + (rnd(i + 4) - 0.5) * 60 + (rnd(i + 2) - 0.5) * 220 * ph2, (rnd(i + 7) - 0.5) * 480 - ph2 * 160, 6 + rnd(i + 1) * 6, rnd(i + 3) > 0.5 ? C.yellow : C.red); } ctx.restore(); }
+  ctx.restore();
+  return { discX: x + (hubX - 10) * s, flyX: x + (fx + fw / 2) * s, plateX: x + (px + pw / 2) * s };
+}
+
+/** footwell pedals, front view: press = [clutch, brake, gas] 0..1, hl = index to outline yellow, labels on/off */
+export function pedals(x, y, s, press = [0, 0, 0], hl = -1, labels = true) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const P = [[-250, 170, 'CLUTCH'], [0, 170, 'BRAKE'], [250, 110, 'GAS']];
+  P.forEach(([px, w, lab], i) => {
+    const p = clamp(press[i] || 0), py = p * 150, sq = 1 - p * 0.12;
+    line([[px, -420], [px, py - 40]], '#6E7280', 26);
+    ctx.save(); ctx.translate(px, py); ctx.scale(sq, sq);
+    rr(-w / 2, -60, w, i === 2 ? 220 : 130, 22); ctx.fillStyle = '#3A404D'; ctx.fill();
+    if (hl === i) { ctx.lineWidth = 12; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+    for (let k = 0; k < (i === 2 ? 6 : 3); k++) { rr(-w / 2 + 22, -36 + k * 32, w - 44, 12, 6); ctx.fillStyle = '#23262E'; ctx.fill(); }
+    ctx.restore();
+    if (labels) { ctx.font = '900 46px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = hl === i ? C.yellow : C.white; ctx.fillText(lab, px, 330); }
+  });
+  ctx.restore();
+}
+/** footwell background: dark interior panel + floor mat */
+export function footwell() { fillAll('#2A2F3A'); rr(-300, 1100, W + 600, 900, 0); ctx.fillStyle = '#1F232C'; ctx.fill(); }
+
+/** handbrake lever, side view (front of car = right). up 0..1, pivot at (x, y). ~560 px wide at s 1 */
+export function handbrake(x, y, s, up = 0, hl = false) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-150, -10, 420, 150, 30); ctx.fillStyle = '#3A404D'; ctx.fill();
+  ctx.save(); ctx.rotate(lerp(-0.08, -0.62, clamp(up)));
+  rr(-30, -26, 460, 52, 26); ctx.fillStyle = '#6E7280'; ctx.fill();
+  rr(190, -36, 260, 72, 36); ctx.fillStyle = '#1F232C'; ctx.fill(); if (hl) { ctx.lineWidth = 10; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+  for (let k = 0; k < 5; k++) line([[220 + k * 45, -26], [220 + k * 45, 26]], '#3A404D', 6);
+  circle(452, 0, 30, CC.chrome); circle(452, 0, 16, '#8E939E');
+  ctx.restore();
+  // ratchet teeth around the pivot
+  for (let k = 0; k < 7; k++) { const a = -0.1 - k * 0.09; ctx.save(); ctx.rotate(a); rr(52, -8, 26, 16, 4); ctx.fillStyle = '#8E939E'; ctx.fill(); ctx.restore(); }
+  circle(0, 0, 40, '#8E939E'); circle(0, 0, 18, '#3A404D');
+  ctx.restore();
+}
+/** gear selector plate, top view. from/to = 'N','1'..'5','R'; k 0..1 moves the knob; the target gear lights yellow at k = 1 */
+export const GEARPOS = { N: [0, 0], 1: [-130, -140], 2: [-130, 140], 3: [0, -140], 4: [0, 140], 5: [130, -140], R: [130, 140] };
+export function gearPlate(x, y, s, from = 'N', to = 'N', k = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-250, -330, 500, 660, 50); ctx.fillStyle = '#3A404D'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = '#6E7280'; ctx.stroke();
+  line([[-130, -170], [-130, 170]], '#6E7280', 30); line([[0, -170], [0, 170]], '#6E7280', 30); line([[130, -170], [130, 170]], '#6E7280', 30); line([[-130, 0], [130, 0]], '#6E7280', 30);
+  ctx.font = '900 54px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const g of ['1', '2', '3', '4', '5', 'R']) { const [gx, gy] = GEARPOS[g]; ctx.fillStyle = g === to && k >= 1 ? C.yellow : '#C9CED8'; ctx.fillText(g, gx, gy + (gy < 0 ? -265 : 265)); }
+  // knob path: from -> neutral line -> to
+  const a = GEARPOS[from], b = GEARPOS[to], m1 = [a[0], 0], m2 = [b[0], 0];
+  const pts = [a, m1, m2, b], q = clamp(k) * 3, i = Math.min(2, Math.floor(q)), f = q - i;
+  const kx = lerp(pts[i][0], pts[i + 1][0], f), ky = lerp(pts[i][1], pts[i + 1][1], f);
+  circle(kx + 8, ky + 12, 78, 'rgba(0,0,0,0.35)'); circle(kx, ky, 78, '#1F232C'); circle(kx - 18, ky - 20, 30, '#3A404D');
+  ctx.restore();
+}
+/** owner's manual booklet. ~400 x 520 at s 1 */
+export function manualBook(x, y, s, rot = 0) {
+  if (s <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  rr(-190, -250, 400, 520, 26); ctx.fillStyle = C.white; ctx.fill();
+  rr(-200, -260, 400, 520, 26); ctx.fillStyle = C.shirt; ctx.fill(); rr(-200, -260, 60, 520, [26, 0, 0, 26]); ctx.fillStyle = C.shirtShade; ctx.fill();
+  ctx.fillStyle = C.white; ctx.font = '900 58px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText("OWNER'S", 30, -150); ctx.fillText('MANUAL', 30, -84);
+  ctx.restore();
+  car({ x: x + 30 * s, y: y + 150 * s, s: 0.36 * s, color: C.white, shade: '#DCE8EE' });
+}
