@@ -1,0 +1,20 @@
+<svg id="A" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+ <defs><pattern id="g" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#4FD1E8" stroke-opacity=".12" stroke-width="2"/></pattern>
+ <clipPath id="c"><circle cx="400" cy="400" r="400"/></clipPath></defs>
+ <g clip-path="url(#c)">
+ <rect width="800" height="800" fill="#0E1A2B"/><rect width="800" height="800" fill="url(#g)"/>
+ <rect x="0" y="250" width="800" height="34" fill="#4FD1E8" fill-opacity=".10"/>
+ <g transform="translate(400 470) scale(0.82)">
+  <path d="M-380 -60V-170Q-378 -196 -340 -200L-300 -202L-245 -318Q-238 -330 -220 -330H100Q122 -330 135 -316L232 -210L340 -190Q384 -180 386 -140V-60Q386 -44 370 -44H-364Q-380 -44 -380 -60Z" fill="#0B2238" stroke="#4FD1E8" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M-282 -204L-234 -304H-60V-204Z M-36 -304H98L196 -204H-36Z" fill="#4FD1E8" fill-opacity=".22" stroke="#4FD1E8" stroke-width="8" stroke-linejoin="round"/>
+  <rect x="130" y="-196" width="210" height="72" rx="12" fill="#0B2238" stroke="#4FD1E8" stroke-width="9"/>
+  <g fill="none" stroke="#4FD1E8" stroke-width="7"><rect x="148" y="-188" width="48" height="56" rx="6"/><rect x="212" y="-188" width="48" height="56" rx="6"/><rect x="276" y="-188" width="48" height="56" rx="6"/></g>
+  <g fill="#FFD43B"><rect x="153" y="-162" width="38" height="18" rx="5"/><rect x="217" y="-180" width="38" height="18" rx="5"/><rect x="281" y="-152" width="38" height="18" rx="5"/></g>
+  <g><circle cx="-240" cy="-52" r="70" fill="#0B2238" stroke="#4FD1E8" stroke-width="14"/><circle cx="-240" cy="-52" r="38" fill="none" stroke="#4FD1E8" stroke-width="9"/><circle cx="-240" cy="-52" r="12" fill="#FFD43B"/>
+  <circle cx="240" cy="-52" r="70" fill="#0B2238" stroke="#4FD1E8" stroke-width="14"/><circle cx="240" cy="-52" r="38" fill="none" stroke="#4FD1E8" stroke-width="9"/><circle cx="240" cy="-52" r="12" fill="#FFD43B"/></g>
+  <rect x="352" y="-176" width="36" height="34" rx="10" fill="#FFD43B"/>
+ </g>
+ <text x="400" y="640" text-anchor="middle" font-family="Inter" font-weight="900" font-size="74" fill="#FFFFFF" letter-spacing="2">AUTOMOBILES</text>
+ <text x="400" y="722" text-anchor="middle" font-family="Inter" font-weight="900" font-size="74" fill="#FFD43B" letter-spacing="2">EXPLAINED</text>
+ </g>
+</svg>

@@ -1,0 +1,121 @@
+{
+ "duration": 58.348,
+ "voice": "am_michael",
+ "speed": 1.05,
+ "lines": [
+  {
+   "i": 0,
+   "text": "Should you warm up your car for ten minutes",
+   "start": 0.4,
+   "end": 2.466
+  },
+  {
+   "i": 1,
+   "text": "on a freezing winter morning?",
+   "start": 2.466,
+   "end": 3.962
+  },
+  {
+   "i": 2,
+   "text": "Well, that habit comes from old cars with a carburetor,",
+   "start": 4.222,
+   "end": 7.152
+  },
+  {
+   "i": 3,
+   "text": "a simple part that mixed air and fuel.",
+   "start": 7.642,
+   "end": 10.072
+  },
+  {
+   "i": 4,
+   "text": "In the cold, the fuel wouldn't vaporize properly,",
+   "start": 10.332,
+   "end": 12.732
+  },
+  {
+   "i": 5,
+   "text": "so the engine would cough, sputter and stall.",
+   "start": 13.112,
+   "end": 15.952
+  },
+  {
+   "i": 6,
+   "text": "But almost every car today uses fuel injection,",
+   "start": 16.212,
+   "end": 19.242
+  },
+  {
+   "i": 7,
+   "text": "where sensors and a tiny computer measure the cold",
+   "start": 19.792,
+   "end": 22.842
+  },
+  {
+   "i": 8,
+   "text": "and spray in exactly the right amount of fuel.",
+   "start": 23.072,
+   "end": 25.764
+  },
+  {
+   "i": 9,
+   "text": "So, does ten minutes of idling help your engine?",
+   "start": 26.024,
+   "end": 28.643
+  },
+  {
+   "i": 10,
+   "text": "Not really, it's mostly a myth.",
+   "start": 28.903,
+   "end": 30.779
+  },
+  {
+   "i": 11,
+   "text": "Idling warms it up slowly, and burns fuel while you go nowhere,",
+   "start": 31.039,
+   "end": 34.999
+  },
+  {
+   "i": 12,
+   "text": "and that extra fuel can even wash oil off the cylinder walls.",
+   "start": 35.559,
+   "end": 39.369
+  },
+  {
+   "i": 13,
+   "text": "Your engine actually warms up faster when you drive.",
+   "start": 39.629,
+   "end": 42.684
+  },
+  {
+   "i": 14,
+   "text": "So start it, wait about thirty seconds,",
+   "start": 42.944,
+   "end": 45.324
+  },
+  {
+   "i": 15,
+   "text": "then drive gently for the first few minutes.",
+   "start": 45.714,
+   "end": 48.051
+  },
+  {
+   "i": 16,
+   "text": "But do clear the ice off your windshield first,",
+   "start": 48.311,
+   "end": 50.931
+  },
+  {
+   "i": 17,
+   "text": "because a warm engine won't help if you can't see the road.",
+   "start": 51.411,
+   "end": 54.731
+  },
+  {
+   "i": 18,
+   "text": "So skip the ten minutes, and just drive.",
+   "start": 54.991,
+   "end": 57.188
+  }
+ ]
+}

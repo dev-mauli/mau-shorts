@@ -1,0 +1,16 @@
+<svg id="C" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+ <clipPath id="c3"><circle cx="400" cy="400" r="400"/></clipPath>
+ <g clip-path="url(#c3)"><rect width="800" height="800" fill="#FFD43B"/>
+ <g transform="translate(400 520) scale(0.92)">
+  <path d="M-380 -60V-170Q-378 -196 -340 -200L-300 -202L-245 -318Q-238 -330 -220 -330H100Q122 -330 135 -316L232 -210L340 -190Q384 -180 386 -140V-60Q386 -44 370 -44H-364Q-380 -44 -380 -60Z" fill="#0E1A2B"/>
+  <clipPath id="half"><rect x="0" y="-340" width="400" height="300"/></clipPath>
+  <path clip-path="url(#half)" d="M-380 -60V-170Q-378 -196 -340 -200L-300 -202L-245 -318Q-238 -330 -220 -330H100Q122 -330 135 -316L232 -210L340 -190Q384 -180 386 -140V-60Q386 -44 370 -44H-364Q-380 -44 -380 -60Z" fill="#0B2238" stroke="#4FD1E8" stroke-width="12"/>
+  <path d="M-282 -204L-234 -304H-60V-204Z" fill="#A9D8EC"/><path d="M-36 -304H98L196 -204H-36Z" fill="#4FD1E8" fill-opacity=".35"/>
+  <line x1="0" y1="-340" x2="0" y2="-40" stroke="#FFD43B" stroke-width="10" stroke-dasharray="20 14"/>
+  <g fill="none" stroke="#4FD1E8" stroke-width="7"><rect x="140" y="-188" width="52" height="58" rx="6"/><rect x="206" y="-188" width="52" height="58" rx="6"/><rect x="272" y="-188" width="52" height="58" rx="6"/></g><g fill="#FFD43B"><rect x="146" y="-160" width="40" height="16" rx="4"/><rect x="212" y="-178" width="40" height="16" rx="4"/><rect x="278" y="-152" width="40" height="16" rx="4"/></g>
+  <circle cx="-240" cy="-52" r="76" fill="#23262E"/><circle cx="-240" cy="-52" r="38" fill="#B8BCC6"/>
+  <circle cx="240" cy="-52" r="72" fill="#0B2238" stroke="#4FD1E8" stroke-width="12"/><circle cx="240" cy="-52" r="40" fill="none" stroke="#4FD1E8" stroke-width="8"/>
+ </g>
+ <text x="400" y="690" text-anchor="middle" font-family="Inter" font-weight="900" font-size="96" fill="#0E1A2B">EXPLAINED</text>
+ </g>
+</svg>

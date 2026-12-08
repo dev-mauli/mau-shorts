@@ -1,0 +1,37 @@
+{
+  "title": "Should You Warm Up Your Car?",
+  "voice": "am_michael",
+  "speed": 1.05,
+  "lead": 0.4,
+  "outro": 0.9,
+  "gap": 0.26,
+  "music": "bed",
+  "sources": [
+    "U.S. Department of Energy / EPA via Scientific American: winter idling is 'the biggest winter energy myth'; modern fuel-injected engines need no more than ~30 s before driving; the engine warms up faster being driven",
+    "Cars.com, 'Should You Warm Up Your Car in Winter?': no need for warm-up unless the car has a carburetor; engines warm faster driven than idling",
+    "CS Monitor / Engineering Explained: carburetors could not enrich the mixture for cold starts; computer-controlled fuel injection can",
+    "Business Insider (Stephen Ciatti, John Heywood) and Mental Floss: long idling runs rich and the extra fuel can strip oil from cylinder walls",
+    "Natural Resources Canada via Patch: idling to warm up raises fuel use"
+  ],
+  "lines": [
+    { "text": "Should you warm up your car for ten minutes", "caps": "SHOULD YOU *WARM UP | YOUR *CAR | FOR 10 *MINUTES" },
+    { "text": "on a freezing winter morning?", "caps": "ON A *FREEZING | WINTER *MORNING?" },
+    { "text": "Well, that habit comes from old cars with a carburetor,", "caps": "WELL, THAT *HABIT | COMES FROM *OLD CARS | WITH A *CARBURETOR" },
+    { "text": "a simple part that mixed air and fuel.", "caps": "A SIMPLE *PART | THAT MIXED *AIR | AND *FUEL" },
+    { "text": "In the cold, the fuel wouldn't vaporize properly,", "caps": "IN THE *COLD | THE FUEL *WOULDN'T | *VAPORIZE" },
+    { "text": "so the engine would cough, sputter and stall.", "caps": "SO THE *ENGINE | WOULD *COUGH | SPUTTER AND *STALL" },
+    { "text": "But almost every car today uses fuel injection,", "caps": "BUT ALMOST *EVERY | CAR *TODAY | USES FUEL *INJECTION" },
+    { "text": "where sensors and a tiny computer measure the cold", "caps": "WHERE *SENSORS | AND A TINY *COMPUTER | MEASURE THE *COLD" },
+    { "text": "and spray in exactly the right amount of fuel.", "caps": "AND *SPRAY IN | EXACTLY THE *RIGHT | AMOUNT OF *FUEL" },
+    { "text": "So, does ten minutes of idling help your engine?", "caps": "SO, DOES *TEN | MINUTES OF *IDLING | HELP YOUR *ENGINE?" },
+    { "text": "Not really, it's mostly a myth.", "caps": "NOT *REALLY | IT'S MOSTLY A *MYTH" },
+    { "text": "Idling warms it up slowly, and burns fuel while you go nowhere,", "caps": "IDLING *WARMS | IT UP *SLOWLY | AND BURNS *FUEL | WHILE YOU GO *NOWHERE" },
+    { "text": "and that extra fuel can even wash oil off the cylinder walls.", "caps": "AND THAT *EXTRA | *FUEL CAN | EVEN WASH *OIL | OFF THE *WALLS" },
+    { "text": "Your engine actually warms up faster when you drive.", "caps": "YOUR *ENGINE | ACTUALLY WARMS *FASTER | WHEN YOU *DRIVE" },
+    { "text": "So start it, wait about thirty seconds,", "caps": "SO *START IT | WAIT ABOUT *30 | *SECONDS" },
+    { "text": "then drive gently for the first few minutes.", "caps": "THEN DRIVE *GENTLY | FOR THE *FIRST | FEW *MINUTES" },
+    { "text": "But do clear the ice off your windshield first,", "caps": "BUT DO *CLEAR | THE *ICE | OFF YOUR *WINDSHIELD" },
+    { "text": "because a warm engine won't help if you can't see the road.", "caps": "BECAUSE A *WARM | ENGINE WON'T *HELP | IF YOU *CAN'T | *SEE THE ROAD" },
+    { "text": "So skip the ten minutes, and just drive.", "caps": "SO *SKIP | THE TEN *MINUTES | AND JUST *DRIVE" }
+  ]
+}
