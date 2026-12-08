@@ -48,3 +48,10 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: a raised 'stop' palm must point at the person it addresses: mirror the woman with flip:true rather than letting the arm cross another figure (it landed on the king's face).
 - Lesson: kneeling with showLegs:false: put the saree lap ellipse right under the torso (y + ~0.18*s*1000) and on the floor line, or she floats.
 - Lesson: 156 Hindi words at hm_omega x1.08 ≈ 58.6 s with lead 0.4 / gap 0.28 / outro 1.1; 190+ words runs ~76 s.
+
+## Added 2026-12-08 (Sudama run)
+- hero(o): standing/seated man on the lakshman scale. look 'krishna' (shyam blue, pitambar, kirita + mor pankh, makara kundala, urdhva pundra, vanamala, bansuri at the waist) · 'sudama' (thin, patched off-white dhoti, worn angavastra, shaved head + shikha, tulsi mala, chandan tilak, light beard) · 'modern' (shirt/trousers, short hair, moustache option, shirt/shirtD/pants colours). hands down|hold|behind|around(aroundX)|open|eat|phone|fold · eyes open|down|closed|happy|cam|up · mouth soft|smile|grin|sad|open · tear · walk · seated · flip · prop(x,y).
+- child(): new skin/skinD and feather (child Krishna: blue skin + mor pankh in the top knot).
+- peacockFeather · flute · potli(open) · chivda (flattened rice) · giftBox · kalash · thaal · dwarka(t) (golden palace by the sea at sunset) · gateway (huge palace torana) · pothi (palm-leaf manuscript) · ashramDay(t).
+- Lesson: in a side-hug ('around') keep the hand at shoulder height (y ≈ -92 local) or the arm crosses the friend's chin.
+- Lesson: 152 Hindi words at hm_omega x1.08 with lead 0.4 / gap 0.26 / outro 1.0 ≈ 58.5 s.
