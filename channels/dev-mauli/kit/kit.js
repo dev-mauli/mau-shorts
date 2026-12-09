@@ -415,7 +415,7 @@ export function pointer(x, y, label, color, a = 1, size = 46) {
 }
 
 // tiny Java/C-ish highlighter: keywords, numbers, comments
-const KW = new Set(['GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float']);
+const KW = new Set(['GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float', 'LIKE']);
 function tokens(s) { return s.match(/\/\/.*$|--.*$|"[^"]*"|'[^']*'|\d[\d_,]*|[A-Za-z_]\w*|\s+|./g) || []; }
 /** code card: lines (<= 6, short), hl = highlighted line index, hlColor, title. size = font px (>= 40 keeps it phone-readable) */
 export function codeCard(x, y, w, lines, o = {}) {
@@ -890,4 +890,34 @@ export function machine(x, y, w, h, label, o = {}) {
   const u = ((o.t ?? 0) * 1.6) % 1; rr(x - w / 2 + 20 + (w - 140) * u, y + h / 2 - 34, 100, 12, 6); ctx.fillStyle = col; ctx.fill(); ctx.restore();
   mono(label, x, y - 12, o.size ?? 46, col, 'center', 700, a);
   if (o.icon === 'key') keyGlyph(x + w / 2 - 70, y - h / 2 + 2, 0.6, D.amber, -0.3, a);
+}
+
+// ═════════════════════════ DEV MAULI · INDEX / B-TREE VOCAB (added 2026-12-09) ═════════════════════════
+/** B-tree page: a card of sorted key slots. x,y = centre. keys [string]; o: kw (slot width), h, size, hl (slot idx, amber),
+ *  hlColor, color (stroke), a, s (scale), more (true adds a dim '…' slot), label (small mono above), fill.
+ *  Returns { w, h, kx(i) slot centre x, gx(i) x of the boundary before slot i (i=0 left edge, i=n right edge), top, bot } */
+export function pageNode(x, y, keys, o = {}) {
+  const kw = o.kw ?? 120, h = o.h ?? 86, size = o.size ?? 38, pad = 10, a = o.a ?? 1, s = o.s ?? 1;
+  const all = o.more ? [...keys, '…'] : keys, n = all.length, w = n * kw + pad * 2;
+  const L0 = x - (w * s) / 2, kx = (i) => L0 + (pad + kw * i + kw / 2) * s, gx = (i) => L0 + (pad + kw * i) * s;
+  const out = { w: w * s, h: h * s, kx, gx, top: y - (h * s) / 2, bot: y + (h * s) / 2 };
+  if (a <= 0) return out;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  card(-w / 2, -h / 2, w, h, { r: 16, fill: o.fill ?? D.card, stroke: o.color ?? D.border, lw: o.color ? 6 : 4 });
+  all.forEach((k, i) => {
+    const cx = -w / 2 + pad + kw * i + kw / 2;
+    if (i > 0) { ctx.fillStyle = D.border; ctx.fillRect(cx - kw / 2 - 1, -h / 2 + 14, 3, h - 28); }
+    if (i === o.hl) { rr(cx - kw / 2 + 6, -h / 2 + 8, kw - 12, h - 16, 10); ctx.fillStyle = (o.hlColor ?? D.amber) + '33'; ctx.fill(); ctx.strokeStyle = o.hlColor ?? D.amber; ctx.lineWidth = 4; ctx.stroke(); }
+    const col = i === o.hl ? (o.hlColor ?? D.amber) : k === '…' ? D.dim : (o.textColor ?? D.text);
+    mono(k, cx, 2, size * (k.length > 4 ? 0.85 : 1), col, 'center', 700);
+  });
+  ctx.restore();
+  if (o.label) mono(o.label, x, y - (h * s) / 2 - 34, 30, o.labelColor ?? D.dim, 'center', 700, a);
+  return out;
+}
+/** solid down-link between pages (a child pointer), p = drawn fraction, with a small arrow head at the end */
+export function pageLink(ax, ay, bx, by, p = 1, color = D.faint, a = 1, w = 5) {
+  if (p <= 0 || a <= 0) return; const ex = lerp(ax, bx, p), ey = lerp(ay, by, p);
+  ctx.save(); ctx.globalAlpha *= a; line([[ax, ay], [ex, ey]], color, w); ctx.restore();
+  if (p > 0.95) arrowHead(ex, ey, Math.atan2(by - ay, bx - ax), color, 20, a);
 }
