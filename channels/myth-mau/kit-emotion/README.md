@@ -55,3 +55,12 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - peacockFeather · flute · potli(open) · chivda (flattened rice) · giftBox · kalash · thaal · dwarka(t) (golden palace by the sea at sunset) · gateway (huge palace torana) · pothi (palm-leaf manuscript) · ashramDay(t).
 - Lesson: in a side-hug ('around') keep the hand at shoulder height (y ≈ -92 local) or the arm crosses the friend's chin.
 - Lesson: 152 Hindi words at hm_omega x1.08 with lead 0.4 / gap 0.26 / outro 1.0 ≈ 58.5 s.
+
+## Added 2026-12-09 (Karna run)
+- hero(): new look 'epic' (any value other than krishna/sudama/modern) = bare-chested Mahabharata figure with hair cap + top knot, tilak, small gold studs. New options: kavach (Karna's golden scale breastplate with sun boss), kundal (Karna's sun earrings), crown, longHair, moustache (now also for epic), beard (colour, e.g. elders), hairC, skinC/skinDC, dhoti/dhotiD, clothC (angavastra), big (broader build, e.g. Bhima 1.15), wrinkle (face lines), shake (trembling px), janeu:false, bend (bow from the waist, upper body only, radians). hands 'bow' (bow upright at left hand), 'gada' (mace upright at right side), 'staff', 'point', 'bless'. mouth 'smirk' | 'stern' (angled brows).
+- Cast presets used: Karna {kavach, kundal, longHair, moustache, maroon dhoti}, Arjuna {skinC '#A8724F', white dhoti, saffron cloth, hands bow}, Duryodhana {crown, yellow dhoti, maroon cloth, gada}, Bhima {big 1.15, green dhoti, gada}, Adhiratha {grey hairC + beard, wrinkle, off-white dhoti, staff}, Kripacharya = sage({robe '#F6F1E4'}).
+- arena(t, fy, {crowdA}) rangabhumi at golden hour · crowd(y, t, {turn}) front-row silhouettes · tarazu(x,y,s,tilt,leftFn,rightFn) balance scale · target(x,y,s,hits) · chabuk (whip) · mukut (crown alone) · jhola (cloth bag) · glint · farm · site (building site) · cityNight.
+- Lesson: a long-haired clean-shaven warrior reads as female at Shorts size; give male epic figures a moustache.
+- Lesson: for a bow/pranam use bend (waist) not tilt (whole body tilts and looks like falling).
+- Lesson: figures at s 0.55-0.65 in two-shots read too small on a phone; use s 0.75-0.85 with feet around y 1300.
+- Lesson: 151 Hindi words at hm_omega x1.08 with lead 0.4 / gap 0.22 / outro 1.0 ≈ 58.9 s (159 words ran 62.5 s).
