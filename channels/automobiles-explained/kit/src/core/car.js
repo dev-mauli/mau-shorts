@@ -443,3 +443,123 @@ export function manualBook(x, y, s, rot = 0) {
   ctx.restore();
   car({ x: x + 30 * s, y: y + 150 * s, s: 0.36 * s, color: C.white, shade: '#DCE8EE' });
 }
+
+// ═════════════ WINTER MORNING INDIA (added for "Stop Warming Up Your Car Like This") ═════════════
+const FOG = { sky: '#DCE3E8', sun: '#FFF1C2', block: ['#E9D3B0', '#CFDCE3', '#F0C9B8', '#DDE3C8'], tank: '#3A404D', path: '#CFC8BA', fog: '#FFFFFF' };
+/** foggy north-Indian winter morning: pale sky, low sun, flat-roof apartment blocks with water tanks, footpath, road (top at gy).
+ *  fog 0..1 = drifting haze bands. No snow. */
+export function fogStreet(t, gy = 1080, fog = 1) {
+  fillAll(FOG.sky);
+  circle(820, 300, 90, FOG.sun);
+  const bl = [[-80, 420, 0], [170, 540, 1], [420, 380, 2], [640, 500, 3], [880, 440, 0]];
+  for (const [x, h, c] of bl) {
+    const top = gy - 120 - h; ctx.fillStyle = FOG.block[c]; ctx.fillRect(x, top, 230, h + 140);
+    rr(x + 150, top - 50, 56, 50, 8); ctx.fillStyle = FOG.tank; ctx.fill();
+    ctx.fillStyle = 'rgba(26,26,30,0.08)'; ctx.fillRect(x + 190, top, 40, h + 140);
+    for (let r = 0; r < Math.floor(h / 110); r++) for (let k = 0; k < 2; k++) { rr(x + 34 + k * 90, top + 40 + r * 110, 56, 62, 6); ctx.fillStyle = '#7F93A6'; ctx.fill(); ctx.fillStyle = '#A8B4BE'; ctx.fillRect(x + 28 + k * 90, top + 102 + r * 110, 68, 10); }
+  }
+  // lamp post + small tree
+  rr(70, gy - 470, 14, 450, 6); ctx.fillStyle = '#5A606C'; ctx.fill(); rr(70, gy - 470, 90, 14, 6); ctx.fill(); rr(130, gy - 462, 40, 18, 8); ctx.fillStyle = C.yellow; ctx.fill();
+  rr(990, gy - 240, 22, 230, 8); ctx.fillStyle = '#8C6A58'; ctx.fill(); circle(1000, gy - 300, 95, '#7FAF78'); circle(960, gy - 250, 60, '#6E9E68');
+  ctx.fillStyle = FOG.path; ctx.fillRect(-300, gy - 120, W + 600, 130); ctx.fillStyle = '#B9B2A4'; ctx.fillRect(-300, gy - 14, W + 600, 14);
+  ctx.fillStyle = CC.road; ctx.fillRect(-300, gy, W + 600, 900);
+  fogBands(t, fog, gy);
+}
+/** flat translucent haze bands drifting sideways (draw last in a real-world shot) */
+export function fogBands(t, a = 1, gy = 1080) {
+  if (a <= 0) return; ctx.save();
+  for (let i = 0; i < 7; i++) { const y = 260 + i * ((gy - 100) / 7), w = 700 + rnd(i) * 500, x = ((rnd(i + 3) * 1600 + t * (18 + rnd(i + 5) * 22)) % 1900) - 500;
+    ctx.globalAlpha = a * (0.22 + rnd(i + 9) * 0.18); rr(x, y, w, 70 + rnd(i + 1) * 60, 60); ctx.fillStyle = FOG.fog; ctx.fill(); }
+  ctx.restore();
+}
+/** polyline partially drawn up to fraction k of its length */
+function partial(pts, k) {
+  const seglen = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seglen.push(d); tot += d; }
+  let rem = clamp(k) * tot; const out = [pts[0]];
+  for (let i = 1; i < pts.length && rem > 0; i++) { const d = seglen[i - 1], f = Math.min(1, rem / d); out.push([lerp(pts[i - 1][0], pts[i][0], f), lerp(pts[i - 1][1], pts[i][1], f)]); rem -= d; }
+  return out;
+}
+/** x-ray engine front cross-section with the lubrication circuit. k 0..1 = how far the oil has travelled
+ *  (sump → pump → crank → gallery → camshafts). ~640 x 860 at s 1, origin = block centre. Returns screen points for tags. */
+export function oilCircuit(x, y, s, t, k = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  // block + head + sump
+  rr(-320, -440, 640, 640, 30); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = C.cyan; ctx.stroke();
+  rr(-280, 200, 560, 220, [0, 0, 40, 40]); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.stroke();
+  ctx.save(); rr(-270, 300, 540, 110, [0, 0, 34, 34]); ctx.clip(); ctx.fillStyle = CC.oil; ctx.fillRect(-280, 318 + Math.sin(t * 3) * 5, 560, 120); ctx.restore();
+  // cylinder + piston + crank
+  const ca = t * 5, pinx = Math.cos(ca) * 60, piny = 140 + Math.sin(ca) * 60, py = -150 + Math.sin(ca) * 60;
+  ctx.fillStyle = C.cyan; ctx.fillRect(-150, -300, 22, 330); ctx.fillRect(128, -300, 22, 330);
+  rr(-124, py - 60, 248, 110, 12); ctx.fillStyle = 'rgba(79,209,232,0.25)'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = C.cyan; ctx.stroke();
+  line([[0, py], [pinx, piny]], C.cyan, 22); circle(0, 140, 70, C.xnavy); ctx.beginPath(); ctx.arc(0, 140, 70, 0, TAU); ctx.lineWidth = 9; ctx.stroke(); circle(pinx, piny, 20, C.cyan);
+  // camshafts in the head
+  for (const cx of [-90, 90]) { ctx.beginPath(); ctx.ellipse(cx, -380, 44, 34, ca * 0.5, 0, TAU); ctx.lineWidth = 8; ctx.strokeStyle = C.cyan; ctx.stroke(); }
+  // pump
+  rr(-230, 220, 110, 80, 14); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = C.cyan; ctx.stroke();
+  ctx.save(); ctx.translate(-175, 260); ctx.rotate(t * 6 * (k > 0 ? 1 : 0)); for (let q = 0; q < 4; q++) { ctx.rotate(Math.PI / 2); line([[0, 0], [0, -28]], C.cyan, 8); } ctx.restore();
+  // oil channel + fill
+  const path = [[-175, 330], [-175, 220], [-175, 140], [-260, 140], [-260, -380], [-90, -380], [90, -380]];
+  const branch = [[-175, 140], [-70, 140]];
+  line(path, C.cyan, 30); line(path, C.xnavy, 16); line(branch, C.cyan, 30); line(branch, C.xnavy, 16);
+  if (k > 0) {
+    const p = partial(path, k), b = partial(branch, clamp((k - 0.2) * 4));
+    line(p, CC.oil, 16); if (k > 0.2) line(b, CC.oil, 16);
+    const head = p[p.length - 1]; circle(head[0], head[1], 16, CC.oilHi);
+    if (k >= 1) for (const cx of [-90, 90]) { ctx.save(); ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.ellipse(cx, -380, 50, 40, ca * 0.5, 0, TAU); ctx.lineWidth = 10; ctx.strokeStyle = CC.oilHi; ctx.stroke(); ctx.restore(); }
+  }
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  return { pump: P(-175, 260), crank: P(0, 140), cams: P(0, -380), sump: P(0, 360) };
+}
+/** measuring jug with fuel. level 0..1 of its 200 ml scale; ~360 x 460 at s 1, origin = base centre */
+export function jug(x, y, s, level = 0, t = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const body = () => { ctx.beginPath(); ctx.moveTo(-150, -420); ctx.lineTo(150, -420); ctx.lineTo(130, 0); ctx.quadraticCurveTo(130, 20, 110, 20); ctx.lineTo(-110, 20); ctx.quadraticCurveTo(-130, 20, -130, 0); ctx.closePath(); };
+  body(); ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
+  ctx.save(); body(); ctx.clip(); const top = lerp(20, -400, clamp(level)); ctx.fillStyle = C.yellow; ctx.fillRect(-160, top + Math.sin(t * 4) * 4, 320, 500); ctx.fillStyle = '#E8BE2A'; ctx.fillRect(-160, top + Math.sin(t * 4) * 4, 320, 16); ctx.restore();
+  body(); ctx.lineWidth = 12; ctx.strokeStyle = C.ink; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(150, -360); ctx.quadraticCurveTo(250, -340, 230, -230); ctx.quadraticCurveTo(220, -170, 140, -150); ctx.lineWidth = 22; ctx.stroke();
+  ctx.fillStyle = C.ink; ctx.font = '900 40px Inter'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  for (let m = 1; m <= 4; m++) { const yy = lerp(20, -400, m / 4); line([[-130 + (m % 2 ? 0 : 0), yy], [-70, yy]], C.ink, 8); if (m % 2 === 0) ctx.fillText(`${m * 50}`, -60, yy); }
+  ctx.restore();
+}
+/** dashboard warning lamp panel: glow-plug coil icon. on 0..1 (amber when lit). ~300 x 220 at s 1 */
+export function glowLight(x, y, s, on = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-170, -130, 340, 260, 40); ctx.fillStyle = '#1F232C'; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = '#3A404D'; ctx.stroke();
+  const col = on > 0.5 ? '#FFB020' : '#4A505C';
+  if (on > 0.5) { ctx.save(); ctx.globalAlpha = 0.25; rr(-150, -110, 300, 220, 32); ctx.fillStyle = '#FFB020'; ctx.fill(); ctx.restore(); }
+  ctx.strokeStyle = col; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-110, 0);
+  for (let i = 0; i < 3; i++) { const cx = -50 + i * 50; ctx.lineTo(cx - 20, 0); ctx.arc(cx, -10, 26, Math.PI * 0.8, Math.PI * 2.2 + 0.0001, false); }
+  ctx.lineTo(110, 0); ctx.stroke();
+  line([[-110, 60], [110, 60]], col, 10);
+  ctx.restore();
+}
+/** first-person windscreen on a foggy Indian road, misted inside. mist 0..1, clear 0..1 = how far the demister
+ *  has cleared it from the bottom up. vent 0..1 draws warm-air lines rising from the dash. */
+export function mistShield(t, mist = 1, clear = 0, vent = 0) {
+  fillAll('#2A2F3A');
+  const glass = () => { ctx.beginPath(); ctx.moveTo(110, 360); ctx.quadraticCurveTo(540, 300, 970, 360); ctx.lineTo(1040, 1120); ctx.quadraticCurveTo(540, 1170, 40, 1120); ctx.closePath(); };
+  ctx.save(); glass(); ctx.clip();
+  ctx.fillStyle = FOG.sky; ctx.fillRect(0, 300, W, 400);
+  circle(760, 480, 60, FOG.sun);
+  ctx.fillStyle = '#C9C2A0'; ctx.fillRect(0, 640, W, 600);
+  ctx.beginPath(); ctx.moveTo(470, 640); ctx.lineTo(610, 640); ctx.lineTo(1000, 1200); ctx.lineTo(80, 1200); ctx.closePath(); ctx.fillStyle = CC.road; ctx.fill();
+  for (let k = 0; k < 5; k++) { const ph = ((t * 0.6 + k / 5) % 1), yy = lerp(650, 1150, ph * ph), ww = lerp(6, 40, ph * ph), hh = lerp(14, 110, ph * ph); rr(540 - ww / 2, yy, ww, hh, ww / 2); ctx.fillStyle = CC.roadLine; ctx.fill(); }
+  for (let i = 0; i < 4; i++) { const tx = i < 2 ? 200 + i * 120 : 760 + (i - 2) * 130; rr(tx - 8, 560, 16, 90, 4); ctx.fillStyle = '#8C6A58'; ctx.fill(); circle(tx, 540, 56, '#7FAF78'); }
+  fogBands(t, 0.8, 700);
+  if (mist > 0) {
+    const cy = lerp(1180, 280, clamp(clear));
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 260, W, cy - 260); ctx.clip();
+    ctx.globalAlpha = 0.86 * mist; ctx.fillStyle = '#E6ECEF'; ctx.fillRect(0, 260, W, 960);
+    ctx.globalAlpha = mist; for (let i = 0; i < 90; i++) circle(rnd(i) * W, 300 + rnd(i + 4) * 860, 4 + rnd(i + 8) * 7, '#FFFFFF');
+    ctx.restore();
+    if (clear > 0 && clear < 1) { ctx.save(); ctx.globalAlpha = 0.9 * mist; rr(0, cy - 12, W, 24, 12); ctx.fillStyle = '#F4F7F8'; ctx.fill(); ctx.restore(); }
+  }
+  ctx.restore();
+  glass(); ctx.lineWidth = 34; ctx.strokeStyle = '#1F232C'; ctx.stroke();
+  ctx.fillStyle = '#1F232C'; ctx.beginPath(); ctx.moveTo(-300, 1130); ctx.quadraticCurveTo(540, 1080, 1380, 1130); ctx.lineTo(1380, 2300); ctx.lineTo(-300, 2300); ctx.closePath(); ctx.fill();
+  for (const vx of [300, 540, 780]) { rr(vx - 80, 1112, 160, 22, 11); ctx.fillStyle = '#3A404D'; ctx.fill(); }
+  if (vent > 0) { ctx.save(); ctx.globalAlpha = vent * 0.8; ctx.strokeStyle = C.pinkLight; ctx.lineWidth = 10; ctx.lineCap = 'round';
+    for (const vx of [300, 540, 780]) for (let k = 0; k < 3; k++) { const ph = (t * 1.2 + k / 3) % 1, yy = 1100 - ph * 260; ctx.beginPath(); ctx.moveTo(vx - 30, yy); ctx.quadraticCurveTo(vx, yy - 30, vx + 30, yy); ctx.stroke(); } ctx.restore(); }
+}

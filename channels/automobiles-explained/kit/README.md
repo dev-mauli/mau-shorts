@@ -31,3 +31,12 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: V.car at s 0.65 is ~500 px long; two cars on a 1080 slope need x ≈ 260 and 820 or they touch / get cut by the frame.
 - Lesson: pedal arms reach -420*s above the pads: ctx.clip() to their panel when drawing pedals inside a card.
 - Lesson: gearPlate on footwell needs its own lighter plate (#3A404D) or it vanishes into the dark background.
+
+## Added 2026-12-09 (Stop Warming Up Your Car Like This)
+- V.fogStreet(t,gy,fog) foggy north-Indian winter morning (flat-roof blocks with water tanks, low sun, footpath, no snow) + V.fogBands(t,a,gy) drifting haze; use these instead of snowStreet for Indian winter.
+- V.oilCircuit(x,y,s,t,k) x-ray engine front section: sump, oil pump, crank, cylinder, cams; amber oil travels the gallery as k goes 0..1. Returns {pump,crank,cams,sump} screen points for xtags.
+- V.jug(x,y,s,level,t) measuring jug with yellow fuel, 50/100/150/200 ml marks (level 0.5 = 100 ml).
+- V.glowLight(x,y,s,on) dashboard glow-plug lamp (coil icon, amber when on) for diesel cold starts.
+- V.mistShield(t,mist,clear,vent) first-person windscreen on a foggy road, misted inside, demister clears it bottom-up.
+- Lesson: V.gauge needle at v < 0.12 covers the left label (C / 0 / E): start needles at 0.15, or pass '' for that label.
+- Lesson: don't put a check mark on a gauge centre; park it at the dial's upper-right (x+170, y-230).
