@@ -64,3 +64,12 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: for a bow/pranam use bend (waist) not tilt (whole body tilts and looks like falling).
 - Lesson: figures at s 0.55-0.65 in two-shots read too small on a phone; use s 0.75-0.85 with feet around y 1300.
 - Lesson: 151 Hindi words at hm_omega x1.08 with lead 0.4 / gap 0.22 / outro 1.0 ≈ 58.9 s (159 words ran 62.5 s).
+
+## Added 2026-12-10 (Yashoda / Damodara run)
+- gokulHome(t, fy, {warm}): Gokul mud-wall home interior (lime band, mandana motif, arched niche, earthen floor). chulha(x,y,s,t,boil): clay stove with a milk pot that rises and spills over (boil 0..1).
+- matki(x,y,s,broken): clay pot of curd; broken 0..1 flies shards and spills curd. makhan(x,y,r): butter lump. ulukhal(x,y,s,{upturned}): wooden mortar (upturned = a seat). ropeCoil(x,y,s). chhadi(x,y,len,rot): thin cane.
+- waistRope(cx,cy,rx,gap,{knots,tail,glowA}): rope round a child's waist; gap (radians) leaves the "two fingers short" opening; knots for joined ropes; tail runs to a mortar. Also works as a big ring round a name card (rx 470 clears a 150 px Tiro word).
+- monkey(x,y,s,t,{flip,eat}): friendly grey langur, black face. sweat(fx,fy,k,t,a): drops at the temples. fallingFlowers(x,y,t,a,n): jasmine falling from hair. cosmos(t,cx,cy): deep-space galaxy swirl + planets on rings.
+- child(): new gold:true = gold necklace without crown (Bal Krishna: prince, crown:false, gold, feather, blue skin, yellow dhoti). woman(): new handProp(hx,hy) draws a prop at the right hand in any pose (e.g. a cane).
+- Lesson: woman hands 'fold' at s ~0.95 reads as crossed arms; for a devotional intro use hands 'diya'.
+- Lesson: 173 words at hf_alpha x1.07 ran 64.9 s; 158 words at hf_alpha x1.08 with lead 0.4 / gap 0.22 / outro 1.0 = 59.8 s (voice ends 58.6 s). Aim for ~150 words with hf_alpha.

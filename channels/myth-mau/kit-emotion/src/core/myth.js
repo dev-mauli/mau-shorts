@@ -97,7 +97,8 @@ export function woman(o) {
   ctx.beginPath(); ctx.moveTo(-125, 20); ctx.lineTo(60, 175); ctx.lineTo(50, 186); ctx.lineTo(-128, 36); ctx.fill();
   // arms
   const skin = C.dskin, armW = 30;
-  const armTo = (sx, sy, ex, ey, hx, hy) => { line([[sx, sy], [ex, ey], [hx, hy]], skin, armW * 2); circle(hx, hy, 27, skin); if (!ascetic) line([[ex - 6, ey + 18], [lerp(ex, hx, 0.75), lerp(ey, hy, 0.75)]], C.gold, 8); };
+  let lastHand = null;
+  const armTo = (sx, sy, ex, ey, hx, hy) => { line([[sx, sy], [ex, ey], [hx, hy]], skin, armW * 2); circle(hx, hy, 27, skin); if (!ascetic) line([[ex - 6, ey + 18], [lerp(ex, hx, 0.75), lerp(ey, hy, 0.75)]], C.gold, 8); lastHand = [hx, hy]; };
   let handPos = null;
   if (hands === 'diya') { armTo(-110, -90, -140, 60, -40, 95); armTo(110, -90, 140, 60, 40, 95); handPos = [0, 120]; }
   else if (hands === 'fold') { armTo(-110, -90, -120, 40, -10, -40); armTo(110, -90, 120, 40, 10, -40); ctx.fillStyle = skin; ctx.beginPath(); ctx.moveTo(-26, -20); ctx.quadraticCurveTo(0, -150, 26, -20); ctx.fill(); }
@@ -107,6 +108,7 @@ export function woman(o) {
   else if (hands === 'touch') { armTo(-110, -90, -150, 60, -150, 210); armTo(110, -90, lerp(110, touch[0], 0.55) + 40, lerp(-90, touch[1], 0.55) + 50, touch[0], touch[1]); }
   else if (hands === 'rest') { armTo(-110, -90, -150, 40, -70, 150); armTo(110, -90, 150, 40, 70, 150); }
   else { armTo(-110, -90, -150, 60, -150, 210); armTo(110, -90, 150, 60, 150, 210); }
+  if (o.handProp && lastHand) o.handProp(lastHand[0], lastHand[1]);
   if (handPos && prop) prop(handPos[0], handPos[1]);
   else if (handPos && o.holding !== false) diya(handPos[0] - 30, handPos[1] - 20, 0.55, t, diyaLit);
   // neck + necklace
@@ -496,6 +498,7 @@ export function child(o) {
     ctx.fillStyle = dhotiD; ctx.fillRect(-94, 90, 188, 30);
     ctx.fillStyle = C.yellow; ctx.beginPath(); ctx.moveTo(-90, -125 + br); ctx.lineTo(-40, -132 + br); ctx.lineTo(96, 80); ctx.lineTo(60, 100); ctx.fill();   // angavastra
     if (crown) { ctx.strokeStyle = C.gold; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(0, -120 + br, 56, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke(); circle(0, -64 + br, 9, C.red); }
+    else if (o.gold) { ctx.strokeStyle = C.gold; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(0, -120 + br, 56, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke(); for (let i = 0; i < 5; i++) { const a = lerp(0.36, 0.64, i / 4) * Math.PI; circle(Math.cos(a) * 60, -120 + br + Math.sin(a) * 60 + 6, 6, i === 2 ? C.red : C.gold); } }
     else { for (let i = 0; i < 11; i++) { const a = lerp(0.22, 0.78, i / 10) * Math.PI; circle(Math.cos(a) * 54, -120 + br + Math.sin(a) * 54, 6, '#7A3E22'); } }
   } else {
     ctx.fillStyle = shirt; ctx.beginPath(); ctx.moveTo(-90, -122 + br); ctx.lineTo(-150, -60); ctx.lineTo(-120, -10); ctx.lineTo(-96, -30); ctx.lineTo(-96, 120); ctx.lineTo(96, 120); ctx.lineTo(96, -30); ctx.lineTo(120, -10); ctx.lineTo(150, -60); ctx.lineTo(90, -122 + br); ctx.quadraticCurveTo(0, -140 + br, -90, -122 + br); ctx.fill();
@@ -1087,3 +1090,109 @@ export function mukut(x, y, s = 1, a = 1) {
 export function jhola(x, y, s = 1, color = '#8E5A3A') { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = '#5A3A22'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-50, 40); ctx.quadraticCurveTo(0, -30, 50, 40); ctx.stroke(); ctx.fillStyle = color; rr(-80, 30, 160, 150, 24); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(-80, 90, 160, 14); ctx.restore(); }
 // sparkle glint (4-point star)
 export function glint(x, y, r, a = 1) { ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = '#FFF6D8'; ctx.beginPath(); ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill(); ctx.restore(); }
+
+// ───────────────────────── Yashoda / Damodara run (2026-12-10) ─────────────────────────
+// Gokul home interior: mud wall with lime border and painted motifs, wooden beam, earthen floor. warm=1 day light, 0 dusk
+export function gokulHome(t, fy = 1150, { warm = 1 } = {}) {
+  ctx.fillStyle = warm ? '#C98D5A' : '#6E4A3A'; ctx.fillRect(-300, -300, W + 600, H + 600);
+  ctx.fillStyle = warm ? '#B57A4A' : '#5E3E30'; ctx.fillRect(-300, -300, W + 600, 300);
+  ctx.fillStyle = '#5A3A22'; ctx.fillRect(-300, 0, W + 600, 46);   // beam
+  ctx.fillStyle = '#F2E6CC'; ctx.fillRect(-300, fy - 70, W + 600, 18);   // lime band
+  for (let i = 0; i < 12; i++) { const x = -40 + i * 100; ctx.fillStyle = '#F2E6CC'; ctx.beginPath(); ctx.moveTo(x, fy - 52); ctx.lineTo(x + 24, fy - 20); ctx.lineTo(x + 48, fy - 52); ctx.fill(); }
+  // window niche with a small diya + a painted mandana motif
+  ctx.fillStyle = '#4A2E1E'; rr(780, 300, 200, 260, 100); ctx.fill(); ctx.fillStyle = warm ? '#F6D78E' : '#2A2F5E'; rr(800, 320, 160, 230, 80); ctx.fill();
+  if (warm) glow(880, 430, 260, '#FFE6A0', 0.18);
+  ctx.save(); ctx.globalAlpha *= 0.55; ctx.strokeStyle = '#F2E6CC'; ctx.lineWidth = 6; for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; ctx.beginPath(); ctx.ellipse(170 + Math.cos(a) * 46, 420 + Math.sin(a) * 46, 26, 12, a, 0, TAU); ctx.stroke(); } circle(170, 420, 16, '#F2E6CC'); ctx.restore();
+  ctx.fillStyle = warm ? '#8E5A34' : '#4A3024'; ctx.fillRect(-300, fy, W + 600, H);
+  ctx.fillStyle = warm ? '#7E4E2C' : '#3E281E'; for (let i = 0; i < 6; i++) ctx.fillRect(-300, fy + 60 + i * 120, W + 600, 6);
+}
+// clay chulha (stove) with a milk pot; boil 0..1 = milk rising and spilling over. origin = base centre
+export function chulha(x, y, s = 1, t = 0, boil = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  glow(0, -90, 200, '#FF9A3A', 0.2);
+  ctx.fillStyle = '#A0603A'; ctx.beginPath(); ctx.moveTo(-150, 0); ctx.lineTo(-130, -120); ctx.lineTo(130, -120); ctx.lineTo(150, 0); ctx.fill();
+  ctx.fillStyle = '#2A1410'; rr(-60, -90, 120, 90, 40); ctx.fill();
+  for (let i = 0; i < 4; i++) { const f = Math.sin(t * 9 + i * 2) * 8; ctx.fillStyle = i % 2 ? C.flame : '#FF8A3A'; ctx.beginPath(); ctx.moveTo(-40 + i * 26, 0); ctx.quadraticCurveTo(-30 + i * 26, -70 - f, -16 + i * 26, 0); ctx.fill(); }
+  // pot
+  ctx.fillStyle = '#B9C2CC'; ctx.beginPath(); ctx.moveTo(-120, -120); ctx.quadraticCurveTo(-140, -250, -86, -280); ctx.lineTo(86, -280); ctx.quadraticCurveTo(140, -250, 120, -120); ctx.fill();
+  ctx.fillStyle = '#8E98A4'; ctx.fillRect(-96, -292, 192, 18);
+  const r = boil * 70; ell(0, -292 - r * 0.4, 96 + r * 0.2, 20 + r * 0.25, '#FBF7EE');
+  if (boil > 0.4) { const k = (boil - 0.4) / 0.6; ctx.fillStyle = '#FBF7EE'; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 90, -300); ctx.quadraticCurveTo(sx * 130, -260, sx * 118, -260 + k * 120); ctx.quadraticCurveTo(sx * 104, -250, sx * 84, -280); ctx.fill(); } steam(0, -330, t, k); }
+  ctx.restore();
+}
+// clay matki (pot of curd/butter). broken 0..1 flies the shards apart and spills white curd. origin = base centre
+export function matki(x, y, s = 1, broken = 0, { butter = true } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (broken <= 0) {
+    ctx.fillStyle = '#B5583A'; ctx.beginPath(); ctx.ellipse(0, -110, 120, 110, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#9A4630'; ctx.beginPath(); ctx.ellipse(0, -80, 120, 80, 0, 0.1, Math.PI - 0.1); ctx.fill();
+    ctx.fillStyle = '#C8734A'; rr(-62, -236, 124, 30, 12); ctx.fill();
+    ctx.strokeStyle = '#F2E6CC'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, -110, 96, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    for (let i = -2; i <= 2; i++) circle(i * 34, -120, 6, '#F2E6CC');
+    if (butter) { ell(0, -238, 56, 14, '#FBF3D0'); }
+  } else {
+    const k = eo(clamp(broken));
+    ell(0, 0, 60 + k * 170, 14 + k * 30, '#FBF7EE');   // curd spill
+    ell(-30 * k, -4, 30 + k * 60, 8 + k * 12, '#F2EEDF');
+    const sh = [[-1, -0.6, 0.5], [1, -0.7, -0.6], [-0.6, -1, 1.2], [0.7, -0.9, -1.1], [0, -1.1, 0.3]];
+    sh.forEach(([dx, dy, rot], i) => { ctx.save(); ctx.translate(dx * 150 * k, -80 + dy * 60 * k + k * k * 70); ctx.rotate(rot * k * 2); ctx.fillStyle = i % 2 ? '#B5583A' : '#9A4630'; ctx.beginPath(); ctx.moveTo(-40, -30); ctx.lineTo(36, -36); ctx.lineTo(44, 20); ctx.lineTo(-10, 40); ctx.closePath(); ctx.fill(); ctx.restore(); });
+  }
+  ctx.restore();
+}
+// a lump of white butter (makhan)
+export function makhan(x, y, r = 30) { ell(x, y, r, r * 0.78, '#FBF3D0'); ell(x - r * 0.3, y - r * 0.25, r * 0.35, r * 0.22, '#FFFFFF'); }
+// wooden ulukhal (grinding mortar), upright or upturned (seat). origin = base centre
+export function ulukhal(x, y, s = 1, { upturned = false } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); if (upturned) { ctx.translate(0, -300); ctx.scale(1, -1); }
+  ctx.fillStyle = '#6E4428'; ctx.beginPath(); ctx.moveTo(-110, 0); ctx.lineTo(-80, -120); ctx.quadraticCurveTo(-50, -150, -80, -190); ctx.lineTo(-115, -300); ctx.lineTo(115, -300); ctx.lineTo(80, -190); ctx.quadraticCurveTo(50, -150, 80, -120); ctx.lineTo(110, 0); ctx.fill();
+  ctx.fillStyle = '#86542F'; ctx.fillRect(-60, -290, 26, 280);
+  ctx.fillStyle = '#5A3620'; ell(0, -300, 115, 26, '#5A3620'); if (!upturned) ell(0, -300, 80, 16, '#2E1C10');
+  ctx.strokeStyle = '#4A2C18'; ctx.lineWidth = 6; for (const yy of [-60, -250]) { ctx.beginPath(); ctx.moveTo(-100, yy); ctx.lineTo(100, yy); ctx.stroke(); }
+  ctx.restore();
+}
+// coiled rope (on the floor or in the hand)
+export function ropeCoil(x, y, s = 1) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); for (let i = 0; i < 4; i++) { ctx.strokeStyle = i % 2 ? '#C9A46A' : '#B38A52'; ctx.lineWidth = 16; ctx.beginPath(); ctx.ellipse(0, -i * 10, 70 - i * 6, 26 - i * 2, 0, 0, TAU); ctx.stroke(); } ctx.restore(); }
+// rope round a child's waist: cx, cy = waist centre, rx = half width. gap = missing arc at the front (radians, 0 = closed);
+// knots = how many joined pieces (small knots along the rope); tail = [x, y] to run a rope to (e.g. the mortar)
+export function waistRope(cx, cy, rx, gap = 0, { knots = 0, tail = null, glowA = 0 } = {}) {
+  const ry = rx * 0.26;
+  if (glowA) glow(cx, cy, rx * 2.4, C.flame, glowA);
+  const a0 = Math.PI / 2 + gap / 2, a1 = Math.PI / 2 + TAU - gap / 2;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#8A6A3A'; ctx.lineWidth = 24; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, a0, a1); ctx.stroke();
+  ctx.strokeStyle = '#D9B57A'; ctx.lineWidth = 15; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, a0, a1); ctx.stroke();
+  ctx.strokeStyle = '#B38A52'; ctx.lineWidth = 3; ctx.setLineDash([10, 12]); ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, a0, a1); ctx.stroke(); ctx.setLineDash([]);
+  for (let k = 0; k < knots; k++) { const a = lerp(a0 + 0.5, a1 - 0.5, (k + 1) / (knots + 1)); if (Math.sin(a) < 0) continue; circle(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, 16, '#A8824A'); }
+  if (tail) { line([[cx + rx * 0.9, cy + ry * 0.4], [lerp(cx + rx, tail[0], 0.5), Math.max(cy, tail[1]) + 40], tail], '#B38A52', 14); }
+  if (gap > 0) for (const a of [a0, a1]) circle(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, 12, '#8A6A3A');
+}
+// thin cane stick (chhadi), from (x, y) along angle rot, length len
+export function chhadi(x, y, len = 300, rot = -1.2) { line([[x, y], [x + Math.cos(rot) * len, y + Math.sin(rot) * len]], '#7A4E2E', 12); line([[x, y], [x + Math.cos(rot) * len * 0.5, y + Math.sin(rot) * len * 0.5]], '#8E5E38', 5); }
+// a gentle langur monkey sitting (simple, friendly), origin = seat. look -1..1, eat 0..1 = hand to mouth
+export function monkey(x, y, s = 1, t = 0, { flip = false, eat = 0 } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(flip ? -s : s, s);
+  ctx.strokeStyle = '#8E8A80'; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(60, -20); ctx.quadraticCurveTo(170, -40, 150, -200 + Math.sin(t * 2) * 10); ctx.stroke();   // tail
+  ell(0, -90, 80, 100, '#B9B4A8'); ell(0, -70, 50, 70, '#D6D1C4');   // body
+  ell(-50, -4, 44, 22, '#9A958A'); ell(50, -4, 44, 22, '#9A958A');   // feet
+  line([[-60, -140], [-80, -60], [-30 + eat * 10, -40 - eat * 120]], '#B9B4A8', 30); circle(-30 + eat * 10, -40 - eat * 120, 16, '#3A2E2A');
+  if (eat > 0.5) makhan(-20, -160 - (eat - 0.5) * 20, 16);
+  ell(0, -220, 74, 70, '#C9C4B8');   // head fur
+  ell(0, -208, 48, 46, '#2E2622');   // black langur face
+  circle(-16, -218, 7, '#F6F1E4'); circle(16, -218, 7, '#F6F1E4'); circle(-16, -217, 3.5, '#120B08'); circle(16, -217, 3.5, '#120B08');
+  ctx.strokeStyle = '#6A5E58'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, -192, 12, 0.2, Math.PI - 0.2); ctx.stroke();
+  ctx.restore();
+}
+// sweat drops on a face (fx, fy = forehead centre in screen px, k = scale)
+export function sweat(fx, fy, k = 1, t = 0, a = 1) { ctx.save(); ctx.globalAlpha *= a; for (const [dx, dy, p] of [[-112, -40, 0], [112, -30, 0.4], [-40, -70, 0.7]]) { const yy = fy + (dy + ((t * 0.6 + p) % 1) * 40) * k; ctx.fillStyle = '#CFEAF6'; ctx.beginPath(); ctx.moveTo(fx + dx * k, yy - 18 * k); ctx.quadraticCurveTo(fx + dx * k - 10 * k, yy, fx + dx * k, yy + 6 * k); ctx.quadraticCurveTo(fx + dx * k + 10 * k, yy, fx + dx * k, yy - 18 * k); ctx.fill(); } ctx.restore(); }
+// white jasmine flowers falling from hair (start x, y), p 0..1 progress
+export function fallingFlowers(x, y, t, a = 1, n = 6) { ctx.save(); for (let i = 0; i < n; i++) { const p = (t * 0.35 + i / n) % 1; ctx.globalAlpha = a * Math.sin(p * Math.PI); const fx = x + Math.sin(p * 5 + i) * 40 + i * 6, fy = y + p * 520; for (let k = 0; k < 5; k++) { const ang = k / 5 * TAU + t; ell(fx + Math.cos(ang) * 9, fy + Math.sin(ang) * 9, 8, 5, '#F6F1E4', ang); } circle(fx, fy, 4, C.flame); } ctx.restore(); }
+// the cosmos (for "जिन्हें संसार नहीं बाँध सकता"): deep sky, slow galaxy swirl, planets on rings
+export function cosmos(t, cx = 540, cy = 700) {
+  ctx.fillStyle = '#0B0F2A'; ctx.fillRect(-300, -300, W + 600, H + 600);
+  stars(t, 120, -200, 1900, 7);
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.05);
+  for (let k = 0; k < 3; k++) { ctx.save(); ctx.rotate(k * TAU / 3); ctx.globalAlpha = 0.16; ctx.fillStyle = k % 2 ? '#7A6AD8' : '#E9B949'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(300, -60, 520, 140); ctx.quadraticCurveTo(260, 40, 0, 0); ctx.fill(); ctx.restore(); }
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha = 0.3; ctx.strokeStyle = C.gold; ctx.lineWidth = 3; for (const r of [260, 380, 500]) { ctx.beginPath(); ctx.ellipse(cx, cy, r, r * 0.34, -0.2, 0, TAU); ctx.stroke(); } ctx.restore();
+  [[260, '#E58F7A', 26, 0.3], [380, '#4FB0C6', 34, 1.7], [500, '#E9B949', 22, 3.6]].forEach(([r, c, pr, ph]) => { const a = ph + t * 0.25; const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r * 0.34; const rx = px - cx, ry = py - cy; const rot = -0.2; circle(cx + rx * Math.cos(rot) - ry * Math.sin(rot), cy + rx * Math.sin(rot) + ry * Math.cos(rot), pr, c); });
+}
