@@ -1,6 +1,6 @@
 // Inside Out engine: the COMPONENT ZOO. Every reusable thing on screen lives here.
 // All functions draw immediately with the shared ctx, in 1080x1920 canvas pixels unless a scale is given.
-import { ctx, C, W, H, TAU, lerp, clamp, rnd, rr, circle, ell, line, fillAll, eo } from './lib.js';
+import { ctx, C, W, H, TAU, lerp, clamp, rnd, rr, circle, ell, line, fillAll, eo, seg } from './lib.js';
 
 // ═════════════════════════ PROPS ═════════════════════════
 /** a piece of gum (pill shape). s = scale (1 = 80x52 px) */
@@ -920,4 +920,29 @@ export function pageLink(ax, ay, bx, by, p = 1, color = D.faint, a = 1, w = 5) {
   if (p <= 0 || a <= 0) return; const ex = lerp(ax, bx, p), ey = lerp(ay, by, p);
   ctx.save(); ctx.globalAlpha *= a; line([[ax, ay], [ex, ey]], color, w); ctx.restore();
   if (p > 0.95) arrowHead(ex, ey, Math.atan2(by - ay, bx - ax), color, 20, a);
+}
+
+// ═════════════════════════ DEV MAULI · TEXT / UNICODE VOCAB (added 2026-12-10) ═════════════════════════
+export const EMOJI_FONT = '"Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+/** a colour emoji (system Noto Color Emoji), centre x,y. s = scale multiplier, rot = rotation */
+export function emoji(ch, x, y, size, a = 1, s = 1, rot = 0) {
+  if (a <= 0 || s <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  ctx.font = `${size}px ${EMOJI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ch, 0, size * 0.04); ctx.restore();
+}
+/** a 16-bit code-unit box: cell with a hex value and an optional small label under it (instead of the index) */
+export function unitBox(x, y, size, hex, o = {}) {
+  cell(x, y, size, hex, { state: o.state, a: o.a, scale: o.s });
+  if (o.label) mono(o.label, x, y + size * 0.62 * (o.s ?? 1), o.labelSize ?? size * 0.2, o.labelColor ?? D.dim, 'center', 400, o.a ?? 1);
+}
+/** a broken-glyph box (lone surrogate / U+FFFD shown as a box with '?'), centre x,y */
+export function brokenGlyph(x, y, s = 1, color = D.red, a = 1) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  rr(-48, -62, 96, 124, 12); ctx.fillStyle = D.redBg; ctx.fill(); ctx.setLineDash([12, 9]); ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.stroke(); ctx.setLineDash([]);
+  mono('?', 0, 4, 84, color, 'center', 700); ctx.restore();
+}
+/** square bracket under a span x1..x2 at y with a mono label below (p = draw progress 0..1) */
+export function underBracket(x1, x2, y, label, color = D.cyan, p = 1, a = 1, size = 40) {
+  if (p <= 0 || a <= 0) return; ctx.save(); ctx.globalAlpha *= a; const m = (x1 + x2) / 2, hw = (x2 - x1) / 2 * p;
+  line([[m - hw, y - 24], [m - hw, y], [m + hw, y], [m + hw, y - 24]], color, 6); ctx.restore();
+  if (label) mono(label, m, y + 50, size, color, 'center', 700, a * clamp(p * 2 - 1));
 }
