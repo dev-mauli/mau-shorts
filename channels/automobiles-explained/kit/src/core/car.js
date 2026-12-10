@@ -563,3 +563,157 @@ export function mistShield(t, mist = 1, clear = 0, vent = 0) {
   if (vent > 0) { ctx.save(); ctx.globalAlpha = vent * 0.8; ctx.strokeStyle = C.pinkLight; ctx.lineWidth = 10; ctx.lineCap = 'round';
     for (const vx of [300, 540, 780]) for (let k = 0; k < 3; k++) { const ph = (t * 1.2 + k / 3) % 1, yy = 1100 - ph * 260; ctx.beginPath(); ctx.moveTo(vx - 30, yy); ctx.quadraticCurveTo(vx, yy - 30, vx + 30, yy); ctx.stroke(); } ctx.restore(); }
 }
+
+// ═════════════ CLIMATE CONTROL / AC (added for "Your AC Clears a Foggy Windscreen Faster") ═════════════
+const AC = { panel: '#1F232C', rim: '#3A404D', btn: '#2E3440', btnHi: '#3A4250', off: '#4A505C', icon: '#C9CED8', warm: '#F29AA7', cold: '#4FD1E8' };
+function iconCar(lw) { // little side-view car outline used in the air-intake icons (centred, ~120 wide)
+  ctx.beginPath(); ctx.moveTo(-60, 20); ctx.lineTo(-60, 0); ctx.lineTo(-36, -2); ctx.lineTo(-20, -30); ctx.lineTo(24, -30); ctx.lineTo(42, -2); ctx.lineTo(60, 2); ctx.lineTo(60, 20); ctx.closePath();
+  ctx.lineWidth = lw; ctx.stroke();
+}
+function arrowHead(x, y, ang, sz) { ctx.beginPath(); ctx.moveTo(x + Math.cos(ang) * sz, y + Math.sin(ang) * sz); ctx.lineTo(x + Math.cos(ang + 2.4) * sz, y + Math.sin(ang + 2.4) * sz); ctx.lineTo(x + Math.cos(ang - 2.4) * sz, y + Math.sin(ang - 2.4) * sz); ctx.closePath(); ctx.fill(); }
+/** dashboard climate panel, ~900 x 470 at s 1, origin = panel centre.
+ *  o = { ac, def, fresh, recirc: lamp 0..1, temp: -1 (full cold, cyan) .. 1 (full warm, pink), hl: key to outline in yellow, press: {key, k} button pushed in }
+ *  keys: 'ac','def','fresh','recirc'. Returns screen centres { ac, def, fresh, recirc, knob }. */
+export function acPanel(x, y, s, o = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-450, -235, 900, 510, 48); ctx.fillStyle = AC.panel; ctx.fill(); ctx.lineWidth = 12; ctx.strokeStyle = AC.rim; ctx.stroke();
+  const keys = ['ac', 'def', 'fresh', 'recirc'], pos = {}, names = { ac: 'A/C', def: 'DEFROST', fresh: 'FRESH', recirc: 'RECIRC' };
+  keys.forEach((k, i) => {
+    const bx = -330 + i * 220, by = -90; pos[k] = [bx, by];
+    const lit = clamp(o[k] || 0), pr = o.press && o.press.key === k ? clamp(o.press.k) : 0;
+    ctx.save(); ctx.translate(0, pr * 8);
+    rr(bx - 90, by - 80, 180, 160, 26); ctx.fillStyle = pr > 0 ? AC.btn : AC.btnHi; ctx.fill();
+    rr(bx - 90, by + 60, 180, 20, [0, 0, 26, 26]); ctx.fillStyle = AC.btn; ctx.fill();
+    if (o.hl === k) { rr(bx - 98, by - 88, 196, 176, 32); ctx.lineWidth = 10; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+    // lamp
+    rr(bx - 40, by - 64, 80, 14, 7); ctx.fillStyle = lit > 0.5 ? C.yellow : AC.off; ctx.fill();
+    if (lit > 0.5) { ctx.save(); ctx.globalAlpha = 0.3; rr(bx - 56, by - 74, 112, 34, 17); ctx.fillStyle = C.yellow; ctx.fill(); ctx.restore(); }
+    // icon
+    const col = lit > 0.5 ? C.white : AC.icon;
+    ctx.save(); ctx.translate(bx, by + 10); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (k === 'ac') { ctx.font = '900 56px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('A/C', 0, 0); }
+    else if (k === 'def') { ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-56, 26); ctx.quadraticCurveTo(0, -40, 56, 26); ctx.stroke();
+      for (const dx of [-22, 0, 22]) { ctx.beginPath(); ctx.moveTo(dx, 30); ctx.quadraticCurveTo(dx - 10, 18, dx, 6); ctx.quadraticCurveTo(dx + 10, -6, dx, -16); ctx.lineWidth = 6; ctx.stroke(); } }
+    else if (k === 'fresh') { ctx.save(); ctx.scale(0.8, 0.8); iconCar(7); ctx.restore(); ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-70, -34); ctx.lineTo(-24, -34); ctx.quadraticCurveTo(-8, -34, -8, -14); ctx.stroke(); arrowHead(-8, -6, Math.PI / 2, 12); }
+    else { ctx.save(); ctx.scale(0.8, 0.8); iconCar(7); ctx.restore(); ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, -2, 22, Math.PI * 0.9, Math.PI * 2.4); ctx.stroke(); arrowHead(-22, 2, Math.PI * 0.45, 11); }
+    ctx.restore();
+    ctx.fillStyle = AC.icon; ctx.font = '900 30px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(names[k], bx, by + 118);
+    ctx.restore();
+  });
+  // temperature knob (bottom centre): arc cyan → pink, pointer
+  const kx = 0, ky = 150, tv = clamp(o.temp ?? 0, -1, 1);
+  ctx.lineWidth = 16; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(kx, ky + 40, 110, Math.PI * 1.15, Math.PI * 1.5); ctx.strokeStyle = AC.cold; ctx.stroke();
+  ctx.beginPath(); ctx.arc(kx, ky + 40, 110, Math.PI * 1.5, Math.PI * 1.85); ctx.strokeStyle = AC.warm; ctx.stroke();
+  circle(kx, ky + 40, 70, AC.btnHi); circle(kx, ky + 40, 54, AC.btn);
+  const ang = Math.PI * 1.5 + tv * Math.PI * 0.33;
+  line([[kx + Math.cos(ang) * 18, ky + 40 + Math.sin(ang) * 18], [kx + Math.cos(ang) * 60, ky + 40 + Math.sin(ang) * 60]], C.white, 12);
+  ctx.font = '900 30px Inter'; ctx.fillStyle = AC.cold; ctx.textAlign = 'center'; ctx.fillText('COLD', kx - 200, ky + 40); ctx.fillStyle = AC.warm; ctx.fillText('WARM', kx + 200, ky + 40);
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  return { ac: P(...pos.ac), def: P(...pos.def), fresh: P(...pos.fresh), recirc: P(...pos.recirc), knob: P(0, 190) };
+}
+/** a pointing index finger coming up from below, fingertip at (x, y). k 0..1 = press (moves 20 px). */
+export function finger(x, y, s = 1, k = 0) {
+  ctx.save(); ctx.translate(x, y + k * 20 * s); ctx.scale(s, s);
+  rr(-60, 70, 170, 400, 60); ctx.fillStyle = C.skin; ctx.fill();               // fist
+  rr(-60, 70, 40, 400, [60, 0, 0, 60]); ctx.fillStyle = C.skinShade; ctx.fill();
+  rr(-34, 0, 68, 190, 34); ctx.fillStyle = C.skin; ctx.fill();                 // index finger
+  rr(-22, 10, 44, 44, 18); ctx.fillStyle = '#F3D2BE'; ctx.fill();               // nail
+  for (const yy of [150, 230, 310]) { rr(30, yy, 80, 14, 7); ctx.fillStyle = C.skinShade; ctx.fill(); }
+  rr(-60, 470, 190, 200, 20); ctx.fillStyle = C.shirt; ctx.fill();             // sleeve
+  ctx.restore();
+}
+/** water droplet (teardrop) */
+export function drop(x, y, r, col = '#BFE8F5', edge = null) {
+  ctx.beginPath(); ctx.moveTo(x, y - r * 1.7); ctx.quadraticCurveTo(x + r * 1.1, y - r * 0.2, x, y + r); ctx.quadraticCurveTo(x - r * 1.1, y - r * 0.2, x, y - r * 1.7); ctx.fillStyle = col; ctx.fill();
+  if (edge) { ctx.lineWidth = Math.max(2, r * 0.25); ctx.strokeStyle = edge; ctx.stroke(); }
+}
+/** x-ray AC box inside the dashboard (draw on K.xray), ~960 x 760 at s 1, origin = box centre.
+ *  Air enters left, blower → EVAPORATOR (cyan fins, yellow when hl) → heater core → up the duct to the windscreen (top right).
+ *  o = { flow 0..1 air speed/visibility, wet 0..1 water drops riding in the air before the evaporator,
+ *        cond 0..1 drops stuck on the fins, drip 0..1 water running down the drain, dry 0..1 dry air leaving,
+ *        heat 0..1 heater core warm, hl: 'evap' | 'heat' | 'duct' }. Returns screen points { evap, heat, drain, out, inlet }. */
+export function hvacBox(x, y, s, t, o = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // housing
+  ctx.beginPath(); ctx.moveTo(-470, -80); ctx.lineTo(-470, 180); ctx.lineTo(300, 180); ctx.lineTo(300, -80); ctx.lineTo(220, -80); ctx.lineTo(220, -300); ctx.lineTo(80, -300); ctx.lineTo(80, -80); ctx.closePath();
+  ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = C.cyan; ctx.stroke();
+  // windscreen glass at the top (slanted) + duct mouth
+  line([[-40, -420], [420, -300]], C.cyan, 14); ctx.globalAlpha = 0.25; line([[-40, -440], [420, -320]], C.cyan, 30); ctx.globalAlpha = 1;
+  // inlet grille
+  for (let k = 0; k < 4; k++) line([[-470, -40 + k * 60], [-500, -20 + k * 60]], C.cyan, 8);
+  // blower wheel
+  ctx.save(); ctx.translate(-360, 50); ctx.rotate(t * 8 * (o.flow ?? 1)); ctx.beginPath(); ctx.arc(0, 0, 70, 0, TAU); ctx.lineWidth = 8; ctx.strokeStyle = C.cyan; ctx.stroke();
+  for (let k = 0; k < 8; k++) { ctx.rotate(TAU / 8); line([[0, 22], [0, 66]], C.cyan, 7); } ctx.restore();
+  // evaporator (fins)
+  const ex = -130, hlE = o.hl === 'evap';
+  rr(ex - 50, -60, 100, 220, 10); ctx.fillStyle = 'rgba(79,209,232,0.18)'; ctx.fill(); ctx.lineWidth = hlE ? 12 : 8; ctx.strokeStyle = hlE ? C.yellow : C.cyan; ctx.stroke();
+  for (let k = 0; k < 9; k++) line([[ex - 50, -40 + k * 24], [ex + 50, -40 + k * 24]], hlE ? C.yellow : C.cyan, 5);
+  // snowflake mark on evaporator (it is cold)
+  ctx.save(); ctx.translate(ex, -110); ctx.strokeStyle = hlE ? C.yellow : C.cyan; ctx.lineWidth = 6; for (let k = 0; k < 3; k++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(24, 0); ctx.stroke(); } ctx.restore();
+  // heater core
+  const hx = 120, hv = clamp(o.heat || 0), hlH = o.hl === 'heat';
+  rr(hx - 45, -50, 90, 200, 10); ctx.fillStyle = hv > 0 ? `rgba(242,154,167,${0.15 + 0.35 * hv})` : 'rgba(79,209,232,0.12)'; ctx.fill(); ctx.lineWidth = hlH ? 12 : 8; ctx.strokeStyle = hlH ? C.yellow : (hv > 0.3 ? C.pinkLight : C.cyan); ctx.stroke();
+  for (let k = 0; k < 7; k++) { ctx.beginPath(); ctx.moveTo(hx - 45, -30 + k * 26); for (let q = 0; q <= 6; q++) ctx.lineTo(hx - 45 + q * 15, -30 + k * 26 + (q % 2 ? 8 : -8)); ctx.lineWidth = 4; ctx.strokeStyle = hv > 0.3 ? C.pinkLight : C.cyan; ctx.stroke(); }
+  // drain tube from under the evaporator, down out of the box
+  line([[ex, 180], [ex, 330], [ex + 30, 380]], C.cyan, 26); line([[ex, 180], [ex, 330], [ex + 30, 380]], C.xnavy, 12);
+  // air path: chevrons
+  const flow = clamp(o.flow ?? 1);
+  const path = [[-520, 50], [-360, 50], [-130, 50], [120, 50], [150, 50], [150, -200], [150, -310]];
+  const at = (u) => { const segs = []; let tot = 0; for (let i = 1; i < path.length; i++) { const d = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); segs.push(d); tot += d; }
+    let r = u * tot; for (let i = 1; i < path.length; i++) { if (r <= segs[i - 1]) { const f = r / segs[i - 1]; return [lerp(path[i - 1][0], path[i][0], f), lerp(path[i - 1][1], path[i][1], f), Math.atan2(path[i][1] - path[i - 1][1], path[i][0] - path[i - 1][0])]; } r -= segs[i - 1]; }
+    const n = path.length - 1; return [path[n][0], path[n][1], 0]; };
+  const evapU = 0.29, heatU = 0.52;
+  if (flow > 0) for (let k = 0; k < 14; k++) {
+    const u = ((t * 0.32 + k / 14) % 1); const [px, py, a] = at(u);
+    if (px > ex - 55 && px < ex + 55 && py > -60) continue;               // hidden inside the fins
+    const after = u > evapU, warm = u > heatU && hv > 0.3;
+    ctx.save(); ctx.globalAlpha = flow * (after ? clamp(o.dry ?? 1) * 0.5 + 0.5 : 1); ctx.translate(px, py); ctx.rotate(a);
+    ctx.beginPath(); ctx.moveTo(-14, -18); ctx.lineTo(8, 0); ctx.lineTo(-14, 18); ctx.lineWidth = 9; ctx.strokeStyle = warm ? C.pinkLight : C.cyan; ctx.stroke(); ctx.restore();
+    // water riding with the air (before the evaporator only)
+    if (!after && (o.wet || 0) > 0) { ctx.save(); ctx.globalAlpha = clamp(o.wet); drop(px + 4, py - 34 - (k % 2) * 10, 11, C.white); ctx.restore(); }
+  }
+  // condensed drops on the fins + running down the drain
+  const cn = clamp(o.cond || 0);
+  if (cn > 0) for (let k = 0; k < 12; k++) { const r = (5 + rnd(k) * 7) * cn; drop(ex - 40 + rnd(k + 2) * 80, -40 + rnd(k + 7) * 190, r, C.white); }
+  const dr = clamp(o.drip || 0);
+  if (dr > 0) for (let k = 0; k < 4; k++) { const ph = (t * 1.1 + k / 4) % 1; ctx.save(); ctx.globalAlpha = dr; drop(ex + ph * 20, lerp(190, 400, ph), 10, C.white); ctx.restore(); }
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  return { evap: P(ex, 50), heat: P(hx, 50), drain: P(ex + 30, 380), out: P(150, -310), inlet: P(-500, 50) };
+}
+/** breath puffs from a mouth at (x, y) drifting right toward a window; a = strength 0..1 */
+export function breath(x, y, t, a = 1, len = 420) {
+  if (a <= 0) return;
+  for (let i = 0; i < 6; i++) { const ph = (t * 0.7 + i / 6) % 1; ctx.save(); ctx.globalAlpha = a * (1 - ph) * 0.8;
+    circle(x + 30 + ph * len, y - ph * 60 + Math.sin(t * 2 + i) * 10, 16 + ph * 50, C.white); ctx.restore(); }
+}
+/** big close-up of warm damp air meeting cold glass. Glass slab on the right (x 700-860). vap 0..1 water vapour dots drifting right,
+ *  k 0..1 how much fog (droplets) has formed on the glass face. */
+export function glassMacro(t, vap = 1, k = 0) {
+  fillAll('#F4E3D3');
+  ctx.fillStyle = '#E9D3BE'; for (let i = 0; i < 5; i++) ctx.fillRect(-300, 220 + i * 230, 1100, 8);
+  rr(700, 150, 200, 1180, 18); ctx.fillStyle = '#CFEAF5'; ctx.fill(); rr(860, 150, 40, 1180, [0, 18, 18, 0]); ctx.fillStyle = '#A9D8EC'; ctx.fill();
+  line([[740, 260], [740, 520]], '#EAF8FD', 14);
+  // vapour dots
+  for (let i = 0; i < 26; i++) { const ph = (t * 0.25 + rnd(i)) % 1, xx = lerp(60, 690, ph), yy = 220 + rnd(i + 11) * 1050 + Math.sin(t * 3 + i) * 14;
+    ctx.save(); ctx.globalAlpha = vap * (ph < 0.9 ? 0.9 : (1 - ph) * 9); circle(xx, yy, 11, '#8FCDE3'); ctx.restore(); }
+  // droplets on the glass face
+  for (let i = 0; i < 60; i++) { const yy = 180 + rnd(i + 3) * 1120, r = (5 + rnd(i + 5) * 13) * clamp(k * 1.4 - rnd(i + 8) * 0.4); if (r <= 1) continue;
+    circle(700 + 6 + rnd(i) * 70, yy, r, '#FFFFFF'); ctx.save(); ctx.globalAlpha = 0.5; circle(700 + 6 + rnd(i) * 70 - r * 0.3, yy - r * 0.3, r * 0.35, '#CFEAF5'); ctx.restore(); }
+}
+/** AC condensate dripping under a V.car parked at (x, gy) with scale s: drops fall from under the front floor; puddle grows with k */
+export function acDrip(x, gy, s, t, k = 1) {
+  if (k <= 0) return;
+  const dx = x + 110 * s, top = gy - 46 * s;
+  ctx.save(); ctx.globalAlpha = clamp(k * 2); ell(dx + 10, gy + 10, 30 + 80 * clamp(k), 10 + 14 * clamp(k), '#9FD3E8'); ctx.restore();
+  for (let i = 0; i < 3; i++) { const ph = (t * 1.4 + i / 3) % 1; drop(dx, lerp(top, gy, ph * ph), 10 * s + 4, '#BFE8F5', '#5FA9C6'); }
+}
+/** flat yellow arrow pointing at angle ang from its tail (x, y); len px */
+export function yArrow(x, y, len, ang = -Math.PI / 2, a = 1, col = C.yellow) {
+  if (a <= 0 || len <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(ang);
+  rr(0, -12, Math.max(0, len - 34), 24, 12); ctx.fillStyle = col; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(len, 0); ctx.lineTo(len - 46, -34); ctx.lineTo(len - 46, 34); ctx.closePath(); ctx.fill();
+  ctx.lineWidth = 6; ctx.strokeStyle = C.ink; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
+}

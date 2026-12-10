@@ -40,3 +40,11 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - V.mistShield(t,mist,clear,vent) first-person windscreen on a foggy road, misted inside, demister clears it bottom-up.
 - Lesson: V.gauge needle at v < 0.12 covers the left label (C / 0 / E): start needles at 0.15, or pass '' for that label.
 - Lesson: don't put a check mark on a gauge centre; park it at the dial's upper-right (x+170, y-230).
+
+## Added 2026-12-10 (Your AC Clears a Foggy Windscreen Faster)
+- V.acPanel(x,y,s,{ac,def,fresh,recirc,temp,hl,press}) dashboard climate panel (~900x510): A/C, DEFROST, FRESH, RECIRC buttons with yellow lamps + COLD/WARM temp knob (temp -1..1). Returns button centres and knob for fingers/rings/X marks.
+- V.finger(x,y,s,k) pointing index finger rising from below, tip at (x,y), k = press. V.drop(x,y,r,col,edge) teardrop. V.yArrow(x,y,len,ang,a) flat yellow arrow (K.arrow is red = danger only).
+- V.hvacBox(x,y,s,t,{flow,wet,cond,drip,dry,heat,hl}) x-ray AC unit behind the dash: blower → EVAPORATOR (fins, yellow when hl 'evap') → heater core (pink when warm) → duct up to the windscreen; water rides in, beads on the fins, runs out the drain. Returns {evap,heat,drain,out,inlet}.
+- V.breath(x,y,t,a,len) breath puffs drifting right · V.glassMacro(t,vap,k) close-up: vapour dots meet a cold glass slab and bead into droplets · V.acDrip(x,gy,s,t,k) AC condensate dripping under a parked V.car + puddle.
+- Lesson: highlight rings around the acPanel knob need r ≈ 128 or they cover the button labels (knob centre is panel y+190).
+- Lesson: a K.tag below a car sits right on top of the caption zone: use a small pill (46), keep it left of the rear wheel, and set the shot's cam y ≈ 1300 so the push-in moves it up, not down.
