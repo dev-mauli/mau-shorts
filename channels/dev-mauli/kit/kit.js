@@ -415,8 +415,8 @@ export function pointer(x, y, label, color, a = 1, size = 46) {
 }
 
 // tiny Java/C-ish highlighter: keywords, numbers, comments
-const KW = new Set(['GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float', 'LIKE']);
-function tokens(s) { return s.match(/\/\/.*$|--.*$|"[^"]*"|'[^']*'|\d[\d_,]*|[A-Za-z_]\w*|\s+|./g) || []; }
+const KW = new Set(['FROM', 'RUN', 'COPY', 'WORKDIR', 'AS', 'GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float', 'LIKE']);
+function tokens(s) { return s.match(/\/\/.*$|--(?=\s|$).*$|"[^"]*"|'[^']*'|\d[\d_,]*|[A-Za-z_]\w*|\s+|./g) || []; }
 /** code card: lines (<= 6, short), hl = highlighted line index, hlColor, title. size = font px (>= 40 keeps it phone-readable) */
 export function codeCard(x, y, w, lines, o = {}) {
   const size = o.size ?? 44, lh = size * 1.5, pad = 40, head = 70, h = head + pad + lines.length * lh + pad * 0.6;
@@ -945,4 +945,28 @@ export function underBracket(x1, x2, y, label, color = D.cyan, p = 1, a = 1, siz
   if (p <= 0 || a <= 0) return; ctx.save(); ctx.globalAlpha *= a; const m = (x1 + x2) / 2, hw = (x2 - x1) / 2 * p;
   line([[m - hw, y - 24], [m - hw, y], [m + hw, y], [m + hw, y - 24]], color, 6); ctx.restore();
   if (label) mono(label, m, y + 50, size, color, 'center', 700, a * clamp(p * 2 - 1));
+}
+
+// ═════════════════════════ DEV MAULI · CONTAINERS / DOCKER (added 2026-12-11) ═════════════════════════
+/** one image layer card: instruction text left (mono), size right. x,y = top-left.
+ *  o: color (accent), a, size (font), sizeLabel, lock (0..1 shows a small padlock at right), glow (0..1 tint fill), dim */
+export function layerCard(x, y, w, h, text, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return; const col = o.color ?? D.text, fs = o.size ?? 40;
+  const fill = o.glow ? (col === D.amber ? D.amberBg : col === D.pink ? D.pinkBg : col === D.green ? D.greenBg : '#14213a') : D.card;
+  card(x, y, w, h, { a, stroke: o.dim ? D.faint : col, lw: 6, fill: o.dim ? D.bg2 : fill, topFill: o.glow ? fill : D.cardTop });
+  ctx.save(); ctx.globalAlpha *= a;
+  ctx.fillStyle = o.dim ? D.faint : col; rr(x + 18, y + 18, 10, h - 36, 5); ctx.fill();
+  ctx.restore();
+  mono(text, x + 50, y + h / 2 + 2, fs, o.dim ? D.faint : D.text, 'left', 700, a);
+  const lk = o.lock ?? 0;
+  if (o.sizeLabel) mono(o.sizeLabel, x + w - (lk > 0 ? 100 : 36), y + h / 2 + 2, fs, o.dim ? D.faint : col, 'right', 700, a);
+  if (lk > 0) padlock(x + w - 52, y + h / 2 - 6, 0.26 * eo(lk), D.dim, 0, a);
+}
+/** a vertical stack of layer cards, base at the BOTTOM. layers [{t, size, c, a, dy, glow, dim, lock}] (index 0 = base).
+ *  x = left, yBottom = top-left y of the base card. Returns the top-left y of each card. */
+export function layerTower(x, yBottom, w, layers, o = {}) {
+  const h = o.h ?? 120, gap = o.gap ?? 22, ys = [];
+  layers.forEach((l, i) => { const y = yBottom - i * (h + gap) + (l.dy || 0); ys.push(y);
+    layerCard(x, y, w, h, l.t, { color: l.c, a: l.a, size: o.size, sizeLabel: l.size, lock: l.lock, glow: l.glow, dim: l.dim }); });
+  return ys;
 }
