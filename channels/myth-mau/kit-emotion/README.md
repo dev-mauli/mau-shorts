@@ -73,3 +73,11 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - child(): new gold:true = gold necklace without crown (Bal Krishna: prince, crown:false, gold, feather, blue skin, yellow dhoti). woman(): new handProp(hx,hy) draws a prop at the right hand in any pose (e.g. a cane).
 - Lesson: woman hands 'fold' at s ~0.95 reads as crossed arms; for a devotional intro use hands 'diya'.
 - Lesson: 173 words at hf_alpha x1.07 ran 64.9 s; 158 words at hf_alpha x1.08 with lead 0.4 / gap 0.22 / outro 1.0 = 59.8 s (voice ends 58.6 s). Aim for ~150 words with hf_alpha.
+
+## Added 2026-12-11 (Bharata / Ram's paduka run)
+- paduka(x,y,s,{a,glowA,rot}): Shri Ram's pair of gold-rimmed wooden sandals (toe knobs, heel inlay, soft glow). chhatra(x,y,s,a): royal white umbrella canopy (origin = pole top). mithai(x,y,s): steel plate of laddoos. chair(x,y,s): wooden dining chair (the "empty place kept" image).
+- hero(): new hands 'head' (both hands steady prop on the head; prop drawn after the head at (0,-500)) and 'stop' (palm out, refusing; use flip so the palm faces what is refused).
+- hero(): bare-armed (non-modern) figures now get a skinD outline on arms and namaste palms. Lesson: on a bare chest, skin-on-skin folded hands vanish and read as crossed arms.
+- Cast presets used: prince Bharata {epic, moustache, maroon dhoti, gold cloth}; Bharata in valkala {epic, moustache, dhoti '#9C7A54', cloth '#B08A5E'}; Ram = ram().
+- Lesson: keep a refusing palm clear of the throne (it read as touching it); 4-word caption chunks wrap to two lines: keep chunks ≤ 3 words, short ones.
+- Lesson: 152 Hindi words at hm_omega x1.08 with lead 0.35 / gap 0.2 / outro 1.0 = 58.9 s (164 words ran 63.7 s).

@@ -101,7 +101,7 @@ export function woman(o) {
   const armTo = (sx, sy, ex, ey, hx, hy) => { line([[sx, sy], [ex, ey], [hx, hy]], skin, armW * 2); circle(hx, hy, 27, skin); if (!ascetic) line([[ex - 6, ey + 18], [lerp(ex, hx, 0.75), lerp(ey, hy, 0.75)]], C.gold, 8); lastHand = [hx, hy]; };
   let handPos = null;
   if (hands === 'diya') { armTo(-110, -90, -140, 60, -40, 95); armTo(110, -90, 140, 60, 40, 95); handPos = [0, 120]; }
-  else if (hands === 'fold') { armTo(-110, -90, -120, 40, -10, -40); armTo(110, -90, 120, 40, 10, -40); ctx.fillStyle = skin; ctx.beginPath(); ctx.moveTo(-26, -20); ctx.quadraticCurveTo(0, -150, 26, -20); ctx.fill(); }
+  else if (hands === 'fold') { armTo(-110, -90, -120, 40, -10, -40); armTo(110, -90, 120, 40, 10, -40); ctx.fillStyle = skin; ctx.beginPath(); ctx.moveTo(-26, -20); ctx.quadraticCurveTo(0, -150, 26, -20); ctx.closePath(); ctx.fill(); if (!MO) { ctx.strokeStyle = skinD; ctx.lineWidth = 5; ctx.stroke(); line([[0, -112], [0, -26]], skinD, 4); } }
   else if (hands === 'up') { armTo(-110, -90, -190, -250, -150, -420); armTo(110, -90, 190, -250, 150, -420); }
   else if (hands === 'eat') { armTo(-110, -90, -150, 70, -60, 150); armTo(110, -90, 150, 20, 60, -95 + Math.max(0, Math.sin(t * 2.2)) * 60); }
   else if (hands === 'stop') { armTo(-110, -90, -150, 60, -150, 210); line([[110, -90], [250, -60], [380, -110]], skin, armW * 2); ctx.fillStyle = skin; rr(370, -200, 62, 120, 28); ctx.fill(); for (let i = 0; i < 3; i++) rr(378 + i * 16, -236, 14, 50, 7), ctx.fill(); if (!ascetic) line([[240, -50], [320, -80]], C.gold, 8); }
@@ -872,7 +872,7 @@ export function hero(o) {
   if (hands === 'bow') { const bx = -95, by = 110, rr0 = 300, a0 = Math.PI - 0.95, a1 = Math.PI + 0.95; ctx.strokeStyle = C.cream; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx + Math.cos(a0) * rr0, by + Math.sin(a0) * rr0); ctx.lineTo(bx + Math.cos(a1) * rr0, by + Math.sin(a1) * rr0); ctx.stroke();
     ctx.strokeStyle = '#6B3E1E'; ctx.lineWidth = 18; ctx.beginPath(); ctx.arc(bx, by, rr0, a0, a1); ctx.stroke(); ctx.strokeStyle = C.gold; ctx.lineWidth = 20; ctx.beginPath(); ctx.arc(bx, by, rr0, Math.PI - 0.1, Math.PI + 0.1); ctx.stroke(); }
   const br = Math.sin(t * 1.6) * 2.5, sw = walk == null ? 0 : Math.sin(walk) * 0.32;
-  const arm = (pts, sleeve) => { line(pts, skin, 54); const [hx, hy] = pts[pts.length - 1]; circle(hx, hy, 27, skin);
+  const arm = (pts, sleeve) => { if (!MO) { line(pts, skinD, 62); const [ox, oy] = pts[pts.length - 1]; circle(ox, oy, 31, skinD); } line(pts, skin, 54); const [hx, hy] = pts[pts.length - 1]; circle(hx, hy, 27, skin);
     if (sleeve) line([pts[0], [lerp(pts[0][0], pts[1][0], 0.55), lerp(pts[0][1], pts[1][1], 0.55)]], shirt, 64);
     if (K) { const [ex, ey] = pts[1]; line([[lerp(ex, hx, 0.7) - 14, lerp(ey, hy, 0.7)], [lerp(ex, hx, 0.7) + 14, lerp(ey, hy, 0.7) + 6]], C.gold, 12); line([[lerp(pts[0][0], ex, 0.5) - 16, lerp(pts[0][1], ey, 0.5)], [lerp(pts[0][0], ex, 0.5) + 16, lerp(pts[0][1], ey, 0.5) + 4]], C.gold, 10); } };
   const SL = MO;   // sleeves
@@ -930,13 +930,15 @@ export function hero(o) {
   else if (hands === 'open') { arm([L0, [-270, -110], [-360, -250]], SL); arm([R0, [270, -110], [360, -250]], SL); }
   else if (hands === 'eat') { arm([L0, [-170 * wf, 40], [-150, 170]], SL); arm([R0, [210, 10], [70, -205]], SL); handAt(70, -200); }
   else if (hands === 'phone') { arm([R0, [170 * wf, 40], [150, 170]], SL); arm([L0, [-235, -50], [-128, -262]], SL); ctx.fillStyle = '#1A1A24'; rr(-160, -380, 50, 110, 12); ctx.fill(); circle(-128, -262, 27, skin); }
-  else if (hands === 'fold') { arm([L0, [-130, 40], [-10, -40]], SL); arm([R0, [130, 40], [10, -40]], SL); ctx.fillStyle = skin; ctx.beginPath(); ctx.moveTo(-26, -20); ctx.quadraticCurveTo(0, -150, 26, -20); ctx.fill(); }
+  else if (hands === 'fold') { arm([L0, [-130, 40], [-10, -40]], SL); arm([R0, [130, 40], [10, -40]], SL); ctx.fillStyle = skin; ctx.beginPath(); ctx.moveTo(-26, -20); ctx.quadraticCurveTo(0, -150, 26, -20); ctx.closePath(); ctx.fill(); if (!MO) { ctx.strokeStyle = skinD; ctx.lineWidth = 5; ctx.stroke(); line([[0, -112], [0, -26]], skinD, 4); } }
   else if (hands === 'bow') { arm([L0, [-200 * wf, 30], [-385, 120]], SL); arm([R0, [170 * wf, 40], [150, 170]], SL); circle(-385, 120, 29, skin); }
   else if (hands === 'staff') { arm([L0, [-170 * wf, 40], [-150, 170]], SL); arm([R0, [200 * wf, 0], [208, -110]], SL); }
   else if (hands === 'gada') { arm([L0, [-170 * wf, 40], [-150, 170]], SL); gadaFlat(250, 300, 1.0, 0.12); arm([R0, [215 * wf, 20], [272, 130]], SL); }
   else if (hands === 'point') { arm([L0, [-170 * wf, 40], [-150, 170]], SL); arm([R0, [250, -120], [390, -170]], SL); line([[400, -172], [440, -184]], skin, 18); }
   else if (hands === 'bless') { arm([L0, [-170 * wf, 40], [-150, 170]], SL); arm([R0, [250, -150], [300, -300]], SL); ctx.fillStyle = skin; rr(270, -380, 60, 96, 26); ctx.fill(); }
   else if (hands === 'down') { arm([L0, [-170 * wf, 40], [-150, 170 + sw * 30]], SL); arm([R0, [170 * wf, 40], [150, 170 - sw * 30]], SL); }
+  else if (hands === 'head') { arm([L0, [-215 * wf, -300], [-88, -478]], SL); arm([R0, [215 * wf, -300], [88, -478]], SL); }   // both hands steady a prop on the head (prop drawn after the head)
+  else if (hands === 'stop') { arm([L0, [-170 * wf, 40], [-150, 170]], SL); arm([R0, [250, -60], [372, -120]], SL); ctx.fillStyle = skin; rr(344, -214, 60, 100, 26); ctx.fill(); }   // palm out: refusing
   // ── neck + head
   ctx.fillStyle = skinD; rr(-38, -235 + br, 76, 100, 20); ctx.fill();
   ctx.save(); ctx.translate(0, -320 + br);
@@ -1006,6 +1008,7 @@ export function hero(o) {
   else { ctx.beginPath(); ctx.moveTo(-22, 94); ctx.quadraticCurveTo(0, 104, 22, 94); ctx.quadraticCurveTo(0, 98, -22, 94); ctx.fill(); }
   if (tear > 0) { ctx.save(); ctx.globalAlpha *= tear; ctx.fillStyle = '#BFE3F2'; for (const sx of [-1, 1]) { const ty = 44 + tear * 36; ctx.beginPath(); ctx.moveTo(sx * 58, ty - 18); ctx.quadraticCurveTo(sx * 58 - 10, ty, sx * 58, ty + 6); ctx.quadraticCurveTo(sx * 58 + 10, ty, sx * 58, ty - 18); ctx.fill(); } ctx.restore(); }
   ctx.restore();
+  if (hands === 'head' && prop) prop(0, -500 + br);
   if (hands === 'phone') { const skin2 = look === 'krishna' ? '#4E6FA8' : C.dskin; ctx.fillStyle = '#1A1A24'; rr(-178, -395 + br, 54, 116, 12); ctx.fill(); ctx.fillStyle = '#2C3E6A'; rr(-172, -385 + br, 42, 92, 8); ctx.fill(); circle(-140, -262 + br, 28, skin2); }
   ctx.restore();
 }
@@ -1195,4 +1198,47 @@ export function cosmos(t, cx = 540, cy = 700) {
   ctx.restore();
   ctx.save(); ctx.globalAlpha = 0.3; ctx.strokeStyle = C.gold; ctx.lineWidth = 3; for (const r of [260, 380, 500]) { ctx.beginPath(); ctx.ellipse(cx, cy, r, r * 0.34, -0.2, 0, TAU); ctx.stroke(); } ctx.restore();
   [[260, '#E58F7A', 26, 0.3], [380, '#4FB0C6', 34, 1.7], [500, '#E9B949', 22, 3.6]].forEach(([r, c, pr, ph]) => { const a = ph + t * 0.25; const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r * 0.34; const rx = px - cx, ry = py - cy; const rot = -0.2; circle(cx + rx * Math.cos(rot) - ry * Math.sin(rot), cy + rx * Math.sin(rot) + ry * Math.cos(rot), pr, c); });
+}
+
+// ───────────── added 2026-12-11 (Bharata / paduka run) ─────────────
+// Shri Ram's paduka: a pair of wooden sandals with gold rims and toe knobs (Valmiki: "hema-bhushite", gold-adorned).
+// origin = centre of the pair, toes up; s:1 ≈ 250 wide x 230 tall. glowA = soft devotional glow behind.
+export function paduka(x, y, s = 1, { a = 1, glowA = 0.2, rot = 0 } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.globalAlpha *= a;
+  if (glowA) glow(0, 0, 260, C.flame, glowA);
+  for (const sx of [-1, 1]) {
+    ctx.save(); ctx.translate(sx * 62, 0); ctx.rotate(sx * 0.06);
+    const sole = (w, h, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, -h); ctx.bezierCurveTo(w, -h, w * 1.05, -h * 0.25, w * 0.72, 0); ctx.bezierCurveTo(w * 0.62, h * 0.4, w * 1.0, h * 0.95, 0, h); ctx.bezierCurveTo(-w * 1.0, h * 0.95, -w * 0.62, h * 0.4, -w * 0.72, 0); ctx.bezierCurveTo(-w * 1.05, -h * 0.25, -w, -h, 0, -h); ctx.fill(); };
+    ell(0, 12, 54, 118, 'rgba(10,6,14,0.35)');
+    sole(52, 116, C.goldD); sole(44, 106, '#9A5E32'); sole(36, 96, '#B9773F');
+    ctx.strokeStyle = C.gold; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(0, 40, 22, 40, 0, 0, TAU); ctx.stroke();   // heel inlay
+    circle(0, -58, 15, C.goldD); circle(0, -60, 11, C.gold); circle(-3, -63, 4, '#FFF3C4');   // toe knob (khunti)
+    ctx.restore();
+  }
+  ctx.restore();
+}
+// royal white umbrella (chhatra) canopy with gold scallops and finial. origin = top of its pole; s:1 ≈ 360 wide
+export function chhatra(x, y, s = 1, a = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.globalAlpha *= a;
+  ctx.fillStyle = '#F6F1E4'; ctx.beginPath(); ctx.moveTo(-180, 40); ctx.quadraticCurveTo(-170, -110, 0, -130); ctx.quadraticCurveTo(170, -110, 180, 40); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#E6DDC6'; ctx.beginPath(); ctx.moveTo(0, -130); ctx.quadraticCurveTo(60, -100, 70, 40); ctx.lineTo(0, 40); ctx.fill();
+  for (let i = 0; i < 9; i++) { const sx = -180 + i * 45; ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(sx + 22.5, 40, 22.5, 0, Math.PI); ctx.fill(); circle(sx + 22.5, 66, 6, C.red); }
+  ctx.fillStyle = C.gold; ctx.fillRect(-182, 30, 364, 14);
+  circle(0, -140, 16, C.gold); ctx.fillStyle = C.gold; ctx.beginPath(); ctx.moveTo(-8, -150); ctx.lineTo(0, -190); ctx.lineTo(8, -150); ctx.fill();
+  ctx.restore();
+}
+// a steel plate of laddoos (mithai kept aside). origin = plate centre; s:1 ≈ 220 wide
+export function mithai(x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ell(0, 10, 112, 30, '#9AA3AE'); ell(0, 4, 112, 30, '#C9CED6'); ell(0, 4, 86, 20, '#B9C2CC');
+  for (const [lx, ly] of [[-52, -14], [0, -14], [52, -14], [-26, -52], [26, -52], [0, -90]]) { circle(lx, ly, 30, '#E8952F'); circle(lx - 8, ly - 9, 9, '#F7C26B'); for (let k = 0; k < 4; k++) circle(lx + Math.cos(k * 1.7) * 16, ly + Math.sin(k * 1.7) * 16, 2.6, '#C9711E'); }
+  ctx.restore();
+}
+// simple wooden dining chair, front view. origin = seat centre; s:1 ≈ 220 wide, back to -300, legs to +260
+export function chair(x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#6E4226'; ctx.fillRect(-100, -300, 26, 300); ctx.fillRect(74, -300, 26, 300); rr(-110, -320, 220, 40, 14); ctx.fill(); ctx.fillRect(-90, -200, 180, 22);
+  ctx.fillStyle = '#5A3420'; ctx.fillRect(-100, 20, 24, 240); ctx.fillRect(76, 20, 24, 240);
+  ctx.fillStyle = '#8A5634'; rr(-120, -10, 240, 40, 12); ctx.fill(); ctx.fillStyle = C.maroon; rr(-104, -26, 208, 26, 10); ctx.fill();
+  ctx.restore();
 }
