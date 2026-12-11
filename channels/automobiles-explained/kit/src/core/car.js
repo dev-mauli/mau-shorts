@@ -717,3 +717,194 @@ export function yArrow(x, y, len, ang = -Math.PI / 2, a = 1, col = C.yellow) {
   ctx.beginPath(); ctx.moveTo(len, 0); ctx.lineTo(len - 46, -34); ctx.lineTo(len - 46, 34); ctx.closePath(); ctx.fill();
   ctx.lineWidth = 6; ctx.strokeStyle = C.ink; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
 }
+
+// ═════════════ BATTERY (added for "What Really Kills Your Car Battery") ═════════════
+const BAT = { body: '#2E3440', shade: '#232831', lid: '#3A404D', post: '#9AA0AA', crust: '#E6F2E0', crustShade: '#B9D8B0' };
+/** real-world 12 V car battery, ~550 x 440 at s 1, origin = bottom centre. o = { charge 0..1 (meter strip; red when < 0.35),
+ *  corr 0..1 white-green corrosion crust on the terminals, hl: 'pos'|'neg'|'both' yellow ring, label (default '12V') }.
+ *  Returns screen points { pos, neg } at the terminal tops. */
+export function battery(x, y, s, o = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ell(0, 4, 300, 20, 'rgba(26,26,30,0.18)');
+  rr(-260, -340, 520, 340, 22); ctx.fillStyle = BAT.body; ctx.fill();
+  rr(160, -340, 100, 340, [0, 22, 22, 0]); ctx.fillStyle = BAT.shade; ctx.fill();
+  rr(-275, -380, 550, 64, 16); ctx.fillStyle = BAT.lid; ctx.fill();
+  rr(-240, -370, 140, 12, 6); ctx.fillStyle = '#4A5260'; ctx.fill();
+  for (const [tx, col] of [[-170, C.red], [170, C.ink]]) {
+    rr(tx - 30, -440, 60, 70, 10); ctx.fillStyle = BAT.post; ctx.fill(); rr(tx - 30, -440, 18, 70, [10, 0, 0, 10]); ctx.fillStyle = '#7E8490'; ctx.fill();
+    rr(tx - 48, -418, 96, 36, 10); ctx.fillStyle = col; ctx.fill();
+  }
+  ctx.font = '900 80px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = C.red; ctx.fillText('+', -170, -265); ctx.fillStyle = C.white; ctx.fillText('–', 170, -265);
+  rr(-190, -225, 340, 105, 14); ctx.fillStyle = C.yellow; ctx.fill();
+  ctx.fillStyle = C.ink; ctx.font = '900 76px Inter'; ctx.fillText(o.label || '12V', -20, -170);
+  if (o.charge != null) { const ch = clamp(o.charge);
+    rr(-190, -90, 340, 50, 25); ctx.fillStyle = '#1F232C'; ctx.fill();
+    if (ch > 0.02) { rr(-182, -82, Math.max(34, 324 * ch), 34, 17); ctx.fillStyle = ch < 0.35 ? C.red : C.yellow; ctx.fill(); } }
+  const corr = clamp(o.corr || 0);
+  if (corr > 0) for (const tx of [-170, 170]) for (let i = 0; i < 9; i++) {
+    const a = rnd(i + tx) * TAU, r = (26 + rnd(i + 3) * 30) * corr; if (r < 2) continue;
+    circle(tx + Math.cos(a) * 46, -392 + Math.sin(a) * 22 - rnd(i + 5) * 30 * corr, r, i % 3 ? BAT.crust : BAT.crustShade);
+  }
+  if (o.hl) { ctx.lineWidth = 12; ctx.strokeStyle = C.yellow; for (const tx of (o.hl === 'both' ? [-170, 170] : o.hl === 'pos' ? [-170] : [170])) { ctx.beginPath(); ctx.arc(tx, -410, 86, 0, TAU); ctx.stroke(); } }
+  ctx.restore();
+  return { pos: [x - 170 * s, y - 440 * s], neg: [x + 170 * s, y - 440 * s] };
+}
+/** x-ray lead-acid battery cross-section (draw on K.xray), ~760 x 560 at s 1, origin = centre. Six cells, lead plates in acid.
+ *  o = { clock: animation phase for the reaction sparks (pass an integrated time so a rate change doesn't jump; default t),
+ *        rate 0..1 how many/bright the sparks are, cold 0..1 frost + snowflakes, wear 0..1 plates eaten away + red sediment,
+ *        hl: 'plates' (plates turn yellow) | 'acid' }. Returns screen points { plate, acid, sludge, pos, neg }. */
+export function batteryX(x, y, s, t, o = {}) {
+  const rate = clamp(o.rate ?? 1), cold = clamp(o.cold || 0), wear = clamp(o.wear || 0), clk = o.clock ?? t;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round';
+  for (const tx of [-250, 250]) { rr(tx - 36, -310, 72, 80, 10); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = C.cyan; ctx.stroke(); }
+  ctx.fillStyle = C.cyan; ctx.font = '900 60px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('+', -330, -275); ctx.fillText('–', 330, -275);
+  rr(-380, -240, 760, 480, 24); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = C.cyan; ctx.stroke();
+  ctx.save(); rr(-372, -190, 744, 422, 18); ctx.clip(); ctx.globalAlpha = o.hl === 'acid' ? 0.32 : 0.15; ctx.fillStyle = o.hl === 'acid' ? C.yellow : C.cyan; ctx.fillRect(-380, -180 + Math.sin(t * 2) * 3, 760, 440); ctx.restore();
+  line([[-380, -200], [380, -200]], C.cyan, 8);
+  const cw = 760 / 6;
+  for (let k = 1; k < 6; k++) line([[-380 + k * cw, -200], [-380 + k * cw, 236]], C.cyan, 6);
+  const pc = o.hl === 'plates' ? C.yellow : C.cyan;
+  for (let c = 0; c < 6; c++) {
+    const cx = -380 + cw * (c + 0.5);
+    for (let p = 0; p < 4; p++) {
+      const px = cx - 42 + p * 28, eat = wear * (0.35 + rnd(c * 4 + p) * 0.4) * 300;
+      ctx.globalAlpha = p % 2 ? 0.6 : 1; rr(px - 6, -165 + eat, 12, Math.max(10, 345 - eat), 4); ctx.fillStyle = pc; ctx.fill(); ctx.globalAlpha = 1;
+      if (wear > 0.05) for (let q = 0; q < 2; q++) circle(px + (rnd(c + p + q) - 0.5) * 10, -170 + eat - 8 - q * 10, 5, C.red);
+    }
+    if (wear > 0) { ctx.save(); ctx.beginPath(); ctx.rect(cx - cw / 2 + 6, 200 - wear * 36, cw - 12, wear * 36 + 30); ctx.clip(); for (let i = 0; i < 9; i++) circle(cx - 50 + i * 12.5, 236 - rnd(c * 9 + i) * 10, 16, C.red); ctx.restore(); }
+    if (rate > 0.02) for (let i = 0; i < 5; i++) {
+      const ph = (clk * 1.6 + rnd(c * 7 + i)) % 1, lane = i % 3, x0 = cx - 42 + lane * 28;
+      ctx.globalAlpha = (0.35 + 0.65 * rate) * Math.sin(ph * Math.PI); circle(lerp(x0 + 6, x0 + 22, ph), -130 + rnd(c * 3 + i + 1) * 290, 5 + 3 * rate, C.yellow); ctx.globalAlpha = 1;
+    }
+  }
+  if (cold > 0) { ctx.save(); ctx.globalAlpha = cold;
+    rr(-380, -240, 760, 480, 24); ctx.lineWidth = 22; ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.stroke();
+    for (const [fx, fy, fs] of [[-410, -250, 0.9], [420, -230, 0.75], [-420, 250, 0.7], [410, 260, 1]]) snowflake(fx, fy, fs, t * 0.4, C.white);
+    ctx.restore(); }
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  return { plate: P(-380 + cw * 1.5 - 14, 20), acid: P(-380 + cw * 4.5 + 30, 120), sludge: P(-380 + cw * 2.5, 215), pos: P(-250, -310), neg: P(250, -310) };
+}
+/** hot Indian summer street: bright sky, big sun with rays, flat-roof blocks, footpath, road (top at gy), heat shimmer above the road. heat 0..1 */
+export function summerStreet(t, gy = 1080, heat = 1) {
+  fillAll(C.sky);
+  ctx.save(); ctx.translate(840, 280); ctx.rotate(t * 0.3); ctx.strokeStyle = C.yellow; ctx.lineWidth = 16; ctx.lineCap = 'round';
+  for (let k = 0; k < 10; k++) { ctx.rotate(TAU / 10); ctx.beginPath(); ctx.moveTo(0, -150); ctx.lineTo(0, -195 - 10 * Math.sin(t * 4 + k)); ctx.stroke(); }
+  ctx.restore(); circle(840, 280, 120, C.yellow); circle(810, 250, 70, '#FFE58A');
+  const bl = [[-80, 380, '#E9D3B0'], [170, 500, '#F0C9B8'], [420, 340, '#CFDCE3'], [640, 460, '#DDE3C8']];
+  for (const [bx, h, c] of bl) { const top = gy - 120 - h; ctx.fillStyle = c; ctx.fillRect(bx, top, 230, h + 140);
+    rr(bx + 150, top - 50, 56, 50, 8); ctx.fillStyle = '#3A404D'; ctx.fill(); ctx.fillStyle = 'rgba(26,26,30,0.08)'; ctx.fillRect(bx + 190, top, 40, h + 140);
+    for (let r = 0; r < Math.floor(h / 110); r++) for (let k = 0; k < 2; k++) { rr(bx + 34 + k * 90, top + 40 + r * 110, 56, 62, 6); ctx.fillStyle = '#7F93A6'; ctx.fill(); } }
+  rr(990, gy - 240, 22, 230, 8); ctx.fillStyle = '#8C6A58'; ctx.fill(); circle(1000, gy - 300, 95, C.leaf); circle(960, gy - 250, 60, '#4E9A5D');
+  ctx.fillStyle = '#CFC8BA'; ctx.fillRect(-300, gy - 120, W + 600, 130); ctx.fillStyle = '#B9B2A4'; ctx.fillRect(-300, gy - 14, W + 600, 14);
+  ctx.fillStyle = CC.road; ctx.fillRect(-300, gy, W + 600, 900);
+  heatWaves(t, heat, gy);
+}
+/** wavy heat-shimmer strokes rising from a line at y gy across the frame (or from x0..x1) */
+export function heatWaves(t, a = 1, gy = 1080, x0 = 0, x1 = W, col = 'rgba(255,255,255,0.75)') {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = 9; ctx.lineCap = 'round';
+  const n = Math.max(3, Math.round((x1 - x0) / 140));
+  for (let i = 0; i < n; i++) { const ph = (t * 0.6 + rnd(i)) % 1, xx = lerp(x0 + 40, x1 - 40, (i + 0.5) / n), yy = gy - 20 - ph * 220;
+    ctx.globalAlpha = a * Math.sin(ph * Math.PI) * 0.9; ctx.beginPath(); ctx.moveTo(xx, yy);
+    for (let q = 1; q <= 4; q++) ctx.quadraticCurveTo(xx + (q % 2 ? 22 : -22), yy - q * 22 + 11, xx, yy - q * 22); ctx.stroke(); }
+  ctx.restore();
+}
+/** foggy winter road for a moving car: fogStreet + scrolling lane dashes */
+export function fogRoad(t, gy, speed, fog = 0.6) {
+  fogStreet(t, gy, fog);
+  ctx.fillStyle = CC.roadLine; for (let k = -2; k < 8; k++) { const x = ((k * 260 - t * speed) % 1560 + 1560) % 1560 - 300; rr(x, gy + 160, 150, 18, 9); ctx.fill(); }
+}
+/** oil can pouring into a dish; thick 0..1: warm thin fast stream → cold fat slow blobs. ~420 x 640 at s 1, origin = dish centre */
+export function oilPour(x, y, s, t, thick = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const sx = 0, sy = -470, v = lerp(1.5, 0.3, thick);
+  // stream
+  if (thick < 0.6) line([[sx, sy], [sx, -30]], CC.oil, lerp(16, 30, thick));
+  const n = thick < 0.6 ? 7 : 3;
+  for (let i = 0; i < n; i++) { const ph = (t * v + i / n) % 1, yy = lerp(sy, -20, ph * ph), r = lerp(10, 30, thick);
+    ell(sx, yy, r, r * lerp(1.4, 1.15, thick), CC.oil); ell(sx - r * 0.3, yy - r * 0.3, r * 0.3, r * 0.4, CC.oilHi); }
+  if (thick >= 0.6) { const g = (t * v) % 1; ctx.beginPath(); ctx.moveTo(sx - 26, sy); ctx.quadraticCurveTo(sx - 30, sy + 40 + g * 40, sx, sy + 50 + g * 60); ctx.quadraticCurveTo(sx + 30, sy + 40 + g * 40, sx + 26, sy); ctx.closePath(); ctx.fillStyle = CC.oil; ctx.fill(); }
+  // dish + pool (cold oil heaps up)
+  ell(0, 20, 200, 44, '#C9CED8'); ell(0, 10, 170, 30, '#AEB4C0');
+  ctx.beginPath(); ctx.ellipse(0, 8, 150, lerp(22, 14, thick), 0, 0, TAU); ctx.fillStyle = CC.oil; ctx.fill();
+  if (thick > 0.3) { ctx.beginPath(); ctx.ellipse(0, 2, 70, 40 * thick, 0, Math.PI, TAU); ctx.fillStyle = CC.oil; ctx.fill(); ell(-20, -14 * thick, 24, 8, CC.oilHi); }
+  // can, tilted, spout at (sx, sy)
+  ctx.save(); ctx.translate(sx - 30, sy - 40); ctx.rotate(-0.9);
+  rr(-260, -90, 230, 180, 24); ctx.fillStyle = C.red; ctx.fill(); rr(-260, 40, 230, 50, [0, 0, 24, 24]); ctx.fillStyle = C.pinkDark; ctx.fill();
+  rr(-220, -50, 150, 70, 10); ctx.fillStyle = C.white; ctx.fill(); ctx.fillStyle = C.ink; ctx.font = '900 46px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('OIL', -145, -14);
+  ctx.beginPath(); ctx.moveTo(-30, -40); ctx.lineTo(40, -10); ctx.lineTo(40, 14); ctx.lineTo(-30, 30); ctx.closePath(); ctx.fillStyle = '#C9CED8'; ctx.fill();
+  ctx.restore();
+  ctx.restore();
+}
+/** x-ray starting circuit (draw on K.xray), ~900 x 700 at s 1, origin = centre. Battery (left) → cable → starter motor → pinion
+ *  meshing with the flywheel ring gear. o = { amps 1..2 (current dots: more, bigger, faster), spin flywheel angle, flow 0..1, hl: 'starter' }.
+ *  Returns screen points { bat, cable, starter, fly }. */
+export function starterCircuit(x, y, s, t, o = {}) {
+  const amps = o.amps ?? 1, flow = clamp(o.flow ?? 1), hlS = o.hl === 'starter';
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // battery
+  rr(-440, -220, 240, 170, 16); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = C.cyan; ctx.stroke();
+  for (const tx of [-390, -250]) { rr(tx - 18, -250, 36, 32, 6); ctx.fillStyle = C.cyan; ctx.fill(); }
+  for (let k = 0; k < 5; k++) line([[-410 + k * 45, -180], [-410 + k * 45, -80]], C.cyan, 6);
+  // cable path
+  const path = [[-390, -250], [-390, -330], [40, -330], [40, 40]];
+  line(path, C.cyan, 26); line(path, C.xnavy, 12);
+  // starter motor
+  rr(-40, 40, 220, 130, 18); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = hlS ? 12 : 9; ctx.strokeStyle = hlS ? C.yellow : C.cyan; ctx.stroke();
+  for (let k = 0; k < 4; k++) line([[-10 + k * 50, 60], [-10 + k * 50, 150]], hlS ? C.yellow : C.cyan, 6);
+  line([[180, 105], [215, 105]], C.cyan, 16);
+  const spin = o.spin || 0;
+  ctx.save(); ctx.translate(240, 105); ctx.rotate(-spin * 5.3); ctx.beginPath(); ctx.arc(0, 0, 30, 0, TAU); ctx.lineWidth = 8; ctx.strokeStyle = C.cyan; ctx.stroke();
+  for (let k = 0; k < 8; k++) { ctx.rotate(TAU / 8); rr(-5, -40, 10, 14, 3); ctx.fillStyle = C.cyan; ctx.fill(); } ctx.restore();
+  // flywheel ring gear
+  ctx.save(); ctx.translate(350, -55); ctx.rotate(spin); ctx.beginPath(); ctx.arc(0, 0, 160, 0, TAU); ctx.lineWidth = 12; ctx.strokeStyle = C.cyan; ctx.stroke();
+  for (let k = 0; k < 40; k++) { ctx.rotate(TAU / 40); rr(-5, -174, 10, 16, 3); ctx.fillStyle = C.cyan; ctx.fill(); }
+  ctx.beginPath(); ctx.arc(0, 0, 40, 0, TAU); ctx.lineWidth = 9; ctx.stroke(); for (let k = 0; k < 4; k++) { ctx.rotate(TAU / 4); line([[0, 40], [0, 145]], C.cyan, 8); }
+  ctx.restore();
+  // current dots along the cable
+  if (flow > 0) { let tot = 0; const sl = []; for (let i = 1; i < path.length; i++) { const d = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); sl.push(d); tot += d; }
+    const n = Math.round(5 + 6 * (amps - 1)) + 3, r = 9 + 6 * (amps - 1);
+    for (let i = 0; i < n; i++) { let u = ((t * 0.35 * amps + i / n) % 1) * tot, j = 0; while (j < sl.length - 1 && u > sl[j]) { u -= sl[j]; j++; }
+      const f = clamp(u / sl[j]); ctx.globalAlpha = flow; circle(lerp(path[j][0], path[j + 1][0], f), lerp(path[j][1], path[j + 1][1], f), r, C.yellow); ctx.globalAlpha = 1; } }
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  return { bat: P(-320, -135), cable: P(-170, -330), starter: P(70, 105), fly: P(350, -55) };
+}
+/** handheld battery tester, ~260 x 380 at s 1, origin = centre. k 0..1 = bars filling on the screen, ok 0..1 = yellow check on the screen.
+ *  leads: { pos, neg } screen points to clip red/black leads to (drawn behind the tester). */
+export function tester(x, y, s, k = 0, ok = 0, leads = null) {
+  if (leads) { const bx = x, by = y + 180 * s;
+    for (const [p, col] of [[leads.pos, C.red], [leads.neg, C.ink]]) { ctx.beginPath(); ctx.moveTo(bx + (col === C.red ? -40 : 40) * s, by); ctx.bezierCurveTo(bx, by + 260 * s, p[0], p[1] - 220 * s, p[0], p[1] - 30 * s); ctx.lineWidth = 14 * s; ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.stroke();
+      rr(p[0] - 30 * s, p[1] - 50 * s, 60 * s, 50 * s, 10 * s); ctx.fillStyle = col; ctx.fill(); } }
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-130, -190, 260, 380, 36); ctx.fillStyle = '#3A404D'; ctx.fill(); rr(70, -190, 60, 380, [0, 36, 36, 0]); ctx.fillStyle = '#2E3440'; ctx.fill();
+  rr(-100, -160, 200, 150, 16); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.cyan; ctx.stroke();
+  for (let b = 0; b < 4; b++) { const on = clamp(k * 4 - b); rr(-80 + b * 42, -50 - b * 22, 30, 20 + b * 22, 5); ctx.fillStyle = on > 0.5 ? C.yellow : '#24364A'; ctx.fill(); }
+  if (ok > 0) { ctx.save(); ctx.globalAlpha = clamp(ok); line([[-40, -100], [-14, -74], [40, -132]], C.yellow, 14); ctx.restore(); }
+  for (const bx of [-50, 50]) { circle(bx, 70, 34, '#4A5260'); circle(bx, 70, 24, '#5A6270'); }
+  rr(-60, 130, 120, 24, 12); ctx.fillStyle = C.yellow; ctx.fill();
+  ctx.restore();
+}
+/** wire brush for terminals (handle + ink bristles), angle rot */
+export function wireBrush(x, y, s, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  rr(-30, -40, 60, 300, 26); ctx.fillStyle = C.pot; ctx.fill(); rr(-30, -40, 18, 300, [26, 0, 0, 26]); ctx.fillStyle = '#A85E3A'; ctx.fill();
+  rr(-60, -110, 120, 80, 12); ctx.fillStyle = '#C9CED8'; ctx.fill();
+  for (let k = 0; k < 7; k++) line([[-48 + k * 16, -110], [-48 + k * 16, -160]], C.ink, 7);
+  ctx.restore();
+}
+/** flat spanner, jaw at (x, y), handle along angle rot */
+export function spanner(x, y, s, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  rr(-24, 30, 48, 380, 24); ctx.fillStyle = '#C9CED8'; ctx.fill(); rr(-24, 30, 16, 380, [24, 0, 0, 24]); ctx.fillStyle = '#AEB4C0'; ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, 44, -Math.PI / 2 + 0.7, -Math.PI / 2 - 0.7 + TAU); ctx.lineWidth = 40; ctx.strokeStyle = '#C9CED8'; ctx.lineCap = 'butt'; ctx.stroke();
+  ctx.restore();
+}
+/** yellow lightning bolt with ink outline (power) */
+export function bolt(x, y, s, a = 1) {
+  if (a <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.globalAlpha = clamp(a);
+  ctx.beginPath(); ctx.moveTo(30, -150); ctx.lineTo(-70, 20); ctx.lineTo(-5, 20); ctx.lineTo(-30, 150); ctx.lineTo(80, -30); ctx.lineTo(12, -30); ctx.closePath();
+  ctx.fillStyle = C.yellow; ctx.fill(); ctx.lineWidth = 12; ctx.lineJoin = 'round'; ctx.strokeStyle = C.ink; ctx.stroke();
+  ctx.restore();
+}

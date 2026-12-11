@@ -48,3 +48,15 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - V.breath(x,y,t,a,len) breath puffs drifting right · V.glassMacro(t,vap,k) close-up: vapour dots meet a cold glass slab and bead into droplets · V.acDrip(x,gy,s,t,k) AC condensate dripping under a parked V.car + puddle.
 - Lesson: highlight rings around the acPanel knob need r ≈ 128 or they cover the button labels (knob centre is panel y+190).
 - Lesson: a K.tag below a car sits right on top of the caption zone: use a small pill (46), keep it left of the rear wheel, and set the shot's cam y ≈ 1300 so the push-in moves it up, not down.
+
+## Added 2026-12-11 (What Really Kills Your Car Battery)
+- V.battery(x,y,s,{charge,corr,hl,label}) real-world 12 V battery (~550x440, origin = bottom centre): red + / black – terminals, yellow 12V label, charge strip (red below 0.35), corr = white-green terminal crust, hl 'pos'|'neg'|'both' yellow rings. Returns {pos,neg} terminal tops.
+- V.batteryX(x,y,s,t,{rate,clock,cold,wear,hl}) x-ray lead-acid cross-section: 6 cells of lead plates in acid, yellow reaction sparks (rate; pass an integrated clock when slowing them), cold = frost rim + snowflakes, wear = plates eaten + red sludge, hl 'plates'|'acid'. Returns {plate,acid,sludge,pos,neg}.
+- V.summerStreet(t,gy,heat) hot Indian summer street (big sun, flat-roof blocks) · V.heatWaves(t,a,gy,x0,x1,col) shimmer · V.fogRoad(t,gy,speed,fog) moving car on the foggy winter street.
+- V.oilPour(x,y,s,t,thick) oil can pouring into a dish: thick 0 = thin fast stream, 1 = fat slow blobs + heaped pool (~420x640 at s 1).
+- V.starterCircuit(x,y,s,t,{amps,spin,flow,hl}) x-ray battery → cable → starter motor → flywheel ring gear; amps 1..2 = more/bigger/faster current dots. Returns {bat,cable,starter,fly}.
+- V.tester(x,y,s,k,ok,leads) handheld battery tester with bars + check; leads = V.battery's return to clip red/black leads. V.wireBrush · V.spanner (jaw at x,y) · V.bolt yellow lightning bolt.
+- Lesson: wireBrush bristles point to -y: rotate by PI and place it ~150 px above the terminal so the bristles touch it.
+- Lesson: a shot whose prop slides in from off-screen at lt 0 opens on an empty frame for ~0.3 s: pop it in place instead.
+- Lesson: starterCircuit at s 0.95 centred on x 560 clips the flywheel at the right edge: x 500, s 0.9.
+- Lesson: caption chunks must be 1-3 words; check every line's caps (4-word chunks slipped through in the first draft).
