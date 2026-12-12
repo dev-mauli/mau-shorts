@@ -81,3 +81,13 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Cast presets used: prince Bharata {epic, moustache, maroon dhoti, gold cloth}; Bharata in valkala {epic, moustache, dhoti '#9C7A54', cloth '#B08A5E'}; Ram = ram().
 - Lesson: keep a refusing palm clear of the throne (it read as touching it); 4-word caption chunks wrap to two lines: keep chunks ≤ 3 words, short ones.
 - Lesson: 152 Hindi words at hm_omega x1.08 with lead 0.35 / gap 0.2 / outro 1.0 = 58.9 s (164 words ran 63.7 s).
+
+## Added 2026-12-12 (Arjuna / Gita ch. 1-2 run)
+- chariot(x,y,s,t,{riders(deckY), horses, flag, wheelRot, trot, flagA}): Arjuna's ratha in side view (horses right): carved maroon/gold side panel hides riders' legs, spoked wheel, four white horses (Gita 1.14), kapidhvaja flag with hanumanEmblem (Gita 1.20). Riders stand at y = deckY - 580*s (hero) or sit at deckY - 445*s; Krishna (charioteer) at x 140, Arjuna at x -140, s ~0.6.
+- horse(x,y,s,t,{trot,shade,toss}) white horse side view · hanumanEmblem(x,y,r) · gandiva(x,y,s,rot,a) Arjuna's bow alone (origin = grip) · kurukshetra(t, fy, {armiesA, sun, dust}) dawn battlefield with two armies (saffron vs maroon pennants) · armyRow(x0,x1,y,t,{...}) · studyDesk(x,y,s,t,{lamp}) desk + lamp cone + books + notebook · mango(x,y,s,a) (the "fruit" of action).
+- tools/mix.py: new cue 'shankh' (conch call, dur ~2 s).
+- Cast presets: Arjuna {epic, skinC '#A8724F', white dhoti, saffron cloth, moustache, crown}; Drona {epic, white hairC + beard, wrinkle, saffron dhoti, bow, flip}; Bhishma {epic, white hair + beard, crown, white dhoti, gold cloth, hands down}; Kaurava cousins {crown, gada}; modern son {shirt '#4C6FB5'}.
+- Lesson: shankh() rotated by PI reads as a fish; keep rot ~0.35 with the spire to the right and draw sound rings from the mouth (left).
+- Lesson: sweat() forehead y = figure y - s*270 (s*340 lands on a crown). Bhishma with a bow crossed a cousin's face in a three-shot: give the centre figure hands 'down'.
+- Lesson: hero seated:true without a chariot rail shows the legs and reads as standing; put a rail (maroon panel) up to the lap (~y + 0.2*s*1000).
+- Lesson: 159 Hindi words at hm_omega x1.08 with lead 0.35 / gap 0.2 / outro 0.8 = 59.4 s (voice ends 58.4 s); 197 words ran 71 s. Lines under ~0.8 s ("कर्म करो,") should be merged into the next line.

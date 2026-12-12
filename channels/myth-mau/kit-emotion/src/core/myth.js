@@ -1242,3 +1242,120 @@ export function chair(x, y, s = 1) {
   ctx.fillStyle = '#8A5634'; rr(-120, -10, 240, 40, 12); ctx.fill(); ctx.fillStyle = C.maroon; rr(-104, -26, 208, 26, 10); ctx.fill();
   ctx.restore();
 }
+
+// ───────────── added 2026-12-12 (Arjuna / Gita run) ─────────────
+// Gandiva alone: Arjuna's bow (curved wood, gold grip, cream string). origin = grip, rot 0 = upright with the belly to the left
+export function gandiva(x, y, s = 1, rot = 0, a = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.globalAlpha *= a;
+  const R = 300, bx = 210, a0 = Math.PI - 0.95, a1 = Math.PI + 0.95;
+  ctx.strokeStyle = C.cream; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx + Math.cos(a0) * R, Math.sin(a0) * R); ctx.lineTo(bx + Math.cos(a1) * R, Math.sin(a1) * R); ctx.stroke();
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#6B3E1E'; ctx.lineWidth = 18; ctx.beginPath(); ctx.arc(bx, 0, R, a0, a1); ctx.stroke();
+  ctx.strokeStyle = C.gold; ctx.lineWidth = 22; ctx.beginPath(); ctx.arc(bx, 0, R, Math.PI - 0.1, Math.PI + 0.1); ctx.stroke();
+  for (const an of [a0 + 0.05, a1 - 0.05]) circle(bx + Math.cos(an) * R, Math.sin(an) * R, 12, C.gold);
+  ctx.restore();
+}
+// Hanuman emblem for the kapidhvaja (Arjuna's banner, Gita 1.20): dignified sindoor-orange face with gold mukut
+export function hanumanEmblem(x, y, r = 40) {
+  circle(x, y, r * 1.18, C.gold); circle(x, y, r * 1.08, '#E0562E');
+  ell(x, y + r * 0.42, r * 0.62, r * 0.45, '#F3B07A');
+  circle(x - r * 0.34, y - r * 0.1, r * 0.13, '#120B08'); circle(x + r * 0.34, y - r * 0.1, r * 0.13, '#120B08');
+  ctx.fillStyle = C.gold; ctx.beginPath(); ctx.moveTo(x - r * 0.6, y - r * 0.62); ctx.lineTo(x - r * 0.4, y - r * 1.1); ctx.lineTo(x, y - r * 1.3); ctx.lineTo(x + r * 0.4, y - r * 1.1); ctx.lineTo(x + r * 0.6, y - r * 0.62); ctx.fill();
+  ctx.fillStyle = C.red; ctx.fillRect(x - r * 0.05, y - r * 0.55, r * 0.1, r * 0.3);
+}
+// a white horse in side view facing right. origin = ground under the body centre. trot = phase
+export function horse(x, y, s = 1, t = 0, { trot = 0, shade = 0, toss = 0 } = {}) {
+  const body = shade ? '#D8D4CC' : '#F4F1EA', dark = shade ? '#BDB8AE' : '#DAD5CB', mane = shade ? '#B9B3A6' : '#CFC8BA';
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const legs = [[-120, 0], [-90, 1.6], [110, 3.1], [140, 4.7]];
+  for (const [lx, p] of legs) { const sw = Math.sin(trot + p) * 18; line([[lx, -220], [lx + sw * 0.5, -110], [lx + sw, -12]], dark, 30); ell(lx + sw, -8, 22, 10, '#5A4A3A'); }
+  ctx.strokeStyle = mane; ctx.lineWidth = 26; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-160, -280); ctx.quadraticCurveTo(-240, -230 + Math.sin(t * 3) * 10, -220, -120); ctx.stroke();   // tail
+  ell(0, -270, 175, 82, body);
+  ctx.save(); ctx.translate(130, -300); ctx.rotate(-0.15 + toss * Math.sin(t * 2.4) * 0.05);
+  ctx.fillStyle = body; ctx.beginPath(); ctx.moveTo(-40, 40); ctx.lineTo(10, -170); ctx.lineTo(90, -180); ctx.lineTo(60, 30); ctx.fill();   // neck
+  ctx.save(); ctx.translate(90, -175); ctx.rotate(0.55); ell(40, 0, 78, 36, body); ell(100, 10, 22, 20, dark); ctx.restore();   // head + muzzle
+  ctx.fillStyle = body; ctx.beginPath(); ctx.moveTo(40, -200); ctx.lineTo(48, -250); ctx.lineTo(66, -205); ctx.fill();   // ear
+  circle(110, -165, 7, '#2A1E1A');
+  ctx.fillStyle = mane; ctx.beginPath(); ctx.moveTo(-30, 30); ctx.quadraticCurveTo(-30, -100, 30, -200); ctx.lineTo(10, -170); ctx.quadraticCurveTo(-10, -80, -40, 40); ctx.fill();   // mane
+  line([[0, -60], [70, -40]], C.gold, 12); line([[60, -150], [150, -130]], C.gold, 8);   // harness
+  ctx.fillStyle = C.red; ctx.beginPath(); ctx.moveTo(30, -205); ctx.quadraticCurveTo(10, -270, 40, -300); ctx.quadraticCurveTo(52, -250, 50, -205); ctx.fill();   // plume
+  ctx.restore();
+  ctx.fillStyle = C.maroon; ctx.beginPath(); ctx.ellipse(-10, -320, 80, 26, 0, Math.PI, TAU); ctx.fill(); ctx.fillStyle = C.gold; ctx.fillRect(-90, -324, 160, 10);   // saddle cloth
+  ctx.restore();
+}
+// Arjuna's chariot in side view (horses to the right). origin = ground under the wheel. riders(deckY) draws the people
+// standing on the deck (local coords, deck floor at deckY); the carved side panel then hides their legs.
+// opts: horses (count, 0 = none), flag (kapidhvaja), wheelRot, trot, panelA
+export function chariot(x, y, s = 1, t = 0, { riders = null, horses = 4, flag = true, wheelRot = 0, trot = 0, flagA = 1 } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const deckY = -300;
+  if (flag) {
+    ctx.save(); ctx.globalAlpha *= flagA;
+    line([[-250, deckY - 120], [-250, -1180]], '#6B3E1E', 16); circle(-250, -1186, 14, C.gold);
+    const wv = Math.sin(t * 3.2) * 14;
+    ctx.fillStyle = C.saffron; ctx.beginPath(); ctx.moveTo(-250, -1170); ctx.quadraticCurveTo(-120, -1150 + wv, 10, -1090 + wv * 0.6); ctx.quadraticCurveTo(-120, -1040 - wv * 0.4, -250, -980); ctx.fill();
+    hanumanEmblem(-150, -1075, 40);
+    ctx.restore();
+  }
+  for (let i = horses - 1; i >= 0; i--) horse(560 + i * 44, -i * 16, 0.95, t, { trot: trot + i * 0.9, shade: i % 2 });
+  if (horses) { ctx.strokeStyle = '#6B3E1E'; ctx.lineWidth = 22; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(200, deckY - 20); ctx.quadraticCurveTo(420, deckY - 60, 620, deckY - 30); ctx.stroke(); line([[600, deckY - 90], [640, deckY + 20]], C.goldD, 16); }
+  // rear post + chhatri canopy rail
+  ctx.fillStyle = C.maroonD; rr(-300, deckY - 30, 540, 50, 12); ctx.fill();   // deck floor
+  if (riders) riders(deckY);
+  // carved side panel
+  ctx.fillStyle = C.maroon; ctx.beginPath(); ctx.moveTo(-300, deckY + 20); ctx.lineTo(-300, deckY - 150); ctx.quadraticCurveTo(-60, deckY - 190, 240, deckY - 120); ctx.lineTo(240, deckY + 20); ctx.fill();
+  ctx.strokeStyle = C.gold; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(-300, deckY - 150); ctx.quadraticCurveTo(-60, deckY - 190, 240, deckY - 120); ctx.stroke();
+  ctx.fillStyle = C.gold; ctx.fillRect(-300, deckY + 8, 540, 14);
+  for (let i = 0; i < 6; i++) { const px = -250 + i * 90; circle(px, deckY - 70, 20, C.gold); circle(px, deckY - 70, 9, C.red); }
+  for (const px of [-300, 240]) { ctx.fillStyle = C.gold; rr(px - 14, deckY - 200, 28, 210, 8); ctx.fill(); circle(px, deckY - 210, 20, C.gold); }
+  // wheel
+  ctx.save(); ctx.translate(-30, -165); ctx.rotate(wheelRot);
+  ctx.strokeStyle = '#5A3218'; ctx.lineWidth = 30; ctx.beginPath(); ctx.arc(0, 0, 150, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = C.gold; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(0, 0, 166, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 134, 0, TAU); ctx.stroke();
+  for (let i = 0; i < 12; i++) { const an = i / 12 * TAU; line([[Math.cos(an) * 30, Math.sin(an) * 30], [Math.cos(an) * 136, Math.sin(an) * 136]], '#7A4A26', 12); }
+  circle(0, 0, 38, C.gold); circle(0, 0, 16, C.goldD);
+  ctx.restore();
+  ctx.restore();
+}
+// distant army on the horizon: rows of warriors with spears and pennants. dir 1 faces right, -1 left
+export function armyRow(x0, x1, y, t, { color = '#3A2440', h = 90, flags = C.maroon, step = 46, seed = 1, spears = true } = {}) {
+  for (let x = x0, i = 0; x < x1; x += step, i++) {
+    const bob = Math.sin(t * 1.6 + i * 0.9 + seed) * 2, hh = h * (0.9 + rnd(i * 3 + seed) * 0.2);
+    ctx.fillStyle = color; rr(x - h * 0.22, y - hh * 0.75 + bob, h * 0.44, hh * 0.75, h * 0.15); ctx.fill(); circle(x, y - hh * 0.86 + bob, h * 0.16, color);
+    if (spears && i % 2 === 0) line([[x + h * 0.25, y - hh * 0.3], [x + h * 0.32, y - hh * 1.7]], color, Math.max(3, h * 0.05));
+    if (i % 5 === 2) { line([[x - h * 0.1, y - hh], [x - h * 0.1, y - hh * 2.4]], color, Math.max(3, h * 0.05)); ctx.fillStyle = flags; ctx.beginPath(); ctx.moveTo(x - h * 0.1, y - hh * 2.4); ctx.lineTo(x + h * 0.6 + Math.sin(t * 3 + i) * h * 0.06, y - hh * 2.25); ctx.lineTo(x - h * 0.1, y - hh * 2.05); ctx.fill(); }
+  }
+}
+// Kurukshetra at dawn: banded sky, low sun, dusty plain, two armies on the horizon (Pandava saffron flags left, Kaurava maroon right)
+export function kurukshetra(t, fy = 1120, { armiesA = 1, sun = true, dust = 0.5 } = {}) {
+  const bands = ['#3B2F5C', '#5E3A64', '#8E4A5E', '#C26452', '#E08A55', '#F2B66D'];
+  bands.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(-300, -300 + i * 170 + (i ? 260 : 0), W + 600, 2400); });
+  if (sun) { glow(540, fy - 40, 480, '#FFD98A', 0.22); circle(540, fy - 30, 120, '#FBD38A'); }
+  ctx.save(); ctx.globalAlpha *= armiesA;
+  armyRow(-120, 470, fy - 10, t, { color: '#4A2A44', h: 70, flags: C.saffron, seed: 2 });
+  armyRow(620, 1220, fy - 10, t, { color: '#4A2A44', h: 70, flags: C.maroon, seed: 5 });
+  ctx.restore();
+  ctx.fillStyle = '#A8744E'; ctx.fillRect(-300, fy, W + 600, H); ctx.fillStyle = '#946344'; ctx.fillRect(-300, fy, W + 600, 16);
+  for (let i = 0; i < 14; i++) ell(rnd(i * 7) * W, fy + 80 + rnd(i * 3) * 500, 60 + rnd(i) * 70, 10, '#946344');
+  if (dust) glow(540, fy, 900, '#F2C99A', 0.12 * dust);
+}
+// a study desk at night: desk, lamp with a warm cone, books, open notebook (origin = desk top centre)
+export function studyDesk(x, y, s = 1, t = 0, { lamp = 1 } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (lamp) { ctx.save(); ctx.globalAlpha *= 0.16 * lamp; ctx.fillStyle = '#FFE3A0'; ctx.beginPath(); ctx.moveTo(-250, -330); ctx.lineTo(-460, 0); ctx.lineTo(60, 0); ctx.lineTo(-170, -330); ctx.fill(); ctx.restore(); }
+  ctx.fillStyle = '#7A4E2E'; rr(-480, 0, 960, 36, 8); ctx.fill(); ctx.fillStyle = '#5E3A22'; ctx.fillRect(-450, 36, 30, 300); ctx.fillRect(420, 36, 30, 300); ctx.fillRect(140, 36, 280, 150);
+  ctx.fillStyle = '#4A4A5A'; rr(-300, -12, 120, 14, 6); ctx.fill(); line([[-240, -12], [-300, -200], [-210, -330]], '#4A4A5A', 14);
+  ctx.fillStyle = C.saffronD; ctx.beginPath(); ctx.moveTo(-260, -360); ctx.lineTo(-150, -340); ctx.lineTo(-170, -290); ctx.lineTo(-250, -305); ctx.fill(); if (lamp) circle(-208, -308, 10, '#FFF3C4');
+  books(260, 0, 0.9); ctx.save(); ctx.translate(250, -100); books(0, 0, 0.75); ctx.restore();
+  ctx.fillStyle = '#F6F1E4'; ctx.beginPath(); ctx.moveTo(-80, -4); ctx.lineTo(0, -16); ctx.lineTo(80, -4); ctx.lineTo(80, 0); ctx.lineTo(-80, 0); ctx.fill();
+  ctx.fillStyle = '#F6F1E4'; ctx.beginPath(); ctx.moveTo(-120, 0); ctx.lineTo(-110, -30); ctx.lineTo(0, -22); ctx.lineTo(110, -30); ctx.lineTo(120, 0); ctx.fill(); line([[0, -22], [0, 0]], '#C8C0B0', 3);
+  for (let i = 0; i < 4; i++) { line([[-96, -22 + i * 5], [-16, -16 + i * 5]], '#9EB2D0', 2); line([[16, -16 + i * 5], [96, -22 + i * 5]], '#9EB2D0', 2); }
+  ctx.restore();
+}
+// a ripe mango (the "fruit" of action): flat, with leaf
+export function mango(x, y, s = 1, a = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.globalAlpha *= a;
+  ctx.fillStyle = '#F2A33A'; ctx.beginPath(); ctx.moveTo(0, -80); ctx.bezierCurveTo(80, -80, 90, 40, 20, 80); ctx.bezierCurveTo(-40, 100, -80, 30, -60, -30); ctx.bezierCurveTo(-50, -60, -30, -80, 0, -80); ctx.fill();
+  ctx.fillStyle = '#E8875B'; ctx.beginPath(); ctx.moveTo(30, -60); ctx.bezierCurveTo(80, -40, 70, 40, 20, 70); ctx.bezierCurveTo(50, 30, 50, -20, 30, -60); ctx.fill();
+  line([[0, -80], [6, -104]], '#5A3A1E', 8); ctx.fillStyle = C.green; ctx.beginPath(); ctx.moveTo(6, -100); ctx.quadraticCurveTo(60, -140, 100, -104); ctx.quadraticCurveTo(50, -84, 6, -100); ctx.fill();
+  ctx.restore();
+}

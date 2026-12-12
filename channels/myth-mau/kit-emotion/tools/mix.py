@@ -110,9 +110,16 @@ def crickets(d=2.0, **_):
     t = tt(d); car = np.sin(2 * np.pi * 4300 * t); am = (np.sin(2 * np.pi * 28 * t) > 0.3) * (np.sin(2 * np.pi * 1.6 * t) > 0)
     return car * am * env(len(t), 0.2, 1) * 0.3
 
-FX = dict(bell=bell, chime=chime, ignite=ignite, crickets=crickets, inhale=inhale, heartbeat=heartbeat, whoosh=whoosh, slide=slide, pop=pop, plop=plop, gulp=gulp, boing=boing, bubbles=bubbles, sizzle=sizzle,
+def shankh(d=2.2, **_):   # conch call: breathy horn, slow swell, slight upward bend, soft vibrato
+    t = tt(d); f = 233 * (1 + 0.025 * np.minimum(1, t / 0.5)) * (1 + 0.004 * np.sin(2 * np.pi * 5.2 * t)); ph = 2 * np.pi * np.cumsum(f) / SR
+    x = sum(g * np.sin(k * ph) for k, g in [(1, 1), (2, 0.55), (3, 0.38), (4, 0.2), (5, 0.12), (6, 0.06)])
+    x = x + 0.06 * bp(noise(d), 300, 1800)
+    e = np.minimum(1, t / 0.35) * np.minimum(1, (d - t) / 0.6)
+    return lp(x * e, 2200) * 0.7
+
+FX = dict(shankh=shankh, bell=bell, chime=chime, ignite=ignite, crickets=crickets, inhale=inhale, heartbeat=heartbeat, whoosh=whoosh, slide=slide, pop=pop, plop=plop, gulp=gulp, boing=boing, bubbles=bubbles, sizzle=sizzle,
           sparkle=sparkle, thud=thud, slam=slam, tock=tock, zip=zip_, alarm=alarm)
-LEVEL = dict(bell=-16, chime=-19, ignite=-20, crickets=-30, inhale=-15, heartbeat=-8, whoosh=-17, slide=-19, pop=-14, plop=-15, gulp=-11, boing=-15, bubbles=-21, sizzle=-18, sparkle=-17,
+LEVEL = dict(shankh=-15, bell=-16, chime=-19, ignite=-20, crickets=-30, inhale=-15, heartbeat=-8, whoosh=-17, slide=-19, pop=-14, plop=-15, gulp=-11, boing=-15, bubbles=-21, sizzle=-18, sparkle=-17,
              thud=-11, slam=-9, tock=-18, zip=-14, alarm=-17)
 
 
