@@ -908,3 +908,112 @@ export function bolt(x, y, s, a = 1) {
   ctx.fillStyle = C.yellow; ctx.fill(); ctx.lineWidth = 12; ctx.lineJoin = 'round'; ctx.strokeStyle = C.ink; ctx.stroke();
   ctx.restore();
 }
+
+// ═════════════ DRIVETRAIN, BRAKES & GHAT ROADS (added for "Coasting in Neutral Wastes Fuel") ═════════════
+/** x-ray drivetrain, side cross-section, ~980 x 560 at s 1 (origin = centre). Engine (2 cylinders + injectors + crank) →
+ *  input shaft → gearbox (input gear on top, output gear below; gear 0 = output gear slid right, NOT meshing = neutral,
+ *  gear 1 = meshing) → output shaft → wheel. o = { eng: engine clock (rad), whl: wheel clock (rad), inject 0..1 spray,
+ *  gear 0..1, flow 0..1 yellow arrows wheel → engine, hl: 'inj'|'gear'|'wheel'|'engine' }. Returns screen points. */
+export function drivetrain(x, y, s, t, o = {}) {
+  const ec = o.eng ?? t * 12, wc = o.whl ?? t * 4, g = clamp(o.gear ?? 1), inj = clamp(o.inject ?? 0), hl = o.hl;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const box = (bx, by, bw, bh, r, on) => { rr(bx, by, bw, bh, r); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = on ? 12 : 8; ctx.strokeStyle = on ? C.yellow : C.cyan; ctx.stroke(); };
+  // engine block
+  box(-480, -250, 360, 400, 26, hl === 'engine');
+  const cyl = [-390, -210];
+  cyl.forEach((cx, k) => {
+    const ph = ec + k * Math.PI, py = -120 + Math.cos(ph) * 50;
+    rr(cx - 62, -220, 124, 250, 10); ctx.lineWidth = 6; ctx.strokeStyle = C.cyan; ctx.stroke();
+    rr(cx - 56, py, 112, 64, 8); ctx.fillStyle = C.cyan; ctx.fill();
+    const crx = -300 + Math.cos(ph + Math.PI / 2) * 34, cry = 85 + Math.sin(ph + Math.PI / 2) * 34;
+    line([[cx, py + 40], [crx, cry]], C.cyan, 12);
+    // injector + spray (yellow = fuel)
+    rr(cx - 14, -292, 28, 76, 8); ctx.fillStyle = hl === 'inj' ? C.yellow : C.cyan; ctx.fill();
+    if (hl === 'inj') { ctx.beginPath(); ctx.arc(cx, -254, 52, 0, TAU); ctx.lineWidth = 8; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+    if (inj > 0 && Math.sin(ph) > -0.2) { ctx.save(); ctx.globalAlpha = inj; for (let d = 0; d < 14; d++) { const q = (t * 2.2 + rnd(d + k * 7)) % 1, a = (rnd(d + 3 + k) - 0.5) * 1.1;
+      circle(cx + Math.sin(a) * q * 90, -214 + Math.cos(a) * q * Math.max(10, py + 214 - 10), 5 + rnd(d) * 4, C.yellow); } ctx.restore(); }
+  });
+  // crank
+  ctx.beginPath(); ctx.arc(-300, 85, 52, 0, TAU); ctx.lineWidth = 8; ctx.strokeStyle = C.cyan; ctx.stroke(); circle(-300, 85, 14, C.cyan);
+  // input shaft
+  rr(-130, 48, 260, 34, 10); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.cyan; ctx.stroke();
+  // gearbox case
+  box(-60, -110, 360, 380, 30, hl === 'gear');
+  const gearW = (gx, gy, r, n, rot, col) => { ctx.save(); ctx.translate(gx, gy); ctx.rotate(rot); ctx.beginPath();
+    for (let i = 0; i < n * 2; i++) { const a = (i / (n * 2)) * TAU, rad = i % 2 ? r : r + 16; ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); }
+    ctx.closePath(); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = col; ctx.stroke(); circle(0, 0, 16, col); ctx.restore(); };
+  gearW(80, 65, 62, 12, ec * 0.5, C.cyan);
+  const ox = lerp(210, 80, g), meshCol = g > 0.95 ? C.yellow : C.cyan;
+  // output shaft to the wheel (slides with its gear)
+  rr(ox, 182, 620 - ox, 34, 10); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.cyan; ctx.stroke();
+  gearW(ox, 199, 72, 14, -wc, meshCol);
+  // wheel (x-ray)
+  const wx = 600, wy = 199;
+  ctx.beginPath(); ctx.arc(wx, wy, 170, 0, TAU); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = hl === 'wheel' ? 14 : 12; ctx.strokeStyle = hl === 'wheel' ? C.yellow : C.cyan; ctx.stroke();
+  ctx.beginPath(); ctx.arc(wx, wy, 110, 0, TAU); ctx.lineWidth = 7; ctx.strokeStyle = C.cyan; ctx.stroke();
+  for (let k = 0; k < 5; k++) { const a = wc + k * TAU / 5; line([[wx, wy], [wx + Math.cos(a) * 110, wy + Math.sin(a) * 110]], C.cyan, 8); }
+  circle(wx, wy, 24, C.cyan);
+  // power flowing back from the wheels to the engine
+  if (o.flow > 0) { ctx.save(); ctx.globalAlpha = clamp(o.flow);
+    const path = [[560, 199], [80, 199], [80, 65], [-300, 65]];
+    for (let k = 0; k < 6; k++) { const q = (t * 0.6 + k / 6) % 1; let L2 = 0; const segs = []; for (let i = 0; i < 3; i++) { const l = Math.hypot(path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1]); segs.push(l); L2 += l; }
+      let d = q * L2, i = 0; while (i < 2 && d > segs[i]) { d -= segs[i]; i++; } const f = d / segs[i];
+      const px = lerp(path[i][0], path[i + 1][0], f), py = lerp(path[i][1], path[i + 1][1], f), ang = Math.atan2(path[i + 1][1] - path[i][1], path[i + 1][0] - path[i][0]);
+      ctx.save(); ctx.translate(px, py); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(-14, -22); ctx.lineTo(-14, 22); ctx.closePath(); ctx.fillStyle = C.yellow; ctx.fill(); ctx.restore(); }
+    ctx.restore(); }
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  return { inj: P(-300, -290), engine: P(-300, -250), gear: P(ox, 199), gearIn: P(80, 65), wheel: P(600, 199), crank: P(-300, 85), box: P(120, -110) };
+}
+/** brake disc + caliper, x-ray side view (~640 x 640 at s 1, origin = hub). o = { spin: disc clock (rad), squeeze 0..1 pads clamp,
+ *  heat 0..1 (disc and pads glow red, red heat waves), hl: 'pads'|'disc' } */
+export function brakeDisc(x, y, s, t, o = {}) {
+  const heat = clamp(o.heat || 0), sq = clamp(o.squeeze || 0), sp = o.spin ?? t * 3;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  // disc
+  ctx.beginPath(); ctx.arc(0, 0, 290, 0, TAU); ctx.fillStyle = C.xnavy; ctx.fill();
+  if (heat > 0) { ctx.save(); ctx.globalAlpha = 0.85 * heat; ctx.beginPath(); ctx.arc(0, 0, 290, 0, TAU); ctx.arc(0, 0, 120, 0, TAU, true); ctx.fillStyle = C.red; ctx.fill(); ctx.restore(); }
+  ctx.beginPath(); ctx.arc(0, 0, 290, 0, TAU); ctx.lineWidth = o.hl === 'disc' ? 14 : 11; ctx.strokeStyle = o.hl === 'disc' ? C.yellow : C.cyan; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, 120, 0, TAU); ctx.lineWidth = 8; ctx.strokeStyle = C.cyan; ctx.stroke();
+  for (let k = 0; k < 18; k++) { const a = sp + k * TAU / 18; circle(Math.cos(a) * 215, Math.sin(a) * 215, 12, heat > 0.5 ? '#F29AA7' : C.cyan); }
+  for (let k = 0; k < 5; k++) { const a = sp + k * TAU / 5; circle(Math.cos(a) * 70, Math.sin(a) * 70, 16, C.cyan); }
+  circle(0, 0, 30, C.cyan);
+  // caliper at the top right, astride the disc rim
+  ctx.save(); ctx.rotate(-Math.PI / 4);
+  const gap = (1 - sq) * 18;
+  rr(150, -130, 190, 260, 40); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = C.cyan; ctx.stroke();
+  rr(178 - gap, -90, 34, 180, 10); ctx.fillStyle = heat > 0.4 ? C.red : C.yellow; ctx.fill();
+  if (o.hl === 'pads') { rr(160 - gap, -108, 70, 216, 16); ctx.lineWidth = 8; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+  ctx.restore();
+  // heat waves
+  if (heat > 0.2) { ctx.save(); ctx.strokeStyle = C.red; ctx.lineWidth = 12; ctx.lineCap = 'round';
+    for (let k = 0; k < 4; k++) { const xx = -150 + k * 100, ph = (t * 1.1 + k / 4) % 1; ctx.globalAlpha = heat * (1 - ph);
+      ctx.beginPath(); for (let j = 0; j <= 12; j++) { const yy = -330 - ph * 140 - j * 10, xw = xx + Math.sin(j * 0.9 + t * 8 + k) * 14; j ? ctx.lineTo(xw, yy) : ctx.moveTo(xw, yy); } ctx.stroke(); }
+    ctx.restore(); }
+  ctx.restore();
+  const a = -Math.PI / 4; return { pads: [x + Math.cos(a) * 200 * s, y + Math.sin(a) * 200 * s], disc: [x - 205 * s, y + 205 * s] };
+}
+/** Indian ghat (mountain) road scene: sky, layered green hills, a road rising to the right at angle ang through (px, py),
+ *  painted parapet stones along the far edge. o = { ang, px, py, scroll }. Returns yAt(x) = road top at screen x. */
+export function ghat(t, o = {}) {
+  const ang = o.ang ?? 0.22, px = o.px ?? 540, py = o.py ?? 1000, k = Math.tan(ang), sc = o.scroll || 0;
+  const yAt = (x) => py - k * (x - px);
+  fillAll(C.sky); circle(860, 250, 80, '#FFE58A');
+  const ridge = (base, amp, f, ph, col, par) => { ctx.beginPath(); ctx.moveTo(-300, 2200);
+    for (let x = -300; x <= W + 300; x += 30) ctx.lineTo(x, base - amp * (0.6 + 0.4 * Math.sin((x + sc * par) * f + ph)) - (x - 540) * k * 0.35); ctx.lineTo(W + 300, 2200); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); };
+  ridge(720, 260, 0.006, 1, '#B5D7B0', 0.15); ridge(900, 230, 0.009, 3, '#8FC48A', 0.3); ridge(1060, 160, 0.012, 5, '#6FAF6E', 0.5);
+  const x0 = -300, x1 = W + 300;
+  // parapet stones (yellow / white) along the far edge of the road
+  for (let x = -300 + ((-sc) % 120 + 120) % 120; x < W + 300; x += 120) { const yy = yAt(x); ctx.save(); ctx.translate(x, yy); ctx.rotate(-ang);
+    rr(-26, -64, 52, 64, 8); ctx.fillStyle = Math.round((x + sc) / 120) % 2 ? C.yellow : C.white; ctx.fill(); ctx.restore(); }
+  ctx.beginPath(); ctx.moveTo(x0, yAt(x0)); ctx.lineTo(x1, yAt(x1)); ctx.lineTo(x1, yAt(x1) + 900); ctx.lineTo(x0, yAt(x0) + 900); ctx.closePath(); ctx.fillStyle = CC.road; ctx.fill();
+  line([[x0, yAt(x0) + 4], [x1, yAt(x1) + 4]], '#969DAE', 10);
+  ctx.save(); ctx.strokeStyle = CC.roadLine; ctx.lineWidth = 16; ctx.setLineDash([120, 110]); ctx.lineDashOffset = sc; ctx.beginPath(); ctx.moveTo(x0, yAt(x0) + 120); ctx.lineTo(x1, yAt(x1) + 120); ctx.stroke(); ctx.restore();
+  return yAt;
+}
+/** a V.car rolling DOWN a slope to the left (faces left), standing on the road at screen x. o = { s, rot, glow 0..1 brake lights, old, xray, t } */
+export function carDown(x, yAt, ang, o = {}) {
+  onSlope(x, yAt, ang, () => { ctx.scale(-1, 1); car({ x: 0, y: 0, s: o.s || 0.6, rot: o.rot || 0, old: o.old, xray: o.xray, t: o.t, color: o.color }); const g = o.glow || 0, sc = o.s || 0.6; if (g > 0) { ctx.save(); ctx.globalAlpha = 0.7 * g; circle(-384 * sc, -145 * sc, 70 * sc, C.red); ctx.globalAlpha = g; circle(-380 * sc, -145 * sc, 28 * sc, C.red); ctx.restore(); } });
+}
+/** simple tachometer (rev counter): v 0..1 of 0-8 (x1000 rpm), labels on the dial */
+export function tacho(x, y, s, v, title = 'RPM x1000') { gauge(x, y, s, v, ['', '8'], title, 1); }

@@ -60,3 +60,12 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: a shot whose prop slides in from off-screen at lt 0 opens on an empty frame for ~0.3 s: pop it in place instead.
 - Lesson: starterCircuit at s 0.95 centred on x 560 clips the flywheel at the right edge: x 500, s 0.9.
 - Lesson: caption chunks must be 1-3 words; check every line's caps (4-word chunks slipped through in the first draft).
+
+## Added 2026-12-12 (Coasting in Neutral Wastes Fuel)
+- V.drivetrain(x,y,s,t,{eng,whl,gear,inject,flow,hl}) x-ray side section: 2-cylinder engine with injectors (yellow spray) → input shaft → gearbox (input gear top, output gear below; gear 0 = output gear slid out of mesh = neutral, 1 = meshed, yellow) → output shaft → wheel. flow = yellow arrows wheel → engine (engine braking / overrun). hl 'inj'|'gear'|'wheel'|'engine'. Returns {inj,engine,gear,gearIn,wheel,crank,box}.
+- V.brakeDisc(x,y,s,t,{spin,squeeze,heat,hl}) x-ray brake disc + caliper (pads yellow; heat 0..1 turns disc/pads red with red heat waves for brake fade). Returns {pads,disc}.
+- V.ghat(t,{ang,py,scroll}) Indian ghat road: layered green hills, yellow/white parapet stones, dashed centre line; returns yAt(x). V.carDown(x,yAt,ang,{s,rot,glow,old}) a car facing left rolling DOWN that slope, with bright brake lights (glow). V.tacho(x,y,s,v) rev counter (0-8).
+- Lesson: V.drivetrain spans x -480..+770 (local): at s 0.8 centre it at x 430 or the wheel is cut off at the right edge.
+- Lesson: bigText with C.ink fill on a yellow disc renders as a blob (ink outline + ink fill): use plain ctx.fillText for dark digits.
+- Lesson: a pill timed on the last word of a split line may show for only 0.5 s before the next cut: time it on an earlier word.
+- Lesson: brakeDisc heat waves rise ~400*s above the hub: keep pills at least 450*s above the disc centre.
