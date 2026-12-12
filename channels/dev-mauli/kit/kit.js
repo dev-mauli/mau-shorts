@@ -415,7 +415,7 @@ export function pointer(x, y, label, color, a = 1, size = 46) {
 }
 
 // tiny Java/C-ish highlighter: keywords, numbers, comments
-const KW = new Set(['FROM', 'RUN', 'COPY', 'WORKDIR', 'AS', 'GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float', 'LIKE']);
+const KW = new Set(['FROM', 'RUN', 'COPY', 'WORKDIR', 'AS', 'GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float', 'LIKE', 'volatile', 'ref']);
 function tokens(s) { return s.match(/\/\/.*$|--(?=\s|$).*$|"[^"]*"|'[^']*'|\d[\d_,]*|[A-Za-z_]\w*|\s+|./g) || []; }
 /** code card: lines (<= 6, short), hl = highlighted line index, hlColor, title. size = font px (>= 40 keeps it phone-readable) */
 export function codeCard(x, y, w, lines, o = {}) {
@@ -969,4 +969,47 @@ export function layerTower(x, yBottom, w, layers, o = {}) {
   layers.forEach((l, i) => { const y = yBottom - i * (h + gap) + (l.dy || 0); ys.push(y);
     layerCard(x, y, w, h, l.t, { color: l.c, a: l.a, size: o.size, sizeLabel: l.size, lock: l.lock, glow: l.glow, dim: l.dim }); });
   return ys;
+}
+
+// ═════════════════════════ DEV MAULI · CONCURRENCY VOCAB (added 2026-12-12) ═════════════════════════
+/** thread tag: rounded pill with a small spinning-thread glyph + mono label (e.g. 'Thread A'), centre x,y */
+export function threadTag(x, y, label, color = D.cyan, o = {}) {
+  const a = o.a ?? 1, size = o.size ?? 44; if (a <= 0) return;
+  const w = monoW(label, size, 700) + 120, h = size * 2.1;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(o.s ?? 1, o.s ?? 1);
+  rr(-w / 2, -h / 2, w, h, h / 2); ctx.fillStyle = o.fill ?? D.bg2; ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.stroke();
+  // wavy thread glyph
+  ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath();
+  for (let k = 0; k <= 20; k++) { const px = -w / 2 + 34 + k * 1.6, py = Math.sin(k / 20 * Math.PI * 2 + (o.t ?? 0) * 8) * 12; k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+  ctx.stroke(); ctx.restore();
+  mono(label, x + 26 * (o.s ?? 1), y + 2, size * (o.s ?? 1), color, 'center', 700, a);
+}
+/** shared memory cell: label above ('count'), big mono value, state colour (n | amber | green | pink | cyan). flash 0..1 pulses the border */
+export function memCell(x, y, value, o = {}) {
+  const w = o.w ?? 300, h = o.h ?? 200, a = o.a ?? 1, col = o.color ?? D.text; if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(o.s ?? 1, o.s ?? 1);
+  card(-w / 2, -h / 2, w, h, { fill: o.fill ?? D.card, stroke: o.stroke ?? (o.color ?? D.border), lw: 6 + (o.flash ?? 0) * 8 });
+  ctx.restore();
+  const s = o.s ?? 1;
+  if (o.label) mono(o.label, x, y - (h / 2) * s - 40, 38 * s, D.dim, 'center', 700, a);
+  mono(String(value), x, y + 4, (o.size ?? 110) * s, col, 'center', 700, a);
+}
+/** CPU register box: small 'reg' label inside top, value below */
+export function regBox(x, y, value, o = {}) {
+  const w = o.w ?? 200, h = o.h ?? 160, a = o.a ?? 1, col = o.color ?? D.text; if (a <= 0) return;
+  card(x - w / 2, y - h / 2, w, h, { a, fill: '#121622', stroke: o.stroke ?? D.border, lw: 5 });
+  mono(o.label ?? 'register', x, y - h / 2 + 30, 26, D.dim, 'center', 400, a);
+  if (value != null) mono(String(value), x, y + 18, o.size ?? 80, col, 'center', 700, a);
+}
+/** step card: number badge + verb + detail, e.g. (1, 'READ', 'count') ; on 0..1 lights it in color. x,y = centre */
+export function stepCard(x, y, w, n, verb, detail, color = D.cyan, o = {}) {
+  const h = o.h ?? 130, a = o.a ?? 1, on = o.on ?? 1; if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(o.s ?? 1, o.s ?? 1);
+  card(-w / 2, -h / 2, w, h, { fill: on > 0.5 ? '#151a26' : D.card, stroke: on > 0.5 ? color : D.border, lw: on > 0.5 ? 7 : 4 });
+  circle(-w / 2 + 70, 0, 38, on > 0.5 ? color : D.faint);
+  ctx.restore();
+  const s = o.s ?? 1;
+  mono(String(n), x + (-w / 2 + 70) * s, y + 2, 42 * s, D.bg, 'center', 700, a);
+  mono(verb, x + (-w / 2 + 135) * s, y + 2, 56 * s, on > 0.5 ? color : D.dim, 'left', 700, a);
+  if (detail) mono(detail, x + (w / 2 - 36) * s, y + 2, 44 * s, D.text, 'right', 400, a * (on > 0.5 ? 1 : 0.6));
 }
