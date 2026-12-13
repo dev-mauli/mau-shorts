@@ -415,7 +415,7 @@ export function pointer(x, y, label, color, a = 1, size = 46) {
 }
 
 // tiny Java/C-ish highlighter: keywords, numbers, comments
-const KW = new Set(['FROM', 'RUN', 'COPY', 'WORKDIR', 'AS', 'GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float', 'LIKE', 'volatile', 'ref']);
+const KW = new Set(['FROM', 'RUN', 'COPY', 'WORKDIR', 'AS', 'GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float', 'LIKE', 'volatile', 'ref', 'POST', 'await', 'async', 'function', 'try', 'catch']);
 function tokens(s) { return s.match(/\/\/.*$|--(?=\s|$).*$|"[^"]*"|'[^']*'|\d[\d_,]*|[A-Za-z_]\w*|\s+|./g) || []; }
 /** code card: lines (<= 6, short), hl = highlighted line index, hlColor, title. size = font px (>= 40 keeps it phone-readable) */
 export function codeCard(x, y, w, lines, o = {}) {
@@ -1012,4 +1012,89 @@ export function stepCard(x, y, w, n, verb, detail, color = D.cyan, o = {}) {
   mono(String(n), x + (-w / 2 + 70) * s, y + 2, 42 * s, D.bg, 'center', 700, a);
   mono(verb, x + (-w / 2 + 135) * s, y + 2, 56 * s, on > 0.5 ? color : D.dim, 'left', 700, a);
   if (detail) mono(detail, x + (w / 2 - 36) * s, y + 2, 44 * s, D.text, 'right', 400, a * (on > 0.5 ? 1 : 0.6));
+}
+
+// ═════════════════════════ DEV MAULI · PAYMENTS / IDEMPOTENCY VOCAB (added 2026-12-13) ═════════════════════════
+/** phone checkout screen (line art). x,y = centre; s scale (s 1 = 400x800).
+ *  o: state 'pay' | 'press' | 'wait' | 'frozen' | 'paid' | 'q'; amount ('$49.00'); item; t (spinner); a; taps (small 'taps: n' badge) */
+export function phone(x, y, s = 1, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return; const st = o.state ?? 'pay';
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  rr(-200, -400, 400, 800, 60); ctx.fillStyle = '#141824'; ctx.fill(); ctx.strokeStyle = o.color ?? D.text; ctx.lineWidth = 7; ctx.stroke();
+  rr(-176, -372, 352, 744, 42); ctx.fillStyle = '#0b0d12'; ctx.fill();
+  rr(-50, -360, 100, 22, 11); ctx.fillStyle = '#141824'; ctx.fill();
+  mono('checkout', 0, -290, 34, D.dim, 'center', 400);
+  ctx.fillStyle = D.border; ctx.fillRect(-140, -250, 280, 3);
+  mono(o.item ?? 'coffee beans', 0, -180, 34, D.text, 'center', 400);
+  mono(o.amount ?? '$49.00', 0, -90, 84, D.text, 'center', 700);
+  // button
+  const bx = -140, by = 150, bw = 280, bh = 110;
+  const map = { pay: ['#14213a', D.blue, D.blue], press: [D.amberBg, D.amber, D.amber], wait: ['#14213a', D.cyan, D.cyan], frozen: [D.bg2, D.faint, D.faint],
+    paid: [D.greenBg, D.green, D.green], q: [D.pinkBg, D.pink, D.pink] };
+  const [f, b, tc] = map[st] || map.pay;
+  rr(bx, by, bw, bh, bh / 2); ctx.fillStyle = f; ctx.fill(); ctx.strokeStyle = b; ctx.lineWidth = 6; ctx.stroke();
+  if (st === 'wait' || st === 'frozen') {
+    const ang = st === 'wait' ? (o.t ?? 0) * 7 : (o.freezeAng ?? 1.2);
+    ctx.beginPath(); ctx.arc(0, by + bh / 2, 30, ang, ang + 4.2); ctx.strokeStyle = tc; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.stroke();
+  } else if (st === 'paid') { check(-70, by + bh / 2, 0.42, D.green, 1, 1); mono('paid', 25, by + bh / 2 + 2, 54, tc, 'center', 700); }
+  else if (st === 'q') mono('?', 0, by + bh / 2 + 4, 76, tc, 'center', 700);
+  else mono('Pay', 0, by + bh / 2 + 3, 58, tc, 'center', 700);
+  if (o.note) mono(o.note, 0, 330, 30, o.noteColor ?? D.dim, 'center', 400);
+  ctx.restore();
+}
+/** where the phone's Pay button centre is on screen */
+export const phoneBtn = (x, y, s = 1) => [x, y + 205 * s];
+/** tap ripple: finger dot + expanding ring, p 0..1 */
+export function tapRipple(x, y, p, color = D.amber, s = 1) {
+  if (p <= 0 || p >= 1) return; ctx.save(); ctx.globalAlpha *= 1 - p;
+  ctx.beginPath(); ctx.arc(x, y, (24 + 110 * eo(p)) * s, 0, TAU); ctx.strokeStyle = color; ctx.lineWidth = 8 * s; ctx.stroke();
+  ctx.globalAlpha = Math.min(1, (1 - p) * 2); circle(x, y, 22 * s, color); ctx.restore();
+}
+/** bank statement card. x,y = top-left, w. rows [{t, v, c, ghost, a, s}] (ghost = dashed pink 'missing' row). Returns rowY(i) centre */
+export function statement(x, y, w, rows, o = {}) {
+  const rh = o.rh ?? 120, head = 96, h = head + 24 + rows.length * rh + 10, a = o.a ?? 1;
+  card(x, y, w, h, { a, fill: '#151823' });
+  ctx.save(); ctx.globalAlpha *= a;
+  mono(o.title ?? 'card •••• 4242', x + 40, y + 52, 36, D.dim, 'left', 700);
+  ctx.fillStyle = D.border; ctx.fillRect(x, y + head, w, 3);
+  rows.forEach((r, i) => {
+    const ra = r.a ?? 1; if (ra <= 0) return; const cy = y + head + 24 + i * rh + rh / 2 - 6, col = r.c ?? D.text;
+    ctx.save(); ctx.globalAlpha *= ra; ctx.translate(x + w / 2, cy); ctx.scale(r.s ?? 1, r.s ?? 1); ctx.translate(-(x + w / 2), -cy);
+    if (r.ghost) { ctx.setLineDash([14, 12]); rr(x + 20, cy - rh / 2 + 8, w - 40, rh - 16, 14); ctx.fillStyle = D.pinkBg; ctx.fill(); ctx.strokeStyle = D.pink; ctx.lineWidth = 5; ctx.stroke(); ctx.setLineDash([]); }
+    else { rr(x + 20, cy - rh / 2 + 8, w - 40, rh - 16, 14); ctx.fillStyle = r.fill ?? D.card; ctx.fill(); if (r.stroke) { ctx.strokeStyle = r.stroke; ctx.lineWidth = 5; ctx.stroke(); } }
+    mono(r.t, x + 50, cy + 2, 40, r.ghost ? D.pink : D.text, 'left', 400);
+    mono(r.v, x + w - 50, cy + 2, 44, r.ghost ? D.pink : col, 'right', 700);
+    ctx.restore();
+  });
+  ctx.restore();
+  return { h, rowY: (i) => y + head + 24 + i * rh + rh / 2 - 6 };
+}
+/** idempotency store: card titled 'saved responses' with rows [{k, r, hl, kc, rc, a}]; x,y top-left. Returns rowY(i) */
+export function keyStore(x, y, w, rows, o = {}) {
+  const rh = o.rh ?? 100, head = 86, h = head + 16 + Math.max(1, rows.length) * rh + 8, a = o.a ?? 1;
+  card(x, y, w, h, { a, fill: '#151823', stroke: o.stroke ?? D.border });
+  ctx.save(); ctx.globalAlpha *= a;
+  mono(o.title ?? 'saved responses', x + 40, y + 46, 34, D.dim, 'left', 700);
+  mono('key → response', x + w - 40, y + 46, 30, D.faint, 'right', 400);
+  ctx.fillStyle = D.border; ctx.fillRect(x, y + head, w, 3);
+  rows.forEach((r, i) => {
+    const ra = r.a ?? 1; if (ra <= 0) return; const cy = y + head + 16 + i * rh + rh / 2 - 4;
+    ctx.save(); ctx.globalAlpha *= ra;
+    rr(x + 20, cy - rh / 2 + 8, w - 40, rh - 16, 14); ctx.fillStyle = r.hl ? D.amberBg : D.card; ctx.fill();
+    if (r.hl) { ctx.strokeStyle = D.amber; ctx.lineWidth = 6; ctx.stroke(); }
+    keyGlyph(x + 70, cy, 0.42, r.kc ?? D.amber, 0, 1);
+    mono(r.k, x + 112, cy + 2, 40, r.kc ?? D.amber, 'left', 700);
+    mono(r.r, x + w - 46, cy + 2, 40, r.rc ?? D.green, 'right', 700);
+    ctx.restore();
+  });
+  ctx.restore(); return { h, rowY: (i) => y + head + 16 + i * rh + rh / 2 - 4 };
+}
+/** small amber key chip (key glyph + short id) that rides with a packet. x,y centre */
+export function keyChip(x, y, id, o = {}) {
+  const a = o.a ?? 1, col = o.color ?? D.amber, size = o.size ?? 32; if (a <= 0) return;
+  const w = monoW(id, size, 700) + 100, h = size * 1.75;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(o.s ?? 1, o.s ?? 1);
+  rr(-w / 2, -h / 2, w, h, h / 2); ctx.fillStyle = o.fill ?? D.amberBg; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.stroke();
+  keyGlyph(-w / 2 + 40, 0, 0.32, col, 0, 1); mono(id, 22, 2, size, col, 'center', 700);
+  ctx.restore();
 }
