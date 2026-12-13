@@ -91,3 +91,13 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: sweat() forehead y = figure y - s*270 (s*340 lands on a crown). Bhishma with a bow crossed a cousin's face in a three-shot: give the centre figure hands 'down'.
 - Lesson: hero seated:true without a chariot rail shows the legs and reads as standing; put a rail (maroon panel) up to the lap (~y + 0.2*s*1000).
 - Lesson: 159 Hindi words at hm_omega x1.08 with lead 0.35 / gap 0.2 / outro 0.8 = 59.4 s (voice ends 58.4 s); 197 words ran 71 s. Lines under ~0.8 s ("कर्म करो,") should be merged into the next line.
+
+## Added 2026-12-13 (Bhishma's vow run)
+- yamunaDusk(t, fy, {sun, reeds}): the Yamuna at dusk (banded sky, low sun, far-bank trees, river with ripples + sun path, near bank + reeds); sun:0 = the same bank at night (indigo, stars, moon path). Figures stand with feet ~fy+150.
+- nauka(x,y,s,t,{oar}): small wooden ferry boat, bobbing (origin = waterline). jaal(x,y,s): fisherman's net drying between two poles.
+- Fixed: woman({hands:'fold'}) threw a ReferenceError (MO/skinD undefined); now outlines the namaste palms with dskinD.
+- Cast presets: young Devavrata {epic, moustache, white dhoti, gold cloth, crown (crown:false after he renounces)}; standing Shantanu {epic, crown, moustache, saffron dhoti, maroon cloth} (matches king()); fisher chief Dasharaja {epic, grey hairC + beard, wrinkle, blue-grey dhoti, janeu:false, staff/point}; Satyavati = woman({unmarried, teal saree}).
+- Renouncing the throne = hero hands 'hold' with prop mukut at the chest (bare-headed). Oath = hands 'bless' (right hand raised).
+- Lesson: hero mouth 'stern' adds angled brows and reads as anger; for resolve or a vow use 'soft'.
+- Lesson: don't stand a figure in front of studyDesk (legs show through); put the desk beside him. Keep icon badges off the window/moon.
+- Lesson: 150 Hindi words at hm_omega x1.08 with lead 0.35 / gap 0.2 / outro 0.9 = 59.2 s (180 words ran 69.8 s).

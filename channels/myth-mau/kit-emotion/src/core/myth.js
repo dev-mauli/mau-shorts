@@ -101,7 +101,7 @@ export function woman(o) {
   const armTo = (sx, sy, ex, ey, hx, hy) => { line([[sx, sy], [ex, ey], [hx, hy]], skin, armW * 2); circle(hx, hy, 27, skin); if (!ascetic) line([[ex - 6, ey + 18], [lerp(ex, hx, 0.75), lerp(ey, hy, 0.75)]], C.gold, 8); lastHand = [hx, hy]; };
   let handPos = null;
   if (hands === 'diya') { armTo(-110, -90, -140, 60, -40, 95); armTo(110, -90, 140, 60, 40, 95); handPos = [0, 120]; }
-  else if (hands === 'fold') { armTo(-110, -90, -120, 40, -10, -40); armTo(110, -90, 120, 40, 10, -40); ctx.fillStyle = skin; ctx.beginPath(); ctx.moveTo(-26, -20); ctx.quadraticCurveTo(0, -150, 26, -20); ctx.closePath(); ctx.fill(); if (!MO) { ctx.strokeStyle = skinD; ctx.lineWidth = 5; ctx.stroke(); line([[0, -112], [0, -26]], skinD, 4); } }
+  else if (hands === 'fold') { armTo(-110, -90, -120, 40, -10, -40); armTo(110, -90, 120, 40, 10, -40); ctx.fillStyle = skin; ctx.beginPath(); ctx.moveTo(-26, -20); ctx.quadraticCurveTo(0, -150, 26, -20); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.dskinD; ctx.lineWidth = 5; ctx.stroke(); line([[0, -112], [0, -26]], C.dskinD, 4); }
   else if (hands === 'up') { armTo(-110, -90, -190, -250, -150, -420); armTo(110, -90, 190, -250, 150, -420); }
   else if (hands === 'eat') { armTo(-110, -90, -150, 70, -60, 150); armTo(110, -90, 150, 20, 60, -95 + Math.max(0, Math.sin(t * 2.2)) * 60); }
   else if (hands === 'stop') { armTo(-110, -90, -150, 60, -150, 210); line([[110, -90], [250, -60], [380, -110]], skin, armW * 2); ctx.fillStyle = skin; rr(370, -200, 62, 120, 28); ctx.fill(); for (let i = 0; i < 3; i++) rr(378 + i * 16, -236, 14, 50, 7), ctx.fill(); if (!ascetic) line([[240, -50], [320, -80]], C.gold, 8); }
@@ -1357,5 +1357,51 @@ export function mango(x, y, s = 1, a = 1) {
   ctx.fillStyle = '#F2A33A'; ctx.beginPath(); ctx.moveTo(0, -80); ctx.bezierCurveTo(80, -80, 90, 40, 20, 80); ctx.bezierCurveTo(-40, 100, -80, 30, -60, -30); ctx.bezierCurveTo(-50, -60, -30, -80, 0, -80); ctx.fill();
   ctx.fillStyle = '#E8875B'; ctx.beginPath(); ctx.moveTo(30, -60); ctx.bezierCurveTo(80, -40, 70, 40, 20, 70); ctx.bezierCurveTo(50, 30, 50, -20, 30, -60); ctx.fill();
   line([[0, -80], [6, -104]], '#5A3A1E', 8); ctx.fillStyle = C.green; ctx.beginPath(); ctx.moveTo(6, -100); ctx.quadraticCurveTo(60, -140, 100, -104); ctx.quadraticCurveTo(50, -84, 6, -100); ctx.fill();
+  ctx.restore();
+}
+
+// ───────────── added 2026-12-13 (Bhishma's vow run) ─────────────
+// yamunaDusk(t, fy, {sun}): the Yamuna at dusk: banded sky, low sun, far bank trees, river with ripples + sun path, near bank + reeds.
+//   fy = near-bank line (figures stand with feet ~fy+150). sun 0..1 (0 = after sunset, sky dims to indigo).
+export function yamunaDusk(t, fy = 1150, { sun = 1, reeds = true } = {}) {
+  const day = ['#3B2F5C', '#6B3A64', '#A94F5E', '#D9725A', '#E8875B', '#F2B66D'], eve = ['#141A3C', '#1E2650', '#2B3570', '#3B2F5C', '#4A3A6A', '#5A4472'];
+  const bands = sun > 0.5 ? day : eve;
+  bands.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(-300, -300 + i * 150 + (i ? 200 : 0), W + 600, 2400); });
+  if (sun > 0.5) { glow(760, 760, 380, '#FFD98A', 0.22); circle(760, 760, 105, '#FBD38A'); }
+  else { stars(t, 50, -100, 700, 5); glow(820, 300, 200, C.moon, 0.12); circle(820, 300, 60, C.moon); }
+  const ry = 840;   // far bank / river top
+  for (let i = 0; i < 12; i++) tree(-80 + i * 110 + rnd(i * 2.1) * 40, ry + 10, 180 + rnd(i + 3) * 120, sun > 0.5 ? '#4A2E4A' : '#18203E', t);
+  ctx.fillStyle = sun > 0.5 ? '#4A2E4A' : '#18203E'; ctx.fillRect(-300, ry - 6, W + 600, 24);
+  ctx.fillStyle = sun > 0.5 ? '#6A4C78' : '#1E2A55'; ctx.fillRect(-300, ry + 18, W + 600, fy - ry);   // river
+  ctx.fillStyle = sun > 0.5 ? '#7E5C86' : '#263468'; ctx.fillRect(-300, ry + 18 + (fy - ry) * 0.5, W + 600, (fy - ry) * 0.5);
+  ctx.save();
+  for (let i = 0; i < 9; i++) {   // sun path on the water
+    const yy = ry + 40 + i * ((fy - ry - 60) / 9), w = 60 + i * 22 + Math.sin(t * 2 + i) * 14;
+    ctx.globalAlpha = (sun > 0.5 ? 0.55 : 0.25) * (1 - i / 12); ctx.fillStyle = sun > 0.5 ? '#FBD38A' : C.moon; rr((sun > 0.5 ? 760 : 820) - w / 2 + Math.sin(t * 1.5 + i * 2) * 10, yy, w, 8, 4); ctx.fill();
+  }
+  ctx.globalAlpha = 0.35; for (let i = 0; i < 14; i++) { const xx = ((rnd(i * 4.3) * W + t * 18 * (0.5 + rnd(i))) % (W + 200)) - 100, yy = ry + 40 + rnd(i * 7.7) * (fy - ry - 60); line([[xx, yy], [xx + 50 + rnd(i) * 40, yy]], '#C9B8E0', 4); }
+  ctx.restore();
+  ctx.fillStyle = sun > 0.5 ? '#5A3A3A' : '#1C1E36'; ctx.beginPath(); ctx.moveTo(-300, fy + 20); ctx.quadraticCurveTo(540, fy - 30, W + 300, fy + 20); ctx.lineTo(W + 300, H + 300); ctx.lineTo(-300, H + 300); ctx.fill();   // near bank
+  ctx.fillStyle = sun > 0.5 ? '#4A2E30' : '#15162A'; ctx.fillRect(-300, fy + 200, W + 600, H);
+  if (reeds) { ctx.save(); for (let i = 0; i < 26; i++) { const xx = -40 + i * 45 + rnd(i * 9) * 20; if (xx > 200 && xx < 880) continue; const h = 90 + rnd(i * 3) * 110, sw = Math.sin(t * 1.2 + i) * 8; line([[xx, fy + 40], [xx + sw, fy + 40 - h]], sun > 0.5 ? '#3A2A2A' : '#101428', 7); ell(xx + sw, fy + 40 - h, 7, 22, sun > 0.5 ? '#7A4E3A' : '#1A2040'); } ctx.restore(); }
+}
+// nauka(x, y, s, t, {oar}): small wooden ferry boat in side view, bobbing; origin = waterline centre. s:1 ≈ 560 wide
+export function nauka(x, y, s = 1, t = 0, { oar = true } = {}) {
+  ctx.save(); ctx.translate(x, y + Math.sin(t * 1.6) * 5 * s); ctx.rotate(Math.sin(t * 1.3) * 0.02); ctx.scale(s, s);
+  if (oar) { line([[120, -80], [260, 80]], '#6B4423', 12); ell(262, 86, 18, 42, '#7A4E2E', -0.6); }
+  ctx.fillStyle = '#6B4423'; ctx.beginPath(); ctx.moveTo(-290, -70); ctx.quadraticCurveTo(-240, 40, 0, 46); ctx.quadraticCurveTo(240, 40, 290, -70); ctx.quadraticCurveTo(0, -20, -290, -70); ctx.fill();
+  ctx.fillStyle = '#8E5E38'; ctx.beginPath(); ctx.moveTo(-270, -62); ctx.quadraticCurveTo(0, -14, 270, -62); ctx.quadraticCurveTo(0, -36, -270, -62); ctx.fill();
+  ctx.strokeStyle = '#5A3A1E'; ctx.lineWidth = 4; for (const k of [-0.5, 0, 0.5]) { ctx.beginPath(); ctx.moveTo(k * 400 - 10, -30); ctx.lineTo(k * 400 - 6, 36); ctx.stroke(); }
+  ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(-286, -74, 9, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(286, -74, 9, 0, TAU); ctx.fill();
+  ctx.globalAlpha = 0.3; ell(0, 52, 300, 10, '#2A1E3A'); ctx.restore();
+}
+// jaal(x, y, s): fisherman's net hung to dry between two poles. origin = ground centre
+export function jaal(x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  line([[-160, 0], [-160, -300]], '#5A3A1E', 12); line([[160, 0], [160, -300]], '#5A3A1E', 12);
+  ctx.strokeStyle = '#C9B78E'; ctx.lineWidth = 3; ctx.globalAlpha = 0.85;
+  for (let i = 0; i <= 8; i++) { const xx = -160 + i * 40; ctx.beginPath(); ctx.moveTo(xx, -290); ctx.quadraticCurveTo(xx + 6, -150, xx - 4 + (i - 4) * 4, -40); ctx.stroke(); }
+  for (let j = 0; j < 7; j++) { const yy = -290 + j * 40; ctx.beginPath(); ctx.moveTo(-160, yy); ctx.quadraticCurveTo(0, yy + 30 + j * 3, 160, yy); ctx.stroke(); }
+  ctx.globalAlpha = 1; for (let i = 0; i < 6; i++) circle(-150 + i * 60, -36 + Math.abs(i - 2.5) * 4, 8, '#8E98A4');
   ctx.restore();
 }
