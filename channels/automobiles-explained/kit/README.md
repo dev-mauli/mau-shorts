@@ -69,3 +69,14 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: bigText with C.ink fill on a yellow disc renders as a blob (ink outline + ink fill): use plain ctx.fillText for dark digits.
 - Lesson: a pill timed on the last word of a split line may show for only 0.5 s before the next cut: time it on an earlier word.
 - Lesson: brakeDisc heat waves rise ~400*s above the hub: keep pills at least 450*s above the disc centre.
+
+## Added 2026-12-13 (Your Brake Pedal Shakes for a Reason)
+- V.absLamp(x,y,s,on) dashboard (ABS) warning lamp, amber when on (~360x260).
+- V.roadTop(off,x0,x1) top-down road with grass verges and a centre dash scrolling by off · V.carTop(x,y,s,{ang,steer,glow,lock,color}) car seen from above, nose up, front wheels steer, lock = red-outlined front wheels · V.cone(x,y,s) red/white cone from above.
+- V.steerWheel(x,y,s,rot,col) front-view steering wheel (~400 px).
+- V.absUnit(x,y,s,t,{ease,pump,hl}) x-ray ABS hydraulic unit: brake line in top-left, out right, release valve lifts with ease (pressure dots thin out), pump with eccentric lobe. Returns {valve,pump,inlet,outlet}.
+- V.pressureGraph(x,y,w,h,k,n) x-ray brake-pressure plot (rise then saw-tooth pulses), k = drawn fraction. V.speedSensor(x,y,s,ang,lit,t) wheel-speed sensor probe with yellow signal arcs.
+- Lesson: a skidding carTop must stop ~300 px short of the cone or it reads as a crash.
+- Lesson: speedSensor below-left of a brakeDisc crosses a left-aligned label at y 950: right-align labels there.
+- Lesson: "SCREECH!" on an ABS hook implies a skid: use "SLAM!" for hard-stop hooks.
+- Lesson: an xtag pill placed at y > 1150 crowds the caption once the camera pushes in: keep pills at y <= 1080.

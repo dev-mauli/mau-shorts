@@ -1017,3 +1017,116 @@ export function carDown(x, yAt, ang, o = {}) {
 }
 /** simple tachometer (rev counter): v 0..1 of 0-8 (x1000 rpm), labels on the dial */
 export function tacho(x, y, s, v, title = 'RPM x1000') { gauge(x, y, s, v, ['', '8'], title, 1); }
+
+// ═════════════ ABS (added for "Your Brake Pedal Shakes for a Reason") ═════════════
+const AMBER = '#FFB020', GRASS = '#8FC48A', GRASS2 = '#7DB878';
+/** dashboard ABS warning lamp: (ABS) in a circle with brackets, amber when on. ~360 x 260 at s 1 */
+export function absLamp(x, y, s, on = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-180, -130, 360, 260, 40); ctx.fillStyle = '#1F232C'; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = '#3A404D'; ctx.stroke();
+  const col = on > 0.5 ? AMBER : '#4A505C';
+  if (on > 0.5) { ctx.save(); ctx.globalAlpha = 0.22; rr(-160, -110, 320, 220, 32); ctx.fillStyle = AMBER; ctx.fill(); ctx.restore(); }
+  ctx.strokeStyle = col; ctx.lineWidth = 12; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(0, 0, 78, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, 112, Math.PI * 0.72, Math.PI * 1.28); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, 112, -Math.PI * 0.28, Math.PI * 0.28); ctx.stroke();
+  ctx.fillStyle = col; ctx.font = '900 56px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ABS', 0, 4);
+  ctx.restore();
+}
+/** top-down road running up the screen: grass verges, white edge lines, dashed centre line scrolling down by off px */
+export function roadTop(off = 0, x0 = 170, x1 = 910) {
+  fillAll(GRASS);
+  for (let k = 0; k < 14; k++) { const yy = ((k * 190 + off * 0.999) % 2280) - 300; circle(70 + (k % 3) * 25, yy, 26, GRASS2); circle(990 - (k % 2) * 30, yy + 90, 30, GRASS2); }
+  ctx.fillStyle = CC.road; ctx.fillRect(x0, -300, x1 - x0, H + 600);
+  ctx.fillStyle = CC.roadLine; ctx.fillRect(x0 + 18, -300, 14, H + 600); ctx.fillRect(x1 - 32, -300, 14, H + 600);
+  const cx = (x0 + x1) / 2; for (let k = -2; k < 12; k++) { const yy = ((k * 240 + off) % 2400 + 2400) % 2400 - 300; rr(cx - 9, yy, 18, 130, 9); ctx.fill(); }
+}
+/** car seen from above, nose up (-y). ~240 x 420 at s 1. o = { ang (body rotation, rad), steer (front-wheel angle, rad),
+ *  glow 0..1 brake lights, color, shade, lock (front wheels outlined red = locked) } */
+export function carTop(x, y, s, o = {}) {
+  const col = o.color || CC.blue, sh = o.shade || CC.blueShade;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(o.ang || 0); ctx.scale(s, s);
+  rr(-120, -200, 248, 420, 70); ctx.fillStyle = 'rgba(26,26,30,0.18)'; ctx.fill();
+  for (const [wx, wy, fr] of [[-112, -122, 1], [112, -122, 1], [-112, 128, 0], [112, 128, 0]]) {
+    ctx.save(); ctx.translate(wx, wy); if (fr) ctx.rotate(o.steer || 0);
+    rr(-20, -42, 40, 84, 12); ctx.fillStyle = CC.tire; ctx.fill();
+    if (fr && o.lock) { ctx.lineWidth = 10; ctx.strokeStyle = C.red; ctx.stroke(); }
+    ctx.restore();
+  }
+  rr(-108, -205, 216, 410, 72); ctx.fillStyle = col; ctx.fill();
+  ctx.save(); rr(-108, -205, 216, 410, 72); ctx.clip(); ctx.fillStyle = sh; ctx.fillRect(60, -210, 60, 420); ctx.restore();
+  ctx.beginPath(); ctx.moveTo(-80, -40); ctx.lineTo(-92, -100); ctx.quadraticCurveTo(0, -126, 92, -100); ctx.lineTo(80, -40); ctx.closePath(); ctx.fillStyle = CC.glass; ctx.fill();
+  rr(-80, -36, 160, 120, 24); ctx.fillStyle = sh; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-78, 90); ctx.lineTo(78, 90); ctx.lineTo(70, 128); ctx.quadraticCurveTo(0, 140, -70, 128); ctx.closePath(); ctx.fillStyle = CC.glass; ctx.fill();
+  line([[-50, -104], [-30, -50]], CC.glassHi, 10);
+  rr(-96, -206, 50, 18, 8); ctx.fillStyle = C.yellow; ctx.fill(); rr(46, -206, 50, 18, 8); ctx.fill();
+  rr(-96, 190, 50, 16, 8); ctx.fillStyle = C.red; ctx.fill(); rr(46, 190, 50, 16, 8); ctx.fill();
+  const g = o.glow || 0; if (g > 0) { ctx.save(); ctx.globalAlpha = 0.45 * g; circle(-71, 204, 52, C.red); circle(71, 204, 52, C.red); ctx.restore(); }
+  ctx.restore();
+}
+/** red-and-white traffic cone seen from above (~160 px at s 1) */
+export function cone(x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-80, -80, 160, 160, 20); ctx.fillStyle = '#B0222F'; ctx.fill();
+  circle(0, 0, 62, C.red); circle(0, 0, 44, C.white); circle(0, 0, 28, C.red); circle(-8, -8, 8, '#F29AA7');
+  ctx.restore();
+}
+/** steering wheel, front view (~400 px at s 1). rot = turn angle (rad), col = rim colour */
+export function steerWheel(x, y, s, rot = 0, col = '#3A404D') {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  ctx.beginPath(); ctx.arc(0, 0, 180, 0, TAU); ctx.lineWidth = 46; ctx.strokeStyle = col; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, 180, -2.6, -0.55); ctx.lineWidth = 12; ctx.strokeStyle = '#6E7280'; ctx.stroke();
+  for (const a of [Math.PI / 2, Math.PI * 0.05, Math.PI * 0.95]) line([[0, 0], [Math.cos(a) * 170, Math.sin(a) * 170]], col, 40);
+  circle(0, 0, 64, '#23262E'); rr(-30, -150, 60, 26, 10); ctx.fillStyle = C.yellow; ctx.fill();
+  ctx.restore();
+}
+/** ABS hydraulic unit (x-ray, ~560 x 380 at s 1, origin = block centre). Brake line in from the top-left (from the pedal),
+ *  out to the right (to the wheel). o = { ease 0..1 opens the release valve (plunger up, pressure dots thin out),
+ *  pump 0..1 pump spin strength, hl 'valve'|'pump' }. Returns {valve, pump, inlet, outlet} screen points. */
+export function absUnit(x, y, s, t, o = {}) {
+  const ez = clamp(o.ease || 0);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  // pipes
+  line([[-110, -175], [-110, -330]], C.cyan, 16); line([[280, 60], [420, 60]], C.cyan, 16);
+  const flow = 1 - ez * 0.85;
+  for (let k = 0; k < 6; k++) { const ph = (t * 1.6 + k / 6) % 1; if (rnd(k + 3) > flow) continue;
+    circle(-110, lerp(-330, -180, ph), 10, C.yellow); circle(lerp(280, 420, ph), 60, 10, C.yellow); }
+  rr(-280, -175, 560, 350, 44); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = C.cyan; ctx.stroke();
+  // internal passage
+  line([[-110, -175], [-110, 60], [280, 60]], C.cyan, 6);
+  // valve: bore + plunger (yellow when hl), lifts with ease
+  rr(-160, -120, 100, 150, 18); ctx.lineWidth = 7; ctx.strokeStyle = C.cyan; ctx.stroke();
+  const py = lerp(-10, -90, ez);
+  rr(-145, py, 70, 60, 12); ctx.fillStyle = o.hl === 'valve' || ez > 0.3 ? C.yellow : C.cyan; ctx.fill();
+  for (let k = 0; k < 4; k++) line([[-140 + k * 20, py - 4], [-130 + k * 20, -112]], C.cyan, 4);
+  // pump with an eccentric lobe
+  const pa = t * 14 * (o.pump ?? 1);
+  ctx.beginPath(); ctx.arc(140, -40, 74, 0, TAU); ctx.lineWidth = 8; ctx.strokeStyle = o.hl === 'pump' ? C.yellow : C.cyan; ctx.stroke();
+  circle(140 + Math.cos(pa) * 24, -40 + Math.sin(pa) * 24, 34, o.hl === 'pump' ? C.yellow : C.cyan); circle(140, -40, 10, C.xnavy);
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  return { valve: P(-110, -60), pump: P(140, -40), inlet: P(-110, -330), outlet: P(420, 60) };
+}
+/** brake-pressure graph on an x-ray background: rises fast, then saw-tooths as ABS releases and reapplies.
+ *  (x, y) = bottom-left of the plot, w x h, k 0..1 = how much of the line is drawn, n = number of pulses */
+export function pressureGraph(x, y, w, h, k = 1, n = 9) {
+  line([[x, y - h - 30], [x, y], [x + w + 20, y]], C.cyan, 8);
+  ctx.fillStyle = C.cyan; ctx.font = '900 44px Inter'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('BRAKE PRESSURE', x + 20, y - h - 40); ctx.textAlign = 'right'; ctx.fillText('TIME', x + w + 10, y + 50);
+  const f = (u) => (u < 0.12 ? lerp(0, 0.92, u / 0.12) : 0.62 + 0.3 * Math.abs(((u - 0.12) / 0.88 * n) % 1 - 0.5) * 2);
+  const N = 240, end = Math.max(1, Math.round(N * clamp(k)));
+  ctx.beginPath(); for (let i = 0; i <= end; i++) { const u = i / N, px = x + u * w, py = y - f(u) * h; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+  ctx.strokeStyle = C.yellow; ctx.lineWidth = 12; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+  const u = end / N; circle(x + u * w, y - f(u) * h, 18, C.yellow);
+}
+/** wheel-speed sensor probe (x-ray): cyan body pointing at angle ang toward its tip at (x, y); lit = yellow tip + signal arcs */
+export function speedSensor(x, y, s, ang = Math.PI / 2, lit = 0, t = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang - Math.PI / 2); ctx.scale(s, s);
+  line([[0, -150], [0, -260], [60, -320]], C.cyan, 10);
+  rr(-34, -160, 68, 150, 16); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = C.cyan; ctx.stroke();
+  rr(-22, -14, 44, 24, 8); ctx.fillStyle = lit > 0 ? C.yellow : C.cyan; ctx.fill();
+  if (lit > 0) { ctx.save(); ctx.strokeStyle = C.yellow; ctx.lineWidth = 8;
+    for (let k = 0; k < 3; k++) { const ph = (t * 2 + k / 3) % 1; ctx.globalAlpha = lit * (1 - ph); ctx.beginPath(); ctx.arc(0, -90, 60 + ph * 90, -Math.PI * 0.85, -Math.PI * 0.15); ctx.stroke(); }
+    ctx.restore(); }
+  ctx.restore();
+}
