@@ -101,3 +101,11 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: hero mouth 'stern' adds angled brows and reads as anger; for resolve or a vow use 'soft'.
 - Lesson: don't stand a figure in front of studyDesk (legs show through); put the desk beside him. Keep icon badges off the window/moon.
 - Lesson: 150 Hindi words at hm_omega x1.08 with lead 0.35 / gap 0.2 / outro 0.9 = 59.2 s (180 words ran 69.8 s).
+
+## Added 2026-12-14 (Rantideva run)
+- hero(): seated is now cross-legged on the floor (sukhasana: wide folded-leg lap, shins crossed, one foot on top) instead of two leg blocks that read as standing. Put the lap bottom (y + ~0.25*s*1000) on the mat/floor line or the figure floats.
+- hero(): new hands 'give' (right arm offers a prop forward at shoulder height, prop at (372,-60) local; flip to give leftward) and 'cup' (cupped palms at the chest). Lesson: on a bare chest 'cup' still reads as crossed arms; for a guest asking for food or water use hands 'hold' with bowl() instead.
+- dog(x,y,s,t,{flip,color,dark,wag,eat}) friendly street dog · roti(x,y,s,a) · pattal(x,y,s,food) leaf plate · kheer(x,y,s,steamT) katori · lota(x,y,s,{tilt,water,pour,t}) brass water pot with a pouring stream · bowl(x,y,s,water) clay bowl · lightForm(x,y,s,t,a) a robed figure of golden light with halo and lotus seat (guests revealed as deities, no specific iconography) · diyaField(t,k,y0,n) diyas lighting one by one across the ground.
+- Cast presets: King Rantideva {epic, crown, moustache, off-white dhoti, maroon cloth}; queen = woman({crown, maroon saree}) with a maroon lap ellipse when kneeling; guests: elder {grey hair + beard, wrinkle, white dhoti}, poor men {janeu:false, earth-tone dhoti, bowl}.
+- Lesson: a faint lightForm behind a figure's head reads as a ghost; use a plain glow there.
+- Lesson: 157 Hindi words at hm_omega x1.08 with lead 0.35 / gap 0.2 / outro 0.85 = 58.9 s (188 words ran ~70 s, 162 ran 60.8 s). Caption chunks of 4+ syllable-heavy words ("अड़तालीस दिन तक") wrap: keep them to 2 short words.
