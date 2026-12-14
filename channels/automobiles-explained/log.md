@@ -5,3 +5,4 @@
 - 2026-12-11 | Why car batteries die more often on cold winter mornings | Maintenance | What Really Kills Your Car Battery #shorts | https://www.youtube.com/shorts/gzY-oYxHkw8 | tags 6, hashtags 5
 - 2026-12-12 | Does coasting downhill in neutral really save fuel? | Driving myths | Coasting in Neutral Wastes Fuel #shorts | https://www.youtube.com/shorts/r_ZNdycQYpY | tags 7, hashtags 6
 - 2026-12-13 | What ABS actually does when you slam the brakes | Car tech & features | Your Brake Pedal Shakes for a Reason #shorts | https://www.youtube.com/shorts/oGtbjuZK774 | tags 5, hashtags 7
+- 2026-12-14 | Never open a hot radiator cap: what happens inside a cooling system | Maintenance | Never Open a Hot Radiator Cap #shorts | https://www.youtube.com/shorts/iUn2Jpq0N0w | tags 6, hashtags 5

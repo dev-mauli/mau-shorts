@@ -80,3 +80,14 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: speedSensor below-left of a brakeDisc crosses a left-aligned label at y 950: right-align labels there.
 - Lesson: "SCREECH!" on an ABS hook implies a skid: use "SLAM!" for hard-stop hooks.
 - Lesson: an xtag pill placed at y > 1150 crowds the caption once the camera pushes in: keep pills at y <= 1080.
+
+## Added 2026-12-14 (Never Open a Hot Radiator Cap)
+- V.steam(x,y,t,a,s,n,col) soft white puffs rising straight up · V.bonnetUp(x,y,s,k,col,sh) raised bonnet + dark bay opening on a V.car (draw after it).
+- V.bay(t,{cap,lift,level,hl,steam}) engine bay seen from above (bumper at the bottom): engine, upper hose, radiator with chrome pressure cap (cap = twist angle, lift 1 = cap gone, open neck), coolant tank with MAX/MIN marks (level 0..1, pink coolant), hl 'cap'|'tank'. Returns {cap,tank,max,min,hose}.
+- V.handTop(x,y,s,rot,grip) hand seen from above with sleeve trailing down · V.cloth(x,y,s,rot) thick folded towel.
+- V.coolingX(x,y,s,t,{flow,heat,air,hl}) x-ray cooling loop: engine block + water jacket → upper hose → radiator (cap on top) → lower hose + pump; dots yellow (hot) cooling to cyan down the radiator; air arrows from the front (right). Returns {engine,radiator,cap,hoseU,pump}.
+- V.capX(x,y,s,t,{press,open,boil,hl,squeeze}) x-ray cross-section of a radiator pressure cap on its filler neck: spring, seal plate, coolant; press = yellow pressure arrows, open lifts the cap away with steam, boil = bubbles + red walls. Returns {spring,seal,cap,neck}.
+- V.cooker(x,y,s,t,{whistle,hiss,flame}) Indian aluminium pressure cooker on a stove (cyan flames); whistle lifts the weight with steam + sound arcs. V.eruption(x,y,s,t,k) steam column + pink coolant drops out of an open neck.
+- Lesson: side-by-side cap + cooker at 1080 wide cuts the cap off once the camera pushes in: stack them vertically (cap ~y 430, "=" ~690, cooker ~1160 at s 0.62).
+- Lesson: xtag pills placed at x 930 run off the right edge; keep their centre <= 880 for 6-letter words at size 52.
+- Lesson: a prop timed on the last word of a line ("manual") shows < 0.5 s: time it on the first word of the clause ("check").

@@ -1130,3 +1130,217 @@ export function speedSensor(x, y, s, ang = Math.PI / 2, lit = 0, t = 0) {
     ctx.restore(); }
   ctx.restore();
 }
+
+// ═════════════ COOLING SYSTEM & RADIATOR CAP (added for "Never Open a Hot Radiator Cap") ═════════════
+/** soft white steam puffs rising straight up from (x, y); a = strength 0..1 */
+export function steam(x, y, t, a = 1, s = 1, n = 6, col = '#FFFFFF') {
+  if (a <= 0) return;
+  for (let i = 0; i < n; i++) {
+    const ph = (t * 0.8 + i / n) % 1, r = (16 + ph * 60) * s;
+    ctx.save(); ctx.globalAlpha = a * Math.sin(ph * Math.PI) * 0.8;
+    circle(x + Math.sin(t * 2 + i * 1.7) * 26 * s + (rnd(i) - 0.5) * 40 * s, y - ph * 300 * s, r, col);
+    ctx.restore();
+  }
+}
+/** raised bonnet on a V.car drawn at (x, y, s) facing right. k 0..1 = how far it is open. Draws the dark bay opening too. */
+export function bonnetUp(x, y, s, k = 1, col = CC.blue, sh = CC.blueShade) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.beginPath(); ctx.moveTo(232, -210); ctx.lineTo(340, -190); ctx.lineTo(382, -150); ctx.lineTo(380, -132); ctx.lineTo(236, -160); ctx.closePath();
+  ctx.fillStyle = '#2A2F3A'; ctx.globalAlpha = clamp(k * 4); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.translate(232, -212); ctx.rotate(lerp(0.1, -1.05, clamp(k)));
+  rr(-6, -14, 168, 26, 13); ctx.fillStyle = col; ctx.fill(); rr(-6, 4, 168, 10, 5); ctx.fillStyle = sh; ctx.fill();
+  ctx.restore();
+}
+/** engine bay seen from above, standing at the front of the car (bumper at the bottom of the frame).
+ *  o = { cap: twist angle, lift 0..1 (cap pulled up), level 0..1 coolant in the tank, hl: 'cap'|'tank'|'max', steam 0..1, t }
+ *  Returns { cap, tank, max, min, hose }. */
+export function bay(t, o = {}) {
+  fillAll('#2A2F3A');
+  // raised bonnet underside + windscreen strip at the top
+  ctx.fillStyle = CC.glass; ctx.fillRect(-300, -300, W + 600, 380);
+  rr(-300, 40, W + 600, 210, 0); ctx.fillStyle = CC.blueShade; ctx.fill();
+  for (let k = 0; k < 6; k++) { rr(60 + k * 170, 80, 120, 130, 18); ctx.fillStyle = '#2A5DAA'; ctx.fill(); }
+  line([[880, 250], [800, 470]], '#B8BCC6', 14);                                                   // prop rod
+  // fenders + bumper
+  ctx.fillStyle = CC.blue; ctx.fillRect(-300, 250, 380, 1100); ctx.fillRect(1000, 250, 400, 1100);
+  ctx.fillStyle = CC.blueShade; ctx.fillRect(40, 250, 40, 1100); ctx.fillRect(1000, 250, 40, 1100);
+  rr(-300, 1190, W + 600, 140, 0); ctx.fillStyle = CC.blue; ctx.fill(); rr(-300, 1190, W + 600, 30, 0); ctx.fillStyle = CC.blueShade; ctx.fill();
+  // air box (right) + battery-ish block
+  rr(800, 400, 170, 260, 26); ctx.fillStyle = '#23262E'; ctx.fill(); rr(820, 420, 130, 40, 12); ctx.fillStyle = '#3A404D'; ctx.fill();
+  // engine
+  rr(300, 360, 470, 460, 40); ctx.fillStyle = '#8E939E'; ctx.fill();
+  rr(330, 390, 410, 300, 34); ctx.fillStyle = CC.chrome; ctx.fill();
+  for (let k = 0; k < 3; k++) { rr(380 + k * 120, 440, 70, 190, 18); ctx.fillStyle = '#3A404D'; ctx.fill(); circle(415 + k * 120, 470, 14, '#23262E'); }
+  rr(330, 700, 410, 90, 20); ctx.fillStyle = '#7E8597'; ctx.fill();
+  // upper hose engine → radiator neck
+  ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#23262E'; ctx.lineWidth = 46;
+  ctx.beginPath(); ctx.moveTo(700, 790); ctx.bezierCurveTo(700, 880, 760, 880, 760, 930); ctx.stroke(); ctx.restore();
+  // coolant tank (left)
+  const lv = clamp(o.level ?? 0.55);
+  ctx.save(); line([[190, 800], [190, 900], [700, 900], [700, 940]], '#23262E', 18); ctx.restore();
+  rr(110, 470, 170, 330, 30); ctx.fillStyle = '#EEF3F5'; ctx.fill();
+  ctx.save(); rr(110, 470, 170, 330, 30); ctx.clip();
+  const top = lerp(790, 500, lv); ctx.fillStyle = C.pink; ctx.fillRect(110, top, 170, 820 - top); ctx.fillStyle = C.pinkLight; ctx.fillRect(110, top, 170, 14);
+  ctx.restore();
+  rr(150, 430, 90, 50, 14); ctx.fillStyle = '#3A404D'; ctx.fill();
+  const yMax = 560, yMin = 720;
+  for (const [yy, tx] of [[yMax, 'MAX'], [yMin, 'MIN']]) {
+    line([[124, yy], [196, yy]], C.ink, 8);
+    ctx.font = '900 34px Inter'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.ink; ctx.fillText(tx, 202, yy);
+  }
+  if (o.hl === 'tank' || o.hl === 'max') { ctx.save(); ctx.lineWidth = 12; ctx.strokeStyle = C.yellow; rr(96, 456, 198, 358, 38); ctx.stroke(); ctx.restore(); }
+  // radiator (front, near the viewer)
+  rr(170, 920, 740, 80, 22); ctx.fillStyle = '#3A404D'; ctx.fill();
+  rr(170, 1000, 740, 180, 8); ctx.fillStyle = '#5A6070'; ctx.fill();
+  for (let k = 0; k < 36; k++) line([[186 + k * 20, 1010], [186 + k * 20, 1170]], '#7E8597', 6);
+  // filler neck + cap
+  const cx = 760, cy = 940, lift = clamp(o.lift || 0);
+  circle(cx, cy, 66, '#3A404D'); circle(cx, cy, 34, '#1A1A1E');
+  if (lift < 1) { ctx.save(); ctx.translate(cx, cy - lift * 60); ctx.scale(1 + lift * 0.35, 1 + lift * 0.35); ctx.rotate(o.cap || 0);
+  circle(0, 0, 60, CC.chrome); circle(0, 0, 44, '#DDE1E8');
+  for (let k = 0; k < 12; k++) { const a = k * TAU / 12; line([[Math.cos(a) * 48, Math.sin(a) * 48], [Math.cos(a) * 60, Math.sin(a) * 60]], '#9AA0AA', 6); }
+  rr(-30, -8, 60, 16, 8); ctx.fillStyle = '#9AA0AA'; ctx.fill();
+  ctx.restore(); }
+  if (o.hl === 'cap') { ctx.save(); ctx.lineWidth = 12; ctx.strokeStyle = C.yellow; ctx.beginPath(); ctx.arc(cx, cy, 92, 0, TAU); ctx.stroke(); ctx.restore(); }
+  steam(cx, cy - 20, t, o.steam || 0, 0.8, 7);
+  steam(470, 900, t + 0.4, (o.steam || 0) * 0.6, 0.7, 5);
+  return { cap: [cx, cy], tank: [195, 630], max: [160, yMax], min: [160, yMin], hose: [730, 860] };
+}
+/** flat hand seen from above, palm centred at (x, y), fingers pointing along rot (0 = up). grip 0..1 curls fingers. sleeve trails behind. */
+export function handTop(x, y, s = 1, rot = 0, grip = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  rr(-80, 90, 160, 500, 40); ctx.fillStyle = C.shirt; ctx.fill(); rr(-80, 90, 44, 500, [40, 0, 0, 40]); ctx.fillStyle = C.shirtShade; ctx.fill();
+  ell(0, 20, 95, 110, C.skin);
+  const fl = lerp(150, 95, grip);
+  for (let k = 0; k < 4; k++) { const fx = -66 + k * 44; rr(fx - 19, -60 - fl + (k === 0 || k === 3 ? 26 : 0), 38, fl, 19); ctx.fillStyle = C.skin; ctx.fill();
+    rr(fx - 12, -54 - fl + (k === 0 || k === 3 ? 26 : 0), 24, 22, 10); ctx.fillStyle = '#F3D2BE'; ctx.fill(); }
+  ctx.save(); ctx.translate(92, 40); ctx.rotate(0.7); rr(-20, -90, 40, 120, 20); ctx.fillStyle = C.skinShade; ctx.fill(); ctx.restore();
+  ctx.restore();
+}
+/** thick folded cloth (top view) centred at (x, y) */
+export function cloth(x, y, s = 1, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  ctx.beginPath(); ctx.moveTo(-150, -120); ctx.quadraticCurveTo(0, -150, 150, -110); ctx.quadraticCurveTo(170, 0, 140, 120); ctx.quadraticCurveTo(0, 150, -140, 115); ctx.quadraticCurveTo(-170, 0, -150, -120); ctx.closePath();
+  ctx.fillStyle = '#DDE3C8'; ctx.fill();
+  for (const yy of [-70, 60]) { rr(-150, yy, 300, 22, 8); ctx.fillStyle = C.red; ctx.fill(); }
+  ctx.beginPath(); ctx.moveTo(-60, -110); ctx.quadraticCurveTo(-20, 0, -70, 110); ctx.lineWidth = 8; ctx.strokeStyle = '#C3CBAE'; ctx.stroke();
+  ctx.restore();
+}
+/** x-ray cooling circuit (draw on K.xray), side view, front of the car to the RIGHT. ~1000 x 700 at s 1, origin = centre.
+ *  Engine block (2 cylinders + water jacket) left, upper hose → radiator (fins) with the pressure cap on top, lower hose + pump back.
+ *  o = { flow 0..1 coolant dots, heat 0..1 heat waves off the cylinders, air 0..1 air arrows through the radiator, hl: 'engine'|'radiator'|'cap' }.
+ *  Coolant dots are yellow (hot) in the engine/upper hose and cool to cyan going down the radiator. Returns { engine, radiator, cap, hoseU, pump }. */
+export function coolingX(x, y, s, t, o = {}) {
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const hl = o.hl || '';
+  // engine block
+  rr(-470, -220, 460, 470, 30); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = hl === 'engine' ? 12 : 8; ctx.strokeStyle = hl === 'engine' ? C.yellow : C.cyan; ctx.stroke();
+  for (const cxx of [-345, -135]) {
+    rr(cxx - 70, -150, 140, 300, 16); ctx.lineWidth = 7; ctx.strokeStyle = C.cyan; ctx.stroke();
+    const py = Math.sin(t * 9 + cxx) * 50; rr(cxx - 60, py - 10, 120, 70, 10); ctx.fillStyle = C.cyan; ctx.globalAlpha = 0.5; ctx.fill(); ctx.globalAlpha = 1;
+    line([[cxx, py + 40], [cxx, 200]], C.cyan, 8);
+  }
+  // radiator
+  rr(170, -300, 240, 560, 22); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = hl === 'radiator' ? 12 : 8; ctx.strokeStyle = hl === 'radiator' ? C.yellow : C.cyan; ctx.stroke();
+  ctx.save(); ctx.globalAlpha = 0.55; for (let yy = -250; yy < 240; yy += 34) line([[190, yy], [390, yy]], C.cyan, 5); ctx.restore();
+  // hoses (double cyan lines)
+  const hose = (pts) => { ctx.save(); line(pts, C.cyan, 44); line(pts, C.xnavy, 28); ctx.restore(); };
+  hose([[-90, -220], [-90, -300], [230, -300], [230, -280]]);
+  hose([[260, 260], [260, 320], [-60, 320], [-60, 250]]);
+  // pump
+  circle(-60, 300, 50, C.xnavy); ctx.lineWidth = 7; ctx.strokeStyle = C.cyan; ctx.beginPath(); ctx.arc(-60, 300, 50, 0, TAU); ctx.stroke();
+  for (let k = 0; k < 4; k++) { const a = t * 6 + k * TAU / 4; line([[-60, 300], [-60 + Math.cos(a) * 36, 300 + Math.sin(a) * 36]], C.cyan, 6); }
+  // filler neck + cap on the radiator top
+  rr(320, -350, 60, 52, 6); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.cyan; ctx.stroke();
+  rr(296, -392, 108, 44, 14); ctx.fillStyle = hl === 'cap' ? C.yellow : C.xnavy; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = hl === 'cap' ? C.yellow : C.cyan; ctx.stroke();
+  // coolant dots along the loop
+  const path = [[-60, 250], [-60, 200], [-440, 200], [-440, -180], [-90, -180], [-90, -300], [230, -300], [230, -250], [290, -250], [290, 230], [260, 230], [260, 320], [-60, 320], [-60, 250]];
+  const segs = []; let tot = 0; for (let i = 1; i < path.length; i++) { const d = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); segs.push(d); tot += d; }
+  const at = (u) => { let d = u * tot; for (let i = 0; i < segs.length; i++) { if (d <= segs[i]) { const f = d / segs[i]; return [lerp(path[i][0], path[i + 1][0], f), lerp(path[i][1], path[i + 1][1], f), i]; } d -= segs[i]; } return [...path[0], 0]; };
+  const fl = clamp(o.flow ?? 1);
+  if (fl > 0) for (let k = 0; k < 46; k++) {
+    const [px, py, i] = at(((k / 46) + t * 0.12) % 1);
+    let hot = 1; if (i >= 8 && i <= 9) hot = clamp(1 - (py + 250) / 480); if (i >= 10 || i === 0) hot = 0; if (i >= 1 && i <= 4) hot = clamp(0.3 + (k % 7) / 10 + (i - 1) * 0.25);
+    ctx.save(); ctx.globalAlpha = fl; circle(px, py, 13, hot > 0.5 ? C.yellow : '#BFF3FB'); ctx.restore();
+  }
+  heatWaves(t, clamp(o.heat || 0), -170, -460, -20, C.yellow);
+  // air arrows entering from the front (right)
+  const ai = clamp(o.air || 0);
+  if (ai > 0) for (let k = 0; k < 4; k++) { const ph = (t * 1.2 + k / 4) % 1; ctx.save(); ctx.globalAlpha = ai * Math.sin(ph * Math.PI);
+    const yy = -200 + k * 130, xx = lerp(640, 440, ph); line([[xx, yy], [xx - 90, yy]], C.cyan, 12); ctx.beginPath(); ctx.moveTo(xx - 120, yy); ctx.lineTo(xx - 84, yy - 24); ctx.lineTo(xx - 84, yy + 24); ctx.closePath(); ctx.fillStyle = C.cyan; ctx.fill(); ctx.restore(); }
+  ctx.restore();
+  return { engine: P(-240, -220), radiator: P(290, -100), cap: P(350, -392), hoseU: P(70, -300), pump: P(-60, 300) };
+}
+/** x-ray cross-section of a radiator pressure cap on its filler neck (draw on K.xray). ~560 x 820 at s 1, origin = top of the neck seat.
+ *  o = { press 0..1 yellow pressure arrows pushing up, open 0..1 cap + spring + seal lifted away, boil 0..1 bubbles (red edge = danger),
+ *        hl: 'spring'|'seal'|'cap', squeeze 0..1 spring compression } Returns { spring, seal, cap, neck }. */
+export function capX(x, y, s, t, o = {}) {
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const op = clamp(o.open || 0), bo = clamp(o.boil || 0), hl = o.hl || '';
+  // coolant inside the neck
+  const surf = lerp(10, -30, op) + Math.sin(t * 7) * 4 * bo;
+  ctx.save(); ctx.beginPath(); ctx.rect(-150, surf, 300, 560 - surf); ctx.clip();
+  ctx.fillStyle = 'rgba(79,209,232,0.28)'; ctx.fillRect(-150, surf, 300, 560);
+  for (let k = 0; k < Math.round(40 * bo); k++) { const ph = (t * (1.2 + rnd(k)) + rnd(k + 9)) % 1; circle(-130 + rnd(k + 3) * 260, lerp(560, surf, ph), 8 + rnd(k) * 18 * (0.5 + ph), '#DFF8FC'); }
+  ctx.restore();
+  // neck walls + seat lip
+  const wall = bo > 0.4 ? C.red : C.cyan;
+  line([[-150, 560], [-150, 0], [-240, 0]], wall, 14); line([[150, 560], [150, 0], [240, 0]], wall, 14);
+  // pressure arrows
+  const pr = clamp(o.press || 0);
+  if (pr > 0) for (let k = 0; k < 3; k++) { const ph = (t * 1.4 + k / 3) % 1; yArrow(-80 + k * 80, lerp(380, 110, ph), 110, -Math.PI / 2, pr * Math.sin(ph * Math.PI)); }
+  // cap assembly (lifts with open)
+  ctx.save(); ctx.translate(op * 160, -op * 420); ctx.rotate(op * 0.35);
+  const sq = clamp(o.squeeze || 0), sTop = -200, sBot = lerp(-40, -60, sq);
+  ctx.beginPath(); ctx.moveTo(-270, -200); ctx.lineTo(-270, -250); ctx.quadraticCurveTo(-270, -300, -200, -300); ctx.lineTo(200, -300); ctx.quadraticCurveTo(270, -300, 270, -250); ctx.lineTo(270, -200); ctx.closePath();
+  ctx.fillStyle = hl === 'cap' ? 'rgba(255,212,59,0.35)' : C.xnavy; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = hl === 'cap' ? C.yellow : C.cyan; ctx.stroke();
+  line([[-270, -200], [-270, -20], [-235, 20]], C.cyan, 12); line([[270, -200], [270, -20], [235, 20]], C.cyan, 12);
+  // spring zigzag
+  const n = 7, pts = [[0, sTop]]; for (let k = 1; k < n * 2; k++) pts.push([(k % 2 ? -1 : 1) * 70, lerp(sTop, sBot - 20, k / (n * 2))]); pts.push([0, sBot - 20]);
+  line(pts, hl === 'spring' ? C.yellow : C.cyan, 12);
+  // seal plate
+  rr(-190, sBot - 22, 380, 34, 14); ctx.fillStyle = hl === 'seal' ? C.yellow : C.cyan; ctx.fill();
+  ctx.restore();
+  // steam escaping when open
+  if (op > 0.05) steam(0, -40, t, op * (0.5 + bo * 0.5), 1.3, 8, '#E8F7FA');
+  ctx.restore();
+  return { spring: P(0, -120), seal: P(190, -40), cap: P(0, -300), neck: P(-150, 300) };
+}
+/** Indian-style aluminium pressure cooker on a stove, side view. ~900 x 600 at s 1, origin = bottom centre of the pot.
+ *  o = { whistle 0..1 (weight lifts, steam jet), hiss 0..1 steady steam, flame 0..1 } */
+export function cooker(x, y, s, t, o = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  // stove grate + flames
+  rr(-330, 10, 660, 40, 14); ctx.fillStyle = '#3A404D'; ctx.fill();
+  const fl = clamp(o.flame ?? 1); if (fl > 0) for (let k = 0; k < 7; k++) { const fx = -210 + k * 70, h = 40 + 14 * Math.sin(t * 14 + k * 2); ctx.save(); ctx.globalAlpha = fl;
+    ctx.beginPath(); ctx.moveTo(fx - 16, 12); ctx.quadraticCurveTo(fx, 12 - h * 1.4, fx + 16, 12); ctx.closePath(); ctx.fillStyle = C.cyan; ctx.fill(); ctx.restore(); }
+  // pot
+  rr(-250, -330, 500, 330, [20, 20, 60, 60]); ctx.fillStyle = CC.chrome; ctx.fill();
+  rr(130, -330, 120, 330, [0, 20, 60, 0]); ctx.fillStyle = '#AEB4BF'; ctx.fill();
+  rr(-210, -300, 40, 250, 20); ctx.fillStyle = '#E6EAF0'; ctx.fill();
+  // lid
+  ctx.beginPath(); ctx.moveTo(-270, -330); ctx.quadraticCurveTo(0, -420, 270, -330); ctx.closePath(); ctx.fillStyle = '#DDE1E8'; ctx.fill();
+  rr(-275, -345, 550, 26, 13); ctx.fillStyle = '#AEB4BF'; ctx.fill();
+  // handles
+  rr(250, -330, 330, 56, 28); ctx.fillStyle = '#23262E'; ctx.fill(); rr(250, -390, 300, 44, 22); ctx.fill();
+  rr(-330, -300, 90, 44, 22); ctx.fill();
+  // vent + whistle weight
+  const wh = clamp(o.whistle || 0), lift = wh * (14 + 8 * Math.sin(t * 40));
+  rr(-14, -420, 28, 30, 6); ctx.fillStyle = '#7E8597'; ctx.fill();
+  rr(-34, -480 - lift, 68, 66, 16); ctx.fillStyle = '#3A404D'; ctx.fill(); circle(0, -490 - lift, 18, '#3A404D');
+  steam(0, -440, t, Math.max(wh, clamp(o.hiss || 0) * 0.5), 1.1, 8);
+  if (wh > 0.3) { ctx.save(); ctx.globalAlpha = wh; for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { const r = 70 + k * 36; ctx.beginPath(); ctx.arc(0, -500, r, sd > 0 ? -0.6 : Math.PI - 0.4, sd > 0 ? 0.4 : Math.PI + 0.6); ctx.lineWidth = 9; ctx.strokeStyle = C.ink; ctx.stroke(); } ctx.restore(); }
+  ctx.restore();
+}
+/** scalding eruption out of an opened filler neck at (x, y): steam column + flying pink coolant drops. k 0..1 progress */
+export function eruption(x, y, s, t, k = 1) {
+  if (k <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  for (let i = 0; i < 16; i++) { const ph = clamp(k * 1.4 - rnd(i) * 0.4), r = (40 + 120 * ph) * (0.7 + rnd(i + 4) * 0.6);
+    ctx.save(); ctx.globalAlpha = 0.85 * Math.min(1, ph * 3); circle((rnd(i + 2) - 0.5) * 260 * ph + Math.sin(t * 3 + i) * 20, -ph * (380 + rnd(i) * 420), r, i % 3 ? '#FFFFFF' : '#E8F0F4'); ctx.restore(); }
+  for (let i = 0; i < 22; i++) { const a = -Math.PI / 2 + (rnd(i + 7) - 0.5) * 2.2, d = k * (160 + rnd(i) * 460), g = k * k * 180;
+    drop(Math.cos(a) * d, Math.sin(a) * d + g, 14 + rnd(i + 1) * 12, C.pink); }
+  ctx.restore();
+}
