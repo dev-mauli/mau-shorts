@@ -1098,3 +1098,52 @@ export function keyChip(x, y, id, o = {}) {
   keyGlyph(-w / 2 + 40, 0, 0.32, col, 0, 1); mono(id, 22, 2, size, col, 'center', 700);
   ctx.restore();
 }
+
+// ═════════════════════════ DEV MAULI · LOAD / RETRIES (added 2026-12-14) ═════════════════════════
+/** requests-per-second chart card. x,y = top-left, w,h = card size. o.tMax = seconds on the x axis,
+ *  o.cap = capacity as a fraction of plot height (dashed green line + label), o.bars = [{t, v, w, color, a}]
+ *  (t seconds, v fraction of plot height, may exceed cap; bars above cap are drawn in their colour with the overflow red-tinted).
+ *  o.title, o.ticks (array of seconds to label). Returns { px(t), py(v), x0, x1, y0, y1 }. */
+export function loadChart(x, y, w, h, o = {}) {
+  const a = o.a ?? 1, tMax = o.tMax ?? 8, cap = o.cap ?? 0.45;
+  card(x, y, w, h, { a, fill: '#151823' });
+  const x0 = x + 90, x1 = x + w - 50, y0 = y + h - 90, y1 = y + (o.title ? 120 : 60);
+  const px = (t) => lerp(x0, x1, t / tMax), py = (v) => lerp(y0, y1, v);
+  ctx.save(); ctx.globalAlpha *= a;
+  if (o.title) mono(o.title, x + w / 2, y + 60, 36, D.dim, 'center', 700);
+  line([[x0, y1 - 10], [x0, y0], [x1 + 10, y0]], D.faint, 4);
+  (o.ticks ?? Array.from({ length: tMax + 1 }, (_, i) => i)).forEach((s) => { line([[px(s), y0], [px(s), y0 + 14]], D.faint, 4); mono(s + 's', px(s), y0 + 44, 30, D.dim); });
+  mono('req/s', x0 - 10, y1 - 34, 28, D.dim, 'left');
+  for (const b of o.bars ?? []) {
+    const bw = b.w ?? 36, v = Math.max(0, b.v), col = b.color ?? D.cyan; if (v <= 0.002) continue;
+    ctx.save(); ctx.globalAlpha *= b.a ?? 1;
+    rr(px(b.t) - bw / 2, py(v), bw, y0 - py(v), Math.min(8, bw / 3)); ctx.fillStyle = col; ctx.fill();
+    if (v > cap && o.overRed !== false) { ctx.save(); rr(px(b.t) - bw / 2, py(v), bw, py(cap) - py(v), Math.min(8, bw / 3)); ctx.fillStyle = D.red; ctx.fill(); ctx.restore(); }
+    ctx.restore();
+  }
+  ctx.setLineDash([16, 12]); line([[x0, py(cap)], [x1, py(cap)]], D.green, 5); ctx.setLineDash([]);
+  { const lb = o.capLabel ?? 'capacity', lw = monoW(lb, 30, 700) + 24, lx = o.capX ?? (x1 - lw / 2);
+    rr(lx - lw / 2, py(cap) - 52, lw, 44, 12); ctx.fillStyle = '#151823'; ctx.fill(); mono(lb, lx, py(cap) - 29, 30, D.green, 'center', 700); }
+  ctx.restore();
+  return { px, py, x0, x1, y0, y1 };
+}
+/** status pill: coloured dot + mono label (e.g. UP green / DOWN red). x,y centre */
+export function statusPill(x, y, label, color = D.green, o = {}) {
+  const a = o.a ?? 1, size = o.size ?? 44; if (a <= 0) return;
+  const w = monoW(label, size, 700) + 110, h = size * 1.8;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(o.s ?? 1, o.s ?? 1);
+  rr(-w / 2, -h / 2, w, h, h / 2); ctx.fillStyle = o.fill ?? D.bg2; ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 5; ctx.stroke();
+  circle(-w / 2 + 42, 0, 13, color); mono(label, 22, 2, size, color, 'center', 700);
+  ctx.restore();
+}
+/** a small doc card (source reference): title line + sub line, optional check. x,y top-left */
+export function docCard(x, y, w, title, sub, o = {}) {
+  const a = o.a ?? 1, h = o.h ?? 170; if (a <= 0) return;
+  card(x, y, w, h, { a, stroke: o.stroke ?? D.border });
+  ctx.save(); ctx.globalAlpha *= a;
+  ctx.strokeStyle = D.dim; ctx.lineWidth = 4; rr(x + 34, y + 38, 70, 94, 8); ctx.stroke();
+  for (let k = 0; k < 3; k++) line([[x + 48, y + 64 + k * 22], [x + 90, y + 64 + k * 22]], D.faint, 4);
+  mono(title, x + 136, y + 64, 40, D.text, 'left', 700); mono(sub, x + 136, y + 118, 30, D.dim, 'left');
+  ctx.restore();
+  if (o.check) check(x + w - 70, y + h / 2, 0.8, D.green, a, o.check);
+}
