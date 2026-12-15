@@ -934,6 +934,7 @@ export function hero(o) {
   else if (hands === 'open') { arm([L0, [-270, -110], [-360, -250]], SL); arm([R0, [270, -110], [360, -250]], SL); }
   else if (hands === 'eat') { arm([L0, [-170 * wf, 40], [-150, 170]], SL); arm([R0, [210, 10], [70, -205]], SL); handAt(70, -200); }
   else if (hands === 'phone') { arm([R0, [170 * wf, 40], [150, 170]], SL); arm([L0, [-235, -50], [-128, -262]], SL); ctx.fillStyle = '#1A1A24'; rr(-160, -380, 50, 110, 12); ctx.fill(); circle(-128, -262, 27, skin); }
+  else if (hands === 'fold' && !MO) { arm([L0, [-150 * wf, 70], [-16, -50]], SL); arm([R0, [150 * wf, 70], [16, -50]], SL); ctx.fillStyle = skinD; ctx.beginPath(); ctx.moveTo(-30, -30); ctx.quadraticCurveTo(-4, -190, 0, -190); ctx.quadraticCurveTo(4, -190, 30, -30); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(60,30,20,0.55)'; ctx.lineWidth = 5; ctx.stroke(); line([[0, -175], [0, -36]], 'rgba(60,30,20,0.55)', 4); }   // pranam: palms joined high at the sternum, shaded so they read on a bare chest
   else if (hands === 'fold') { arm([L0, [-130, 40], [-10, -40]], SL); arm([R0, [130, 40], [10, -40]], SL); ctx.fillStyle = skin; ctx.beginPath(); ctx.moveTo(-26, -20); ctx.quadraticCurveTo(0, -150, 26, -20); ctx.closePath(); ctx.fill(); if (!MO) { ctx.strokeStyle = skinD; ctx.lineWidth = 5; ctx.stroke(); line([[0, -112], [0, -26]], skinD, 4); } }
   else if (hands === 'bow') { arm([L0, [-200 * wf, 30], [-385, 120]], SL); arm([R0, [170 * wf, 40], [150, 170]], SL); circle(-385, 120, 29, skin); }
   else if (hands === 'staff') { arm([L0, [-170 * wf, 40], [-150, 170]], SL); arm([R0, [200 * wf, 0], [208, -110]], SL); }
@@ -944,6 +945,7 @@ export function hero(o) {
   else if (hands === 'head') { arm([L0, [-215 * wf, -300], [-88, -478]], SL); arm([R0, [215 * wf, -300], [88, -478]], SL); }   // both hands steady a prop on the head (prop drawn after the head)
   else if (hands === 'give') { arm([L0, [-170 * wf, 40], [-150, 170]], SL); arm([R0, [250, -40], [350, -40]], SL); handAt(372, -60); }   // offers a prop forward at shoulder height
   else if (hands === 'cup') { arm([L0, [-150 * wf, 40], [-34, -10]], SL); arm([R0, [150 * wf, 40], [34, -10]], SL); ctx.fillStyle = skin; ctx.beginPath(); ctx.moveTo(-62, -22); ctx.quadraticCurveTo(0, 40, 62, -22); ctx.quadraticCurveTo(0, 6, -62, -22); ctx.fill(); if (!MO) { ctx.strokeStyle = skinD; ctx.lineWidth = 4; ctx.stroke(); } handAt(0, -14); }   // cupped hands asking / receiving
+  else if (hands === 'up') { arm([L0, [-200 * wf, -330], [-170, -590]], SL); arm([R0, [200 * wf, -330], [170, -590]], SL); }   // urdhvabahu: both arms raised in tapas
   else if (hands === 'stop') { arm([L0, [-170 * wf, 40], [-150, 170]], SL); arm([R0, [250, -60], [372, -120]], SL); ctx.fillStyle = skin; rr(344, -214, 60, 100, 26); ctx.fill(); }   // palm out: refusing
   // ── neck + head
   ctx.fillStyle = skinD; rr(-38, -235 + br, 76, 100, 20); ctx.fill();
@@ -1472,3 +1474,123 @@ export function lightForm(x, y, s = 1, t = 0, a = 1, color = '#FFE7A0') {
 export function bowl(x, y, s = 1, water = 0) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#A0522D'; ctx.beginPath(); ctx.moveTo(-70, 0); ctx.quadraticCurveTo(-60, 70, 0, 72); ctx.quadraticCurveTo(60, 70, 70, 0); ctx.fill(); ell(0, 0, 70, 16, '#B8683E'); ell(0, 0, 58, 11, water ? '#6FB6D9' : '#5E2E18'); ctx.restore(); }
 // many small diyas lighting up one by one across a dark ground (sorrow lifting). k 0..1
 export function diyaField(t, k = 1, y0 = 1060, n = 22) { for (let i = 0; i < n; i++) { const x = 60 + rnd(i * 4.1) * 960, y = y0 + rnd(i * 7.7) * 170, at = rnd(i * 2.3) * 0.85; if (k > at) diya(x, y, 0.42 + rnd(i) * 0.15, t + i, clamp((k - at) * 6)); } }
+
+
+// ───────────── added 2026-12-15 (Bhagiratha / Ganga's descent run) ─────────────
+// himalaya(t, fy, {dawn, snowA}): layered snowy peaks under a night (dawn 0) or dawn (dawn 1) sky. fy = ground line.
+export function himalaya(t, fy = 1150, { dawn = 0, starsA = 1, moon = [820, 260] } = {}) {
+  if (dawn > 0.5) { ['#3B2F5C', '#6B3A64', '#A94F5E', '#D9725A', '#F2B66D'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(-300, -300 + i * 190 + (i ? 120 : 0), W + 600, 2400); }); glow(540, 820, 360, '#FFD98A', 0.2); }
+  else skyNight(t, { moon, moonR: 60, band: false, starsA });
+  const range = (base, peaks, col, snow) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-300, fy + 40);
+    peaks.forEach(([px, py]) => ctx.lineTo(px, py)); ctx.lineTo(W + 300, base); ctx.lineTo(W + 300, fy + 40); ctx.fill();
+    ctx.fillStyle = snow;
+    for (let i = 1; i < peaks.length - 1; i++) { const [px, py] = peaks[i], [ax, ay] = peaks[i - 1], [bx, by] = peaks[i + 1]; if (py > ay || py > by) continue;
+      const k = 0.28; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(lerp(px, bx, k), lerp(py, by, k)); ctx.lineTo(lerp(px, bx, k * 0.6), lerp(py, by, k * 0.6) + 26); ctx.lineTo(px, py + 34); ctx.lineTo(lerp(px, ax, k * 0.6), lerp(py, ay, k * 0.6) + 18); ctx.lineTo(lerp(px, ax, k), lerp(py, ay, k)); ctx.fill(); }
+  };
+  const d = dawn > 0.5;
+  range(700, [[-300, 760], [-60, 520], [120, 640], [330, 380], [520, 600], [700, 430], [900, 620], [1100, 470], [1380, 700]], d ? '#7A5A86' : '#2E3A72', d ? '#F6E2D6' : '#C9D3F0');
+  range(900, [[-300, 950], [0, 760], [220, 880], [420, 700], [640, 900], [860, 760], [1080, 880], [1380, 820]], d ? '#5A3E68' : '#222C5E', d ? '#EBD3C8' : '#AFBCE4');
+  ctx.fillStyle = d ? '#3E2A4A' : '#182046'; ctx.fillRect(-300, fy, W + 600, H);
+  ctx.fillStyle = d ? '#E9D6CC' : '#8E9CCB'; ctx.beginPath(); ctx.moveTo(-300, fy + 10); ctx.quadraticCurveTo(540, fy - 40, W + 300, fy + 10); ctx.lineTo(W + 300, fy + 40); ctx.quadraticCurveTo(540, fy, -300, fy + 40); ctx.fill();   // snow line on the ground
+}
+// agni(x, y, s, t, a): a small flat sacrificial fire on a ring of stones. origin = base centre
+export function agni(x, y, s = 1, t = 0, a = 1) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  glow(0, -60, 220, C.saffron, 0.22);
+  for (let i = 0; i < 5; i++) ell(-60 + i * 30, 0, 26, 16, i % 2 ? '#6A5A5A' : '#7E6E6A');
+  const f = (w, h, c, ph) => { const k = 1 + Math.sin(t * 9 + ph) * 0.08; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-w, -6); ctx.quadraticCurveTo(-w * 1.1, -h * 0.5 * k, Math.sin(t * 6 + ph) * 8, -h * k); ctx.quadraticCurveTo(w * 1.1, -h * 0.5 * k, w, -6); ctx.fill(); };
+  f(62, 170, C.saffronD, 0); f(46, 130, C.saffron, 1.3); f(28, 90, C.flame, 2.1); f(14, 50, C.flameCore, 3);
+  ctx.restore();
+}
+// gangaStream(pts, w, t, {a, flow}): Ganga as a flowing ribbon of pale blue light along a polyline (dignified, no figure).
+export function gangaStream(pts, w = 80, t = 0, { a = 1, flow = 1, sparkle = 1 } = {}) {
+  if (pts.length < 2) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const path = () => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); } ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]); };
+  for (const [k, c, al] of [[2.2, '#9FD8F0', 0.12], [1.6, '#9FD8F0', 0.18], [1, '#7FC4E6', 0.85], [0.62, '#B8E6F6', 0.9], [0.25, '#F2FBFF', 0.8]]) { ctx.globalAlpha = a * al; path(); ctx.strokeStyle = c; ctx.lineWidth = w * k; ctx.stroke(); }
+  // moving foam dashes along the stream
+  ctx.globalAlpha = a * 0.9; ctx.setLineDash([w * 0.5, w * 1.2]); ctx.lineDashOffset = -t * 260 * flow; path(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = w * 0.12; ctx.stroke(); ctx.setLineDash([]);
+  if (sparkle) { ctx.fillStyle = '#FFFFFF'; for (let i = 0; i < 10; i++) { const u = (t * 0.35 * flow + i / 10) % 1, n = pts.length - 1, j = Math.min(n - 1, Math.floor(u * n)), f = u * n - j; const px = lerp(pts[j][0], pts[j + 1][0], f) + Math.sin(i * 3 + t * 4) * w * 0.4, py = lerp(pts[j][1], pts[j + 1][1], f); ctx.globalAlpha = a * sparkle * Math.sin(u * Math.PI); circle(px, py, 5 + (i % 3) * 2, '#FFFFFF'); } }
+  ctx.restore();
+}
+// ashMound(x, y, s): a grey heap of ashes (Sagara's sons), with a faint ember glow (lit 0..1). origin = base centre
+export function ashMound(x, y, s = 1, lit = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (lit) glow(0, -30, 160, C.flame, 0.2 * lit, 3);
+  ctx.fillStyle = '#5E5A66'; ctx.beginPath(); ctx.moveTo(-120, 0); ctx.quadraticCurveTo(-60, -90, 0, -96); ctx.quadraticCurveTo(60, -90, 120, 0); ctx.fill();
+  ctx.fillStyle = '#7A7682'; ctx.beginPath(); ctx.moveTo(-70, -20); ctx.quadraticCurveTo(-30, -80, 10, -84); ctx.quadraticCurveTo(-10, -50, -70, -20); ctx.fill();
+  ctx.restore();
+}
+// soulLights(x, y, t, k): small lights rising from a point into the sky (liberation). k 0..1 = how far they've risen
+export function soulLights(x, y, t, k = 1, n = 6, seed = 1) {
+  ctx.save();
+  for (let i = 0; i < n; i++) { const d = clamp(k * 1.3 - rnd(i + seed) * 0.3); if (d <= 0) continue; const yy = y - d * (500 + rnd(i * 3 + seed) * 500), xx = x + Math.sin(t * 1.5 + i * 2) * 30 + (rnd(i * 5 + seed) - 0.5) * 160 * d;
+    glow(xx, yy, 46, C.flame, 0.35 * (1 - d * 0.5), 3); circle(xx, yy, 9, C.flameCore); }
+  ctx.restore();
+}
+// brahmaLotus(x, y, s, t, open): Brahma's boon shown as a great pink lotus of light with rays (Brahma is lotus-born; no figure drawn).
+export function brahmaLotus(x, y, s = 1, t = 0, open = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  glow(0, -40, 520 * open, C.flame, 0.24, 6);
+  ctx.save(); ctx.rotate(t * 0.15); for (let i = 0; i < 28; i++) { const an = i / 28 * TAU; ctx.globalAlpha = 0.35 * open; line([[Math.cos(an) * 220, Math.sin(an) * 220 - 40], [Math.cos(an) * (300 + (i % 2) * 60), Math.sin(an) * (300 + (i % 2) * 60) - 40]], '#FFE7A0', 8); } ctx.restore();
+  ctx.globalAlpha = 1;
+  const pet = (rot, len, wd, c) => { ctx.save(); ctx.rotate(rot); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-wd, -len * 0.5, 0, -len); ctx.quadraticCurveTo(wd, -len * 0.5, 0, 0); ctx.fill(); ctx.restore(); };
+  const o = eo(clamp(open));
+  for (const k of [-1, 1]) pet(k * lerp(0.2, 1.25, o), 230, 70, '#D9708E');
+  for (const k of [-1, 1]) pet(k * lerp(0.1, 0.75, o), 250, 72, '#E58FA5');
+  for (const k of [-1, 1]) pet(k * lerp(0.05, 0.35, o), 260, 70, '#F2AFC0');
+  pet(0, 270, 70, '#F6C6D2');
+  ell(0, 10, 150, 30, C.green); ell(0, 2, 120, 20, '#3D8A62');
+  circle(0, -70, 34 * o, C.gold);
+  ctx.restore();
+}
+// shiva(o): Mahadev on the hero rig. Ash-blue skin, nila-kantha (blue throat), jata with crescent moon and Ganga, serpent round the neck,
+// rudraksha, tripundra + third eye, tiger-skin dhoti, trishul with damru planted at his side. o = hero options + { trishul, gangaA, eyes }.
+// Default eyes 'closed' (meditation), hands 'bless' (abhaya). seated:true = cross-legged.
+export function shiva(o) {
+  const { x = 540, y = 900, s = 1, t = 0, trishul = true, gangaA = 1, glowA = 0.18 } = o;
+  const skin = '#8FB0D4', skinD = '#7093BA';
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (glowA) glow(0, -260, 620, '#BFD7FF', glowA);
+  if (trishul) {   // planted beside him (viewer's left)
+    const tx = -330; line([[tx, 600], [tx, -760]], '#8A6A48', 20);
+    ctx.fillStyle = '#D5DAE2'; ctx.beginPath(); ctx.moveTo(tx - 110, -830); ctx.quadraticCurveTo(tx - 100, -730, tx, -715); ctx.quadraticCurveTo(tx + 100, -730, tx + 110, -830); ctx.lineTo(tx + 88, -830); ctx.quadraticCurveTo(tx + 80, -755, tx + 14, -748); ctx.lineTo(tx + 14, -900); ctx.lineTo(tx, -945); ctx.lineTo(tx - 14, -900); ctx.lineTo(tx - 14, -748); ctx.quadraticCurveTo(tx - 80, -755, tx - 88, -830); ctx.closePath(); ctx.fill();
+    for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(tx + k * 110, -830); ctx.lineTo(tx + k * 120, -872); ctx.lineTo(tx + k * 88, -830); ctx.fill(); }
+    ctx.save(); ctx.translate(tx, -640); const sh = Math.sin(t * 2) * 0.05; ctx.rotate(sh);   // damru
+    ctx.fillStyle = C.saffron; ctx.beginPath(); ctx.moveTo(-46, -54); ctx.lineTo(46, -54); ctx.lineTo(0, 0); ctx.fill(); ctx.beginPath(); ctx.moveTo(-46, 54); ctx.lineTo(46, 54); ctx.lineTo(0, 0); ctx.fill();
+    ctx.fillStyle = C.maroon; ctx.fillRect(-48, -62, 96, 12); ctx.fillRect(-48, 50, 96, 12); line([[0, 0], [60, 34]], C.maroon, 5); circle(64, 38, 8, C.gold); ctx.restore();
+  }
+  // locks falling behind the shoulders
+  ctx.fillStyle = C.dhair; ctx.beginPath(); ctx.moveTo(-120, -360); ctx.quadraticCurveTo(-175, -250, -185, -120); ctx.quadraticCurveTo(-160, -135, -140, -110); ctx.quadraticCurveTo(-130, -140, -110, -130); ctx.lineTo(110, -130); ctx.quadraticCurveTo(130, -140, 140, -110); ctx.quadraticCurveTo(160, -135, 185, -120); ctx.quadraticCurveTo(175, -250, 120, -360); ctx.fill();
+  ctx.restore();
+  hero({ ...o, glowA: 0, look: 'shiva', skinC: skin, skinDC: skinD, dhoti: '#D9933A', dhotiD: '#B8742A', janeu: false, clothC: null, crown: false, moustache: false, beard: null, eyes: o.eyes || 'closed', hands: o.hands || 'bless', mouth: o.mouth || 'soft' });
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const br = Math.sin(t * 1.6) * 2.5;
+  // tiger-skin stripes on the lower cloth
+  ctx.strokeStyle = '#5A3418'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+  const stripes = o.seated ? [[-150, 160], [-90, 205], [60, 190], [140, 170], [-20, 140]] : [[-110, 200], [-130, 330], [-90, 460], [100, 220], [120, 360], [90, 480], [-40, 160], [40, 170]];
+  for (const [sx, sy] of stripes) { ctx.beginPath(); ctx.moveTo(sx - 18, sy - 10); ctx.quadraticCurveTo(sx, sy + 6, sx + 18, sy - 8); ctx.stroke(); }
+  // nila-kantha: blue throat
+  ctx.fillStyle = '#3E5FA8'; rr(-34, -176 + br, 68, 40, 14); ctx.fill(); ctx.fillStyle = '#5577C2'; rr(-16, -170 + br, 22, 22, 8); ctx.fill();
+  // rudraksha mala
+  for (let i = 0; i <= 16; i++) { const an = Math.PI * (0.16 + 0.68 * i / 16); circle(Math.cos(an) * 104, -150 + br + Math.sin(an) * 150, 9, '#6B3A22'); }
+  // serpent (Vasuki) round the neck, hood raised beside the right shoulder
+  ctx.save(); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-118, -150 + br); ctx.quadraticCurveTo(0, -40 + br, 108, -150 + br); ctx.lineTo(118, -205 + br);
+  ctx.strokeStyle = '#1E4A32'; ctx.lineWidth = 30; ctx.stroke(); ctx.strokeStyle = '#3F8A5A'; ctx.lineWidth = 22; ctx.stroke(); ctx.setLineDash([8, 12]); ctx.strokeStyle = '#7CC28E'; ctx.lineWidth = 6; ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+  ell(126, -228 + br, 30, 40, '#3F8A5A', 0.2); ell(126, -224 + br, 14, 24, '#7CC28E', 0.2); circle(118, -246 + br, 4, '#F2C14E'); circle(136, -244 + br, 4, '#F2C14E');
+  // head-local overlays
+  ctx.translate(0, -320 + br);
+  // jata: tall bun of matted locks on top
+  ctx.fillStyle = C.dhair; ctx.beginPath(); ctx.ellipse(0, -150, 78, 74, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(0, -230, 56, 56, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(0, -290, 34, 32, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#3A2A26'; ctx.lineWidth = 5; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(0, -150 - i * 46, 60 - i * 10, 1.1 * Math.PI, 1.9 * Math.PI); ctx.stroke(); }
+  ctx.fillStyle = C.gold; for (const [bx, by] of [[0, -112], [0, -196]]) { ctx.fillRect(-60 + Math.abs(by + 112) * 0.2, by - 6, 120 - Math.abs(by + 112) * 0.4, 12); }
+  // crescent moon (viewer's left of the jata)
+  ctx.fillStyle = C.moon; ctx.beginPath(); ctx.arc(-74, -205, 42, 0.6 * Math.PI, 1.55 * Math.PI); ctx.arc(-58, -212, 34, 1.55 * Math.PI, 0.6 * Math.PI, true); ctx.closePath(); ctx.fill();
+  // Ganga: a small stream springing from the jata (viewer's right)
+  if (gangaA > 0) gangaStream([[34, -280], [80, -330], [120, -300], [150, -230], [160, -150]], 22, t, { a: gangaA, sparkle: 0.6 });
+  // tripundra (three ash lines) + third eye
+  ctx.strokeStyle = '#F4F1EA'; ctx.lineWidth = 7; ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-62, -70 + i * 13); ctx.quadraticCurveTo(0, -78 + i * 13, 62, -70 + i * 13); ctx.stroke(); }
+  ctx.fillStyle = C.red; ctx.beginPath(); ctx.ellipse(0, -60, 6, 13, 0, 0, TAU); ctx.fill();
+  ctx.restore();
+}

@@ -109,3 +109,12 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Cast presets: King Rantideva {epic, crown, moustache, off-white dhoti, maroon cloth}; queen = woman({crown, maroon saree}) with a maroon lap ellipse when kneeling; guests: elder {grey hair + beard, wrinkle, white dhoti}, poor men {janeu:false, earth-tone dhoti, bowl}.
 - Lesson: a faint lightForm behind a figure's head reads as a ghost; use a plain glow there.
 - Lesson: 157 Hindi words at hm_omega x1.08 with lead 0.35 / gap 0.2 / outro 0.85 = 58.9 s (188 words ran ~70 s, 162 ran 60.8 s). Caption chunks of 4+ syllable-heavy words ("अड़तालीस दिन तक") wrap: keep them to 2 short words.
+
+## Added 2026-12-15 (Bhagiratha / Ganga's descent run)
+- shiva(o): Mahadev on the hero rig (ash-blue skin, blue throat under the chin, jata bun with gold bands + crescent moon + Ganga springing from it, Vasuki round the neck with hood at the right shoulder, rudraksha, tripundra + third eye, tiger-skin dhoti, trishul with damru planted at viewer's left). Takes hero options (seated, eyes, hands default 'bless') + gangaA, trishul, glowA. Use eyes 'down' for a calm open look.
+- hero(): new hands 'up' (urdhvabahu, both arms raised in tapas). hands 'fold' on bare-chested figures is now a high pranam with shaded palms (no longer reads as crossed arms).
+- himalaya(t, fy, {dawn, starsA, moon}): layered snowy peaks under night or dawn sky. agni(x,y,s,t,a): small sacrificial fire on stones (pancha-tapa = four agni + sunHot overhead). gangaStream(pts, w, t, {a, flow, sparkle}): Ganga as a flowing ribbon of pale-blue light along a polyline (no figure). ashMound(x,y,s,lit). soulLights(x,y,t,k,n,seed): lights rising (liberation). brahmaLotus(x,y,s,t,open): Brahma's boon as a great lotus of light (no four-headed figure needed).
+- Cast presets: Bhagiratha {epic, moustache, beard '#2A1C18', saffron dhoti, cloth '#F6F1E4'}; Amshuman {epic, white hair + beard, wrinkle, white dhoti, saffron cloth}; Dilipa {grey hair + beard, maroon dhoti, gold cloth}; modern father {modern, grey hair, moustache, wrinkle, shirt '#8E6A4A'}.
+- Lesson: an overlay on hero's neck must stay below the chin (head-local y > -172), or it covers the mouth. Put the desk lamp away from a seated figure's hand (hero x ≥ desk x + 80).
+- Lesson: chariot() always draws Arjuna's Hanuman flag: pass flag:false for any other king. child hands 'reach' reads as cheering; for receiving use 'hold' with a prop.
+- Lesson: 154 Hindi words at hm_omega x1.08 with lead 0.35 / gap 0.2 / outro 0.85 = 58.7 s (171 words ran 65.5 s).
