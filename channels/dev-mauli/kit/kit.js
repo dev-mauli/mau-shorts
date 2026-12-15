@@ -415,7 +415,7 @@ export function pointer(x, y, label, color, a = 1, size = 46) {
 }
 
 // tiny Java/C-ish highlighter: keywords, numbers, comments
-const KW = new Set(['FROM', 'RUN', 'COPY', 'WORKDIR', 'AS', 'GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float', 'LIKE', 'volatile', 'ref', 'POST', 'await', 'async', 'function', 'try', 'catch']);
+const KW = new Set(['FROM', 'RUN', 'COPY', 'WORKDIR', 'AS', 'GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float', 'LIKE', 'volatile', 'ref', 'POST', 'await', 'async', 'function', 'try', 'catch', 'in', 'print', 'JOIN', 'INNER']);
 function tokens(s) { return s.match(/\/\/.*$|--(?=\s|$).*$|"[^"]*"|'[^']*'|\d[\d_,]*|[A-Za-z_]\w*|\s+|./g) || []; }
 /** code card: lines (<= 6, short), hl = highlighted line index, hlColor, title. size = font px (>= 40 keeps it phone-readable) */
 export function codeCard(x, y, w, lines, o = {}) {
@@ -1146,4 +1146,39 @@ export function docCard(x, y, w, title, sub, o = {}) {
   mono(title, x + 136, y + 64, 40, D.text, 'left', 700); mono(sub, x + 136, y + 118, 30, D.dim, 'left');
   ctx.restore();
   if (o.check) check(x + w - 70, y + h / 2, 0.8, D.green, a, o.check);
+}
+
+// ═════════════════════════ DEV MAULI · ORM / N+1 (added 2026-12-15) ═════════════════════════
+export const AUTHORS = ['ana', 'raj', 'li', 'sam', 'eva', 'omar', 'kim', 'leo', 'zoe', 'max', 'ivy', 'dev'];
+/** web page card listing posts. x,y top-left. o: url, rows (visible rows), scroll (px), author: 'ok' | 'ghost' | 'none',
+ *  hl (row index tinted amber), a. Each row: avatar dot, grey title bar, author tag "by ana" (cyan) or a pink dashed "?" chip. */
+export function pageCard(x, y, w, h, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return;
+  card(x, y, w, h, { a, fill: '#151823' });
+  ctx.save(); ctx.globalAlpha *= a;
+  [D.pink, D.amber, D.green].forEach((c, i) => circle(x + 36 + i * 30, y + 34, 8, c));
+  rr(x + 140, y + 14, w - 170, 42, 21); ctx.fillStyle = D.bg2; ctx.fill();
+  mono(o.url ?? 'myblog.dev/posts', x + 170, y + 36, 26, D.dim, 'left');
+  ctx.fillStyle = D.border; ctx.fillRect(x, y + 70, w, 3);
+  ctx.save(); rr(x + 4, y + 74, w - 8, h - 78, 18); ctx.clip();
+  const rh = o.rowH ?? 118, scroll = o.scroll ?? 0;
+  const first = Math.max(0, Math.floor(scroll / rh));
+  for (let i = first; i < first + Math.ceil(h / rh) + 1; i++) {
+    const ry = y + 90 + i * rh - scroll; if (ry > y + h) break;
+    if (i === o.hl) { rr(x + 16, ry - 6, w - 32, rh - 14, 14); ctx.fillStyle = D.amber + '22'; ctx.fill(); ctx.strokeStyle = D.amber; ctx.lineWidth = 4; ctx.stroke(); }
+    circle(x + 64, ry + 44, 26, i === o.hl ? D.amber : D.faint);
+    bar(x + 112, ry + 16, (w - 200) * (0.55 + 0.35 * rnd(i + 3)), 24, i === o.hl ? D.amber : '#3a3f55');
+    if (o.author === 'ghost') { ctx.setLineDash([10, 9]); rr(x + 112, ry + 54, 150, 40, 12); ctx.fillStyle = D.pinkBg; ctx.fill(); ctx.strokeStyle = D.pink; ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]); mono('by ?', x + 187, ry + 75, 26, D.pink, 'center', 700); }
+    else if (o.author !== 'none') mono('by ' + AUTHORS[i % AUTHORS.length], x + 112, ry + 75, 28, D.cyan, 'left', 700);
+    if (o.num) mono('#' + (i + 1), x + w - 40, ry + 44, 26, D.dim, 'right');
+  }
+  ctx.restore(); ctx.restore();
+}
+/** circular loop arrow (for-loop glyph). p 0..1 = how much of the circle is drawn, spin rotates it */
+export function loopArrow(x, y, r, p = 1, color = D.cyan, a = 1, spin = 0) {
+  if (p <= 0 || a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(spin);
+  const end = -Math.PI / 2 + p * Math.PI * 1.7;
+  ctx.strokeStyle = color; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, 0, r, -Math.PI / 2, end); ctx.stroke();
+  ctx.restore(); ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(spin);
+  arrowHead(Math.cos(end) * r, Math.sin(end) * r, end + Math.PI / 2, color, 30); ctx.restore();
 }
