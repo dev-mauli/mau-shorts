@@ -6,3 +6,4 @@
 - 2026-12-12 | Does coasting downhill in neutral really save fuel? | Driving myths | Coasting in Neutral Wastes Fuel #shorts | https://www.youtube.com/shorts/r_ZNdycQYpY | tags 7, hashtags 6
 - 2026-12-13 | What ABS actually does when you slam the brakes | Car tech & features | Your Brake Pedal Shakes for a Reason #shorts | https://www.youtube.com/shorts/oGtbjuZK774 | tags 5, hashtags 7
 - 2026-12-14 | Never open a hot radiator cap: what happens inside a cooling system | Maintenance | Never Open a Hot Radiator Cap #shorts | https://www.youtube.com/shorts/iUn2Jpq0N0w | tags 6, hashtags 5
+- 2026-12-15 | The 3-second rule: how far behind the car ahead you should really be | Driving tips & safety | You're Following Too Close #shorts | https://www.youtube.com/shorts/QuHh75p7q1Q | tags 7, hashtags 6

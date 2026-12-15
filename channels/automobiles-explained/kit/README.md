@@ -91,3 +91,14 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: side-by-side cap + cooker at 1080 wide cuts the cap off once the camera pushes in: stack them vertically (cap ~y 430, "=" ~690, cooker ~1160 at s 0.62).
 - Lesson: xtag pills placed at x 930 run off the right edge; keep their centre <= 880 for 6-letter words at size 52.
 - Lesson: a prop timed on the last word of a line ("manual") shows < 0.5 s: time it on the first word of the clause ("check").
+
+## Added 2026-12-15 (You're Following Too Close)
+- V.sunRoad(t,gy,speed) sunny Indian street (summerStreet, no shimmer) with lane dashes scrolling: for moving side-view cars in good weather.
+- V.signPost(x,y,s,hl) roadside signpost (blue arrow board) drawn standing on the verge of a top-down V.roadTop scene, base at (x,y); hl = yellow ring. V.markLine(y,x0,x1,a) dashed yellow line across the road at the post: the 3-second-rule marker.
+- V.gapBracket(x,y0,y1,col,a) vertical gap bracket between two top-down cars (yellow ok / red danger). V.rain(t,a,n) slanted rain streaks. V.shoe(x,y,s,rot) brown shoe + trouser leg resting on a V.pedals pad.
+- Lesson: top-down carTop at s 0.55 is too small to read on a phone; use s 0.7-0.85 for two cars in one lane (lead y ~380, ours ~960).
+- Lesson: to-scale top-down distance: carTop length 420*s px = ~4 m, so at s 0.35 1 m = 36.75 px (22 m = 809 px fits above a car at y 1120).
+- Lesson: when one car closes on another, compute the stop point from both cars' half-lengths (210*s); our first draft overlapped the cars and read as a crash. No shock lines between nose-to-tail cars either: they imply an impact.
+- Lesson: a shoe on the GAS pedal hides V.pedals' own GAS label: pass labels=false and draw CLUTCH/BRAKE/GAS yourself (GAS at x+390).
+- Lesson: caption chunks that start with a repeated word ("one thousand one, one thousand two") match the wrong spoken word; start chunks on the distinct word (ONE *THOUSAND | *ONE | *TWO | *THREE).
+- Lesson: the top-down road verges are 0-170 px; a signpost at x 95 s 0.95 fits; bigger crosses the road edge line.

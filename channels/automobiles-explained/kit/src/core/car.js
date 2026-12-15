@@ -1344,3 +1344,50 @@ export function eruption(x, y, s, t, k = 1) {
     drop(Math.cos(a) * d, Math.sin(a) * d + g, 14 + rnd(i + 1) * 12, C.pink); }
   ctx.restore();
 }
+
+// ═════════════ FOLLOWING DISTANCE (added for "You're Following Too Close") ═════════════
+/** sunny Indian street for a moving side-view car: summerStreet (no heat shimmer) + lane dashes scrolling left at speed px/s */
+export function sunRoad(t, gy, speed) {
+  summerStreet(t, gy, 0);
+  ctx.fillStyle = CC.roadLine; for (let k = -2; k < 8; k++) { const x = ((k * 260 - t * speed) % 1560 + 1560) % 1560 - 300; rr(x, gy + 160, 150, 18, 9); ctx.fill(); }
+}
+/** roadside signpost for top-down scenes, drawn standing (map-icon style): base at (x, y), ~130 x 250 at s 1.
+ *  hl 0..1 = yellow ring around the base */
+export function signPost(x, y, s = 1, hl = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ell(0, 0, 40, 14, 'rgba(26,26,30,0.25)');
+  rr(-8, -200, 16, 200, 6); ctx.fillStyle = '#6E7280'; ctx.fill();
+  rr(-62, -250, 124, 80, 12); ctx.fillStyle = '#2F67BE'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.white; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-34, -210); ctx.lineTo(18, -210); ctx.lineTo(18, -226); ctx.lineTo(40, -210); ctx.lineTo(18, -194); ctx.lineTo(18, -210); ctx.strokeStyle = C.white; ctx.lineWidth = 8; ctx.lineJoin = 'round'; ctx.stroke();
+  if (hl > 0) { ctx.globalAlpha = clamp(hl); ctx.beginPath(); ctx.ellipse(0, -110, 100, 175, 0, 0, TAU); ctx.lineWidth = 12; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+  ctx.restore();
+}
+/** dashed yellow marker line across a top-down road at y (where the signpost stands) */
+export function markLine(y, x0 = 170, x1 = 910, a = 1) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha = clamp(a); ctx.fillStyle = C.yellow;
+  for (let x = x0 + 30; x < x1 - 30; x += 70) rr(x, y - 7, 44, 14, 7), ctx.fill();
+  ctx.restore();
+}
+/** vertical gap bracket between two cars (y0 top, y1 bottom) at x: line + end bars. col = yellow (ok) / red (danger) */
+export function gapBracket(x, y0, y1, col = C.yellow, a = 1) {
+  if (a <= 0 || y1 - y0 < 4) return; ctx.save(); ctx.globalAlpha = clamp(a);
+  line([[x, y0], [x, y1]], C.ink, 22); line([[x - 34, y0], [x + 34, y0]], C.ink, 22); line([[x - 34, y1], [x + 34, y1]], C.ink, 22);
+  line([[x, y0], [x, y1]], col, 12); line([[x - 30, y0], [x + 30, y0]], col, 12); line([[x - 30, y1], [x + 30, y1]], col, 12);
+  ctx.restore();
+}
+/** slanted rain streaks over the whole frame */
+export function rain(t, a = 1, n = 70) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha = 0.55 * a; ctx.strokeStyle = '#E6F6FC'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  for (let i = 0; i < n; i++) { const sp = 1400 + rnd(i) * 600, y = ((rnd(i + 5) * (H + 400) + t * sp) % (H + 400)) - 200, x = rnd(i + 9) * (W + 300) - 150 - (y * 0.18);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 14, y + 70); ctx.stroke(); }
+  ctx.restore();
+}
+/** flat dark shoe resting on a pedal (side-ish view), toe up. (x, y) = sole centre */
+export function shoe(x, y, s = 1, rot = -0.15) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  rr(-70, -150, 140, 300, 60); ctx.fillStyle = '#8A5A34'; ctx.fill();
+  rr(-70, 90, 140, 60, [0, 0, 60, 60]); ctx.fillStyle = '#6E4526'; ctx.fill();
+  rr(-46, -120, 30, 150, 15); ctx.fillStyle = '#A8754A'; ctx.fill();
+  rr(-60, 150, 120, 260, 30); ctx.fillStyle = C.pants; ctx.fill();
+  ctx.restore();
+}
