@@ -118,3 +118,12 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: an overlay on hero's neck must stay below the chin (head-local y > -172), or it covers the mouth. Put the desk lamp away from a seated figure's hand (hero x ≥ desk x + 80).
 - Lesson: chariot() always draws Arjuna's Hanuman flag: pass flag:false for any other king. child hands 'reach' reads as cheering; for receiving use 'hold' with a prop.
 - Lesson: 154 Hindi words at hm_omega x1.08 with lead 0.35 / gap 0.2 / outro 0.85 = 58.7 s (171 words ran 65.5 s).
+
+## Added 2026-12-16 (Gajendra Moksha run)
+- elephant(o): side-view elephant facing right (flip for left), origin = ground under the body. king (gold forehead plate + maroon jhool with gold fringe) or plain herd (king:false, lighter grey). trunkA 0 hanging … 1 raised and curled back (or trunkA0/trunkK for exact angle/curl, e.g. 1.45/-0.03 drooping, -0.5/-0.06 offering forward) · lotus 0..1 in the trunk tip (returns tip [x,y]) · eyes open|wide|closed|up|down · tear · shake · tilt · legLift · glowA. Front near leg is at x + 195*s.
+- croc(x,y,s,t,{open,flip,a,body}): crocodile head at the waterline facing left (jaw hinge = origin, snout reaches -270*s), scute ridge trailing behind. To bite a leg put the hinge at legX + 200*s. Dissolve with a + soulLights (no violence).
+- trikutaLake(t, y0, {dawn 0..1, lotuses, moon}): three-peaked mountain lake that blends night ↔ golden morning (animate dawn for a day/night time-lapse). waterFront(t, y0, {a, color, hi, x0, x1}): water drawn OVER wading figures. splash(x,y,k,s,seed). chai(x,y,s,steamT): glass of cutting chai (works as hero hands 'give' prop).
+- Cast presets: modern father {modern, shirt '#8E6A4A', moustache, hairC '#4A4242', wrinkle 0.35}; son {shirt '#4C6FB5'}; mother = woman({modern, teal saree}).
+- Lesson: a flying chakra must not cross a figure's head on its way (it read as hitting the elephant); aim it at the crocodile's back, away from the hero, and keep Vishnu on the far side.
+- Lesson: a counter in front of a standing woman must reach the frame bottom or the saree shows under it. Keep badges off the window.
+- Lesson: 155 Hindi words at hm_omega x1.08 with lead 0.35 / gap 0.2 / outro 0.85 = 56.8 s.

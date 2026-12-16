@@ -1594,3 +1594,116 @@ export function shiva(o) {
   ctx.fillStyle = C.red; ctx.beginPath(); ctx.ellipse(0, -60, 6, 13, 0, 0, TAU); ctx.fill();
   ctx.restore();
 }
+
+// ───────────────────────── Gajendra Moksha (2026-12-16) ─────────────────────────
+// elephant(o): side view facing right (flip:true faces left). origin = ground under the body centre.
+// s:1 → ~640 px tall (forehead top ≈ -630), body x -280..+300, trunk tip reaches ≈ x +420.
+// trunkA 0 = hanging down (curled tip) … 1 = raised high and curled back (calling out); trunkA0/trunkK override angle/curl.
+// eyes 'open' | 'wide' | 'closed' | 'up' | 'down' · tear 0..1 · king (gold forehead plate + maroon caparison) · lotus 0..1 (lotus in the trunk tip)
+// shake px (struggling) · tilt (radians, + leans back) · ear flaps with t · color/dark/light override.
+export function elephant(o) {
+  const { x = 540, y = 1100, s = 1, t = 0, flip = false, trunkA = 0, trunkA0 = null, trunkK = null, eyes = 'open', tear = 0, king = true,
+    lotus = 0, shake = 0, tilt = 0, color = '#8E93A8', dark = '#6F748A', light = '#A9AEC0', glowA = 0, legLift = 0, tusk = true } = o;
+  ctx.save(); ctx.translate(x + (shake ? Math.sin(t * 31) * shake : 0), y); ctx.scale(flip ? -s : s, s); ctx.rotate(-tilt);
+  if (glowA) glow(80, -380, 620, C.flame, glowA);
+  const leg = (lx, c, lift = 0) => { ctx.fillStyle = c; rr(lx - 40, -300, 80, 300 - lift, 30); ctx.fill(); for (const k of [-22, 0, 22]) ell(lx + k, -8 - lift, 12, 8, '#E9E1CF'); };
+  leg(-150, dark); leg(140, dark);
+  // tail
+  ctx.save(); ctx.translate(-268, -420); ctx.rotate(0.25 + Math.sin(t * 2) * 0.12); line([[0, 0], [-6, 170]], dark, 14); ell(-6, 182, 12, 22, '#3A3C4A'); ctx.restore();
+  ell(0, -390, 285, 195, color);
+  ell(-20, -300, 230, 70, dark);    // belly shade
+  ell(-30, -520, 200, 50, light);    // back highlight
+  if (king) {   // caparison (jhool)
+    ctx.fillStyle = C.maroon; ctx.beginPath(); ctx.moveTo(-170, -560); ctx.quadraticCurveTo(-10, -600, 150, -560); ctx.lineTo(160, -380); ctx.quadraticCurveTo(-5, -330, -175, -380); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = C.gold; ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(160, -380); ctx.quadraticCurveTo(-5, -330, -175, -380); ctx.stroke();
+    ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-140, -545); ctx.quadraticCurveTo(-5, -580, 125, -545); ctx.stroke();
+    for (let i = 0; i < 9; i++) { const u = i / 8, px = lerp(-165, 155, u), py = -372 + Math.sin(u * Math.PI) * 38; circle(px, py + 18, 9, C.flame); }
+    for (const [mx, my] of [[-80, -460], [0, -470], [80, -460]]) { circle(mx, my, 20, C.gold); circle(mx, my, 9, C.red); }
+  }
+  leg(-205, color, legLift * 0.3); leg(195, color, legLift);
+  // head
+  const hx = 255, hy = -470;
+  circle(hx, hy, 150, color); circle(hx + 40, hy - 80, 92, color); ell(hx + 70, hy - 120, 40, 26, light, -0.3);
+  // mouth
+  ctx.fillStyle = '#7A4A4E'; ctx.beginPath(); ctx.moveTo(hx + 50, hy + 112); ctx.quadraticCurveTo(hx + 80, hy + 150, hx + 112, hy + 108); ctx.fill();
+  // trunk (chain of segments)
+  const a0 = trunkA0 != null ? trunkA0 : lerp(1.3, -0.35, trunkA), kk = trunkK != null ? trunkK : lerp(-0.075, -0.2, trunkA);
+  let px = hx + 112, py = hy + 20, an = a0; const pts = [[px, py]];
+  for (let i = 0; i < 12; i++) { const sl = lerp(38, 26, i / 11); px += Math.cos(an) * sl; py += Math.sin(an) * sl; an += kk * (1 + i * 0.12); pts.push([px, py]); }
+  for (let i = 0; i < pts.length - 1; i++) { const w = lerp(96, 30, i / (pts.length - 1)); line([pts[i], pts[i + 1]], color, w); }
+  for (let i = 1; i < pts.length - 2; i += 2) { const [qx, qy] = pts[i], [rx, ry] = pts[i + 1], nx = -(ry - qy), ny = rx - qx, nl = Math.hypot(nx, ny) || 1, w = lerp(96, 30, i / (pts.length - 1)) * 0.38; line([[qx + nx / nl * w * 0.9, qy + ny / nl * w * 0.9], [qx + nx / nl * w * 0.3, qy + ny / nl * w * 0.3]], dark, 5); }
+  const tip = pts[pts.length - 1];
+  // tusk
+  if (tusk) { ctx.fillStyle = '#F3ECDC'; ctx.beginPath(); ctx.moveTo(hx + 70, hy + 84); ctx.quadraticCurveTo(hx + 150, hy + 150, hx + 210, hy + 100); ctx.quadraticCurveTo(hx + 150, hy + 126, hx + 92, hy + 66); ctx.fill(); }
+  // ear (flaps)
+  const ef = Math.sin(t * 2.2) * 0.06;
+  ctx.save(); ctx.translate(hx - 70, hy - 40); ctx.rotate(ef); ell(-10, 40, 100, 140, dark); ell(0, 30, 74, 108, '#B48A92'); ell(6, 26, 60, 90, light); ctx.restore();
+  if (king) {   // gold forehead plate (mukha-patta)
+    ctx.fillStyle = C.gold; ctx.beginPath(); ctx.moveTo(hx + 30, hy - 142); ctx.quadraticCurveTo(hx + 100, hy - 175, hx + 160, hy - 122); ctx.lineTo(hx + 128, hy - 48); ctx.closePath(); ctx.fill();
+    circle(hx + 112, hy - 108, 15, C.red); circle(hx + 112, hy - 108, 6, '#FF8A8A');
+    for (let i = 0; i < 5; i++) circle(lerp(hx + 30, hx + 150, i / 4), lerp(hy - 132, hy - 112, i / 4) + Math.sin(i) * 4, 6, C.flame);
+  }
+  // eye
+  const ex = hx + 62, ey = hy - 20;
+  if (eyes === 'closed') { ctx.strokeStyle = '#2A2430'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(ex, ey - 6, 18, 0.2, Math.PI - 0.2); ctx.stroke(); }
+  else {
+    const rh = eyes === 'wide' ? 17 : eyes === 'down' ? 9 : 13;
+    ell(ex, ey, 22, rh, '#F6F1E4'); const dy = eyes === 'up' ? -5 : eyes === 'down' ? 3 : 0; circle(ex + 5, ey + dy, eyes === 'wide' ? 9 : 10, '#2A1E16'); circle(ex + 8, ey + dy - 3, 3.5, '#FFF');
+    ctx.strokeStyle = '#3A3346'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(ex, ey, 23, rh + 1, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+    if (eyes === 'down' || eyes === 'up') line([[ex - 24, ey - rh - 12], [ex + 20, ey - rh - (eyes === 'up' ? 22 : 8)]], '#4A4458', 6);
+  }
+  ctx.strokeStyle = dark; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(ex - 4, ey + 4, 34, 0.4, 1.6); ctx.stroke();   // eye fold
+  if (tear) { ctx.save(); ctx.globalAlpha *= tear; ctx.fillStyle = '#CFEAF6'; const ty = ey + 26 + ((t * 0.5) % 1) * 40; ctx.beginPath(); ctx.moveTo(ex - 6, ty - 14); ctx.quadraticCurveTo(ex - 16, ty + 4, ex - 6, ty + 8); ctx.quadraticCurveTo(ex + 4, ty + 4, ex - 6, ty - 14); ctx.fill(); ctx.restore(); }
+  if (lotus > 0) { ctx.save(); ctx.globalAlpha *= lotus; glow(tip[0], tip[1] - 30, 160, C.flame, 0.25); lotusFlat(tip[0], tip[1] - 6, 0.9); ctx.restore(); }
+  ctx.restore();
+  return tip;
+}
+// crocodile (graha) at the waterline, facing left (flip:true faces right). origin = jaw hinge on the waterline.
+// open 0..1 lifts the upper jaw · body:true draws the scute ridge trailing behind on the water · a = alpha
+export function croc(x, y, s = 1, t = 0, { open = 0, flip = false, a = 1, body = true } = {}) {
+  ctx.save(); ctx.translate(x, y + Math.sin(t * 3) * 3); ctx.scale(flip ? -s : s, s); ctx.globalAlpha *= a;
+  const G = '#466B3E', GD = '#2F4C2C', GL = '#6A8E52';
+  if (body) for (let i = 0; i < 9; i++) { const bx = 120 + i * 62, bh = lerp(30, 12, i / 8); ell(bx, 4, 40, bh * 0.7, GD); ctx.fillStyle = G; ctx.beginPath(); ctx.moveTo(bx - 22, 0); ctx.lineTo(bx, -bh); ctx.lineTo(bx + 22, 0); ctx.fill(); }
+  // lower jaw (just below the surface)
+  ctx.fillStyle = GD; ctx.beginPath(); ctx.moveTo(40, 10); ctx.lineTo(-250, 18); ctx.quadraticCurveTo(-275, 26, -250, 36); ctx.lineTo(40, 34); ctx.fill();
+  // upper jaw + head
+  ctx.save(); ctx.rotate(-open * 0.35);
+  ctx.fillStyle = G; ctx.beginPath(); ctx.moveTo(110, 6); ctx.quadraticCurveTo(100, -70, 30, -62); ctx.quadraticCurveTo(-120, -44, -255, -22); ctx.quadraticCurveTo(-292, -12, -268, 10); ctx.lineTo(110, 12); ctx.fill();
+  ctx.fillStyle = '#F3ECDC'; for (let i = 0; i < 6; i++) { const tx = -230 + i * 40; ctx.beginPath(); ctx.moveTo(tx - 7, 9); ctx.lineTo(tx, 22); ctx.lineTo(tx + 7, 9); ctx.fill(); }
+  ell(-240, -24, 14, 8, GD);   // nostril bump
+  ell(40, -76, 34, 26, G); ell(46, -80, 18, 14, '#D9C24A'); ell(48, -80, 5, 12, '#1A1A10');   // eye bump
+  ctx.fillStyle = GL; for (let i = 0; i < 5; i++) ell(-180 + i * 48, -32 + i * -5, 14, 6, GL);
+  ctx.restore();
+  ctx.restore();
+}
+// splash of water droplets around (x, y); k 0..1 burst progress
+export function splash(x, y, k = 1, s = 1, seed = 1) {
+  if (k <= 0 || k >= 1) return; ctx.save();
+  for (let i = 0; i < 14; i++) { const an = -Math.PI * (0.1 + 0.8 * rnd(i * 3.3 + seed)), sp = (160 + rnd(i * 7.1 + seed) * 220) * s, dx = Math.cos(an) * sp * k, dy = Math.sin(an) * sp * k + 420 * s * k * k;
+    ctx.globalAlpha = 1 - k; ell(x + dx, y + dy, 12 * s, 16 * s, i % 2 ? '#CFEAF6' : '#9FD0E4'); }
+  ctx.restore();
+}
+// mountain lake (Trikuta): sky + soft hills + lotus water. dawn 0 = night (stars, moon), 1 = golden morning. y0 = waterline
+export function trikutaLake(t, y0 = 1000, { dawn = 1, lotuses = true, moon = [800, 300] } = {}) {
+  const DAY = ['#5E3D6A', '#9A5466', '#D9785C', '#F2B66D'], NIGHT = [C.night, C.night2, C.night2, C.night3];
+  const mix = (a, b, k) => { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); const r = Math.round(lerp(pa >> 16, pb >> 16, k)), g = Math.round(lerp((pa >> 8) & 255, (pb >> 8) & 255, k)), bl = Math.round(lerp(pa & 255, pb & 255, k)); return `rgb(${r},${g},${bl})`; };
+  DAY.forEach((c, i) => { ctx.fillStyle = mix(NIGHT[i], c, dawn); ctx.fillRect(-300, i === 0 ? -300 : 160 + i * 190, W + 600, 2400); });
+  if (dawn < 1) stars(t, 70, -100, y0 - 300, 5, 1 - dawn);
+  if (dawn < 0.6 && moon) { ctx.save(); ctx.globalAlpha = 1 - dawn / 0.6; glow(moon[0], moon[1], 240, C.moon, 0.12); circle(moon[0], moon[1], 70, C.moon); ctx.restore(); }
+  if (dawn > 0.3) { ctx.save(); ctx.globalAlpha = (dawn - 0.3) / 0.7; glow(760, y0 - 260, 380, '#FFD98A', 0.2); circle(760, y0 - 250, 90, '#FBD38A'); ctx.restore(); }
+  // Trikuta's three peaks
+  ctx.fillStyle = mix('#1E2448', '#6A4A6E', dawn); ctx.beginPath(); ctx.moveTo(-300, y0); ctx.lineTo(80, y0 - 430); ctx.lineTo(260, y0 - 250); ctx.lineTo(500, y0 - 560); ctx.lineTo(720, y0 - 280); ctx.lineTo(900, y0 - 440); ctx.lineTo(1380, y0); ctx.fill();
+  ctx.fillStyle = mix('#283058', '#7E5A78', dawn); ctx.beginPath(); ctx.moveTo(500, y0 - 560); ctx.lineTo(560, y0 - 470); ctx.lineTo(520, y0 - 480); ctx.lineTo(470, y0 - 520); ctx.fill();
+  for (let i = 0; i < 9; i++) tree(-40 + i * 140, y0 + 6, 150 + rnd(i * 2.2) * 90, mix('#0F2A2A', '#3A5A3E', dawn), t);
+  ctx.fillStyle = mix('#1E3E5A', '#2F6B7A', dawn); ctx.fillRect(-300, y0, W + 600, H);
+  ctx.fillStyle = mix('#2B4E6E', '#3E8292', dawn); for (let i = 0; i < 10; i++) { ctx.globalAlpha = 0.6; rr(40 + rnd(i) * 800 + Math.sin(t + i) * 20, y0 + 30 + i * 60, 140 + rnd(i + 3) * 160, 8, 4); ctx.fill(); } ctx.globalAlpha = 1;
+  if (lotuses) for (const [lx, ly, ls] of [[120, y0 + 380, 0.9], [960, y0 + 330, 0.8], [70, y0 + 120, 0.6], [1000, y0 + 110, 0.6]]) { ell(lx, ly + 18, 70 * ls, 16 * ls, '#2E5E3A'); lotusFlat(lx, ly, ls); }
+}
+// water surface drawn OVER figures standing in the lake (hides legs below y0); a = opacity
+export function waterFront(t, y0, { a = 0.9, color = '#2F6B7A', hi = '#5AA2B0', x0 = -300, x1 = W + 300 } = {}) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = color; ctx.fillRect(x0, y0, x1 - x0, H + 300 - y0); ctx.globalAlpha = 1;
+  ctx.fillStyle = hi; for (let i = 0; i < 7; i++) { ctx.globalAlpha = 0.5; rr(x0 + 60 + rnd(i * 1.7) * (x1 - x0 - 300) + Math.sin(t * 1.3 + i) * 24, y0 + 6 + i * 40, 110 + rnd(i + 9) * 140, 7, 4); ctx.fill(); }
+  ctx.restore();
+}
+// glass of chai (cutting chai), origin = base
+export function chai(x, y, s = 1, steamT = null) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = 'rgba(230,240,245,0.7)'; ctx.beginPath(); ctx.moveTo(-34, -90); ctx.lineTo(34, -90); ctx.lineTo(26, 0); ctx.lineTo(-26, 0); ctx.fill(); ctx.fillStyle = '#B9733E'; ctx.beginPath(); ctx.moveTo(-31, -70); ctx.lineTo(31, -70); ctx.lineTo(26, -4); ctx.lineTo(-26, -4); ctx.fill(); ell(0, -70, 31, 6, '#D4925A'); ctx.restore(); if (steamT != null) steam(x, y - 100 * s, steamT, 0.6); }
