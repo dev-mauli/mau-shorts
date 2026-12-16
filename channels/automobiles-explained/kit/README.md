@@ -102,3 +102,12 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: a shoe on the GAS pedal hides V.pedals' own GAS label: pass labels=false and draw CLUTCH/BRAKE/GAS yourself (GAS at x+390).
 - Lesson: caption chunks that start with a repeated word ("one thousand one, one thousand two") match the wrong spoken word; start chunks on the distinct word (ONE *THOUSAND | *ONE | *TWO | *THREE).
 - Lesson: the top-down road verges are 0-170 px; a signpost at x 95 s 0.95 fits; bigger crosses the road edge line.
+
+## Added 2026-12-16 (Your Tyres Are Already 78% Nitrogen)
+- V.GAS palette (n2 blue, o2 pink, green kiosk) · V.mol(x,y,s,'n2'|'o2',rot) gas molecule (N2 bigger blue, O2 smaller pink) · V.airJar(x,y,s,t,{label,labelCol,o2,out}) glass jar of 28 molecules (6 oxygen), out 0..1 = oxygen flies out the open top · V.airPie(x,y,s,k) 78/21/1 air pie.
+- V.n2Station(x,y,s,hl) green N2 kiosk at a tyre shop (hose at x+110s, y-300s) · V.inflator(x,y,s,text,hl,press) digital air machine with -/+ buttons (returns plus/minus/hose) · V.pgauge(x,y,s,v,ang) handheld dial tyre gauge, chuck tip at (x,y), v = psi/60.
+- V.tyreSide(x,y,s,{rot,valve,cap,green}) big wheel side view, returns {valve} tip · V.placard(x,y,s,hl,front,rear) door-pillar tyre-pressure sticker scene (fills frame) · V.sidewall(x,y,s,text,hl) sidewall close-up with text bent along the arc.
+- V.tyreX(x,y,s,t,{leakO,leakN,hl}) x-ray tyre-wall macro: inside molecules, cyan rubber chains, O2 (fast) and N2 (slow) squeezing through.
+- Lesson: V.gauge's '0' / '40' labels both sit at the dial bottom and read as one number: pass ['',''] and show the reading in a pill under the dial when a small difference matters.
+- Lesson: sidewall text at 70 px runs off both edges; 52 px at R 900 fits "MAX PRESS 300 kPa (44 PSI)".
+- Lesson: pgauge at angle -0.9 near a wheel at x 500 clips the dial on the right after the push-in: use -1.2 (more upright).

@@ -1391,3 +1391,171 @@ export function shoe(x, y, s = 1, rot = -0.15) {
   rr(-60, 150, 120, 260, 30); ctx.fillStyle = C.pants; ctx.fill();
   ctx.restore();
 }
+
+// ═════════════ TYRES & NITROGEN (added for "Nitrogen in Your Tyres Is Mostly Hype") ═════════════
+export const GAS = { n2: '#3A7BD5', n2Shade: '#2F67BE', o2: '#E57A8A', o2Shade: '#C9566E', other: '#B8BCC6', green: '#4E9A5D', greenShade: '#3F8250' };
+/** one gas molecule (two fused atoms): kind 'n2' (blue, bigger) | 'o2' (pink, smaller). ~100 x 52 px (n2) at s 1 */
+export function mol(x, y, s, kind = 'n2', rot = 0) {
+  const n = kind === 'n2', r = n ? 26 : 20, d = n ? 20 : 15, col = n ? GAS.n2 : GAS.o2, sh = n ? GAS.n2Shade : GAS.o2Shade;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  circle(-d, 0, r, col); circle(d, 0, r, col);
+  ctx.save(); ctx.beginPath(); ctx.arc(-d, 0, r, 0, TAU); ctx.arc(d, 0, r, 0, TAU); ctx.clip(); ctx.fillStyle = sh; ctx.fillRect(-d - r, r * 0.35, 2 * (d + r), r); ctx.restore();
+  circle(-d - r * 0.35, -r * 0.35, r * 0.22, 'rgba(255,255,255,0.7)');
+  ctx.restore();
+}
+/** glass jar of gas, ~400 x 540 at s 1, origin = jar centre. o = { o2 (0..1 how many pink stay), out (0..1 pink fly out of the open top),
+ *  label ('AIR'), labelCol, lid (bool) }. 28 molecules, 6 of them oxygen (~21%). */
+export function airJar(x, y, s, t, o = {}) {
+  const o2 = o.o2 ?? 1, out = o.out || 0;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-200, -250, 400, 520, 60); ctx.fillStyle = 'rgba(169,216,236,0.45)'; ctx.fill(); ctx.lineWidth = 12; ctx.strokeStyle = '#7FB6CC'; ctx.stroke();
+  rr(-170, -210, 30, 380, 15); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fill();
+  rr(-150, -300, 300, 60, 18); ctx.fillStyle = '#7FB6CC'; ctx.fill();
+  if (o.lid !== false && out <= 0) { rr(-170, -340, 340, 64, 20); ctx.fillStyle = '#5A606C'; ctx.fill(); }
+  for (let i = 0; i < 28; i++) {
+    const ox = rnd(i) * 300 - 150, oy = rnd(i + 40) * 380 - 190, k = i % 5 === 2 && i < 30;   // 6 pink: i = 2,7,12,17,22,27
+    let px = ox + Math.sin(t * (0.8 + rnd(i + 3)) + i) * 16, py = oy + Math.cos(t * (0.7 + rnd(i + 7)) + i * 2) * 16;
+    if (k) { if (o2 <= 0 && out <= 0) continue;
+      if (out > 0) { const u = clamp(out * 1.6 - rnd(i + 11) * 0.6); px = lerp(px, ox * 0.4, u); py = lerp(py, -560 - rnd(i) * 200, u * u); ctx.globalAlpha = clamp(1.4 - u); } }
+    mol(px, py, 1, k ? 'o2' : 'n2', t * (rnd(i + 5) - 0.5) + i);
+    ctx.globalAlpha = 1;
+  }
+  if (o.label) { rr(-150, 60, 300, 110, 22); ctx.fillStyle = o.labelCol || C.white; ctx.fill(); ctx.fillStyle = C.ink; ctx.font = '900 70px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.label, 0, 118); }
+  ctx.restore();
+}
+/** pie chart of air: blue nitrogen 78 %, pink oxygen 21 %, grey 1 %. k 0..1 sweeps it in. r = 260 at s 1 */
+export function airPie(x, y, s, k = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  circle(0, 0, 280, C.ink); circle(0, 0, 264, C.white);
+  const a0 = -Math.PI / 2, parts = [[0.78, GAS.n2], [0.21, GAS.o2], [0.01, GAS.other]]; let a = a0, left = clamp(k);
+  for (const [f, col] of parts) { const g = Math.min(f, left); if (g <= 0) break; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 260, a, a + g * TAU); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); a += g * TAU; left -= g; }
+  ctx.restore();
+}
+/** green nitrogen kiosk at a tyre shop, origin = base centre, ~260 x 640 at s 1. Hose leaves at (x + 110 s, y - 300 s). */
+export function n2Station(x, y, s, hl = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ell(0, 0, 160, 22, 'rgba(26,26,30,0.18)');
+  rr(-130, -640, 260, 640, 40); ctx.fillStyle = GAS.green; ctx.fill(); rr(60, -640, 70, 640, [0, 40, 40, 0]); ctx.fillStyle = GAS.greenShade; ctx.fill();
+  rr(-95, -590, 190, 170, 26); ctx.fillStyle = C.white; ctx.fill();
+  ctx.fillStyle = GAS.green; ctx.font = '900 120px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', -18, -500);
+  ctx.font = '900 64px Inter'; ctx.fillText('2', 50, -470);
+  rr(-80, -380, 160, 90, 14); ctx.fillStyle = '#1F232C'; ctx.fill(); ctx.fillStyle = C.yellow; ctx.font = '900 54px Inter'; ctx.fillText('PSI', 0, -333);
+  circle(110, -300, 22, '#3A404D');
+  if (hl > 0) { ctx.globalAlpha = clamp(hl); rr(-150, -660, 300, 680, 50); ctx.lineWidth = 14; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+  ctx.restore();
+}
+/** big wheel side view (tyre r 300, rim r 185), origin = hub. o = { rot, valve (angle of the valve on the rim, default -0.9),
+ *  cap (true: valve cap on), green (green N2 valve cap) }. Returns { valve: [x, y] } screen point at the valve tip. */
+export function tyreSide(x, y, s, o = {}) {
+  const rot = o.rot || 0, va = o.valve ?? -0.9;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  circle(0, 0, 300, CC.tire);
+  ctx.save(); ctx.rotate(rot); for (let k = 0; k < 28; k++) { ctx.rotate(TAU / 28); rr(-14, -306, 28, 30, 6); ctx.fillStyle = '#15171C'; ctx.fill(); } ctx.restore();
+  ctx.beginPath(); ctx.arc(0, 0, 250, 0, TAU); ctx.lineWidth = 10; ctx.strokeStyle = '#34383F'; ctx.stroke();
+  circle(0, 0, 190, '#9AA0AA'); circle(0, 0, 175, CC.hub);
+  ctx.save(); ctx.rotate(rot); for (let k = 0; k < 5; k++) { ctx.rotate(TAU / 5); rr(-22, -165, 44, 120, 18); ctx.fillStyle = '#8E939E'; ctx.fill(); } ctx.restore();
+  circle(0, 0, 60, '#8E939E'); circle(0, 0, 36, CC.hub);
+  ctx.save(); ctx.rotate(rot); for (let k = 0; k < 5; k++) { const a = k * TAU / 5; circle(Math.cos(a) * 46, Math.sin(a) * 46, 7, '#6E7280'); } ctx.restore();
+  // valve stem pointing outward through the rim
+  const ca = Math.cos(va), sa = Math.sin(va), vx = ca * 205, vy = sa * 205;
+  ctx.save(); ctx.translate(vx, vy); ctx.rotate(va + Math.PI / 2);
+  rr(-12, -10, 24, 46, 6); ctx.fillStyle = '#1F232C'; ctx.fill();
+  if (o.cap !== false) { rr(-16, -34, 32, 30, 8); ctx.fillStyle = o.green ? GAS.green : '#3A404D'; ctx.fill(); } else { rr(-8, -26, 16, 18, 4); ctx.fillStyle = '#C9CED8'; ctx.fill(); }
+  ctx.restore();
+  ctx.restore();
+  return { valve: [x + ca * 235 * s, y + sa * 235 * s] };
+}
+/** handheld dial tyre gauge: chuck tip at (x, y), body pointing along angle ang (rad), dial at 250 px along it.
+ *  v 0..1 = needle (0..60 psi scale, labels '0' '60'). ~420 px long at s 1. */
+export function pgauge(x, y, s, v = 0, ang = -0.6) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s);
+  rr(0, -20, 70, 40, 12); ctx.fillStyle = '#9AA0AA'; ctx.fill();
+  rr(60, -14, 120, 28, 10); ctx.fillStyle = '#C9CED8'; ctx.fill();
+  ctx.translate(260, 0); ctx.rotate(-ang);
+  circle(0, 0, 100, '#2E3440'); circle(0, 0, 84, C.white);
+  const a0 = Math.PI * 0.8, a1 = Math.PI * 2.2;
+  for (let k = 0; k <= 6; k++) { const a = lerp(a0, a1, k / 6); line([[Math.cos(a) * 60, Math.sin(a) * 60], [Math.cos(a) * 74, Math.sin(a) * 74]], '#2E3440', 6); }
+  ctx.fillStyle = C.ink; ctx.font = '900 26px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('PSI', 0, 44);
+  const a = lerp(a0, a1, clamp(v)); ctx.save(); ctx.rotate(a); rr(-6, -6, 72, 12, 6); ctx.fillStyle = C.red; ctx.fill(); ctx.restore();
+  circle(0, 0, 14, '#2E3440');
+  ctx.restore();
+}
+/** digital tyre inflator (air machine), ~480 x 660 at s 1, origin = centre. text = display reading ('33'), hl 0..1 glow ring on the display,
+ *  press: -1 / 1 = minus / plus button pushed. Returns { plus, minus, hose } screen points. */
+export function inflator(x, y, s, text = '', hl = 0, press = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-240, -330, 480, 660, 44); ctx.fillStyle = '#3A404D'; ctx.fill(); rr(150, -330, 90, 660, [0, 44, 44, 0]); ctx.fillStyle = '#2E3440'; ctx.fill();
+  rr(-190, -280, 380, 200, 24); ctx.fillStyle = '#12161C'; ctx.fill();
+  ctx.fillStyle = C.yellow; ctx.font = '900 130px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, -30, -176);
+  ctx.font = '900 40px Inter'; ctx.fillText('PSI', 130, -140);
+  if (hl > 0) { ctx.save(); ctx.globalAlpha = clamp(hl); rr(-205, -295, 410, 230, 30); ctx.lineWidth = 12; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore(); }
+  for (const [bx, sym, p] of [[-100, '–', -1], [100, '+', 1]]) { const dn = press === p ? 8 : 0;
+    circle(bx, 30 + dn, 78, '#1F232C'); circle(bx, 22 + dn, 74, p > 0 ? GAS.green : C.white); ctx.fillStyle = p > 0 ? C.white : C.ink; ctx.font = '900 100px Inter'; ctx.fillText(sym, bx, 18 + dn); }
+  rr(-60, 250, 120, 40, 12); ctx.fillStyle = '#1F232C'; ctx.fill();
+  ctx.restore();
+  return { minus: [x - 100 * s, y + 22 * s], plus: [x + 100 * s, y + 22 * s], hose: [x, y + 290 * s] };
+}
+/** door-pillar tyre pressure sticker scene: car body panel with the door-opening edge and a placard, fills the frame.
+ *  hl 0..1 yellow ring around the placard. Placard centre at (x, y), ~520 x 400 at s 1. */
+export function placard(x, y, s, hl = 0, front = '33', rear = '33') {
+  fillAll(CC.blue);
+  ctx.fillStyle = CC.blueShade; ctx.fillRect(-300, -300, 330, H + 600);
+  ctx.fillStyle = '#1F232C'; ctx.fillRect(30, -300, 60, H + 600);                    // door gap / seal
+  ctx.fillStyle = '#2E3440'; ctx.fillRect(-300, -300, 250, H + 600);                 // open door edge
+  ctx.fillStyle = '#9AA0AA'; rr(-60, 1150, 70, 120, 12); ctx.fill();                  // door latch striker
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-260, -200, 520, 400, 26); ctx.fillStyle = C.white; ctx.fill();
+  rr(-260, -200, 520, 100, [26, 26, 0, 0]); ctx.fillStyle = C.yellow; ctx.fill();
+  ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 38px Inter'; ctx.fillText('TYRE PRESSURE (COLD)', 0, -150);
+  ctx.textAlign = 'left'; ctx.font = '900 56px Inter';
+  ctx.fillText('FRONT', -220, -40); ctx.fillText('REAR', -220, 70);
+  ctx.textAlign = 'right'; ctx.fillText(front + ' PSI', 230, -40); ctx.fillText(rear + ' PSI', 230, 70);
+  line([[-220, 14], [230, 14]], '#C9CED8', 4);
+  ctx.font = '700 30px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = '#6E7280'; ctx.fillText('SEE OWNER\'S MANUAL', 0, 150);
+  if (hl > 0) { ctx.globalAlpha = clamp(hl); rr(-290, -230, 580, 460, 40); ctx.lineWidth = 16; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+  ctx.restore();
+}
+/** close-up of a tyre sidewall: dark rubber arc filling the frame with embossed text bent along it.
+ *  The arc centre is far below (x, y + R); text sits on radius R. hl 0..1 yellow ring around the MAX text. */
+export function sidewall(x, y, s, text = 'MAX PRESS 300 kPa (44 PSI)', hl = 0) {
+  const R = 900 * s;
+  fillAll('#E4DCCB');
+  ctx.save(); ctx.translate(x, y + R);
+  ctx.beginPath(); ctx.arc(0, 0, R + 260 * s, 0, TAU); ctx.fillStyle = CC.tire; ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, R + 220 * s, 0, TAU); ctx.lineWidth = 8 * s; ctx.strokeStyle = '#34383F'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, R - 190 * s, 0, TAU); ctx.fillStyle = '#9AA0AA'; ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, R - 210 * s, 0, TAU); ctx.fillStyle = CC.hub; ctx.fill();
+  ctx.font = `900 ${Math.round(52 * s)}px Inter`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let tot = 0; const ws = [...text].map((ch) => { const w = ctx.measureText(ch).width + 4 * s; tot += w; return w; });
+  let a = -Math.PI / 2 - tot / R / 2;
+  [...text].forEach((ch, i) => { const aa = a + ws[i] / 2 / R; ctx.save(); ctx.rotate(aa + Math.PI / 2); ctx.translate(0, -R);
+    ctx.fillStyle = '#15171C'; ctx.fillText(ch, 3 * s, 4 * s); ctx.fillStyle = '#4A4F58'; ctx.fillText(ch, 0, 0); ctx.restore(); a += ws[i] / R; });
+  if (hl > 0) { ctx.save(); ctx.globalAlpha = clamp(hl); ctx.beginPath(); ctx.arc(0, 0, R + 70 * s, -Math.PI / 2 - tot / R / 2 - 0.03, -Math.PI / 2 + tot / R / 2 + 0.03);
+    ctx.arc(0, 0, R - 70 * s, -Math.PI / 2 + tot / R / 2 + 0.03, -Math.PI / 2 - tot / R / 2 - 0.03, true); ctx.closePath(); ctx.lineWidth = 12 * s; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore(); }
+  ctx.restore();
+}
+/** x-ray macro of a tyre wall (draw on K.xray): pressurised inside (left), rubber wall (cyan polymer chains, centre at x), outside (right).
+ *  o = { leakO 0..1 oxygen squeezing through, leakN 0..1 nitrogen squeezing through (slower), hl 'wall' }. ~900 x 860 at s 1.
+ *  Returns { wall, o2, n2, inside, outside } screen points. */
+export function tyreX(x, y, s, t, o = {}) {
+  const lo = o.leakO || 0, ln = o.leakN || 0;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  // wall band
+  ctx.fillStyle = 'rgba(79,209,232,0.12)'; ctx.fillRect(-90, -430, 180, 860);
+  line([[-90, -430], [-90, 430]], C.cyan, 8); line([[90, -430], [90, 430]], C.cyan, 8);
+  ctx.save(); ctx.beginPath(); ctx.rect(-90, -430, 180, 860); ctx.clip();
+  for (let r = 0; r < 14; r++) { const yy = -410 + r * 62; ctx.beginPath(); ctx.moveTo(-100, yy);
+    for (let q = 0; q <= 8; q++) ctx.lineTo(-100 + q * 26, yy + Math.sin(q * 1.7 + r) * 14); ctx.strokeStyle = o.hl === 'wall' ? C.yellow : C.cyan; ctx.lineWidth = 6; ctx.stroke(); }
+  ctx.restore();
+  // inside molecules (dense)
+  for (let i = 0; i < 18; i++) { const k = i % 4 === 1; const ox = -420 + rnd(i + 1) * 290, oy = -390 + rnd(i + 21) * 780;
+    mol(ox + Math.sin(t * 1.3 + i) * 18, oy + Math.cos(t * 1.1 + i * 3) * 18, 1, k ? 'o2' : 'n2', t * (rnd(i) - 0.5) * 2 + i); }
+  // leaking tracks: oxygen (fast, 4 tracks) then nitrogen (slow, 2 tracks)
+  const track = (i, kind, speed, a) => { if (a <= 0) return; const p = (t * speed + rnd(i + 60)) % 1, yy = -330 + rnd(i + 70) * 660;
+    let xx; if (p < 0.3) xx = lerp(-260, -110, p / 0.3); else if (p < 0.7) xx = lerp(-110, 110, (p - 0.3) / 0.4); else xx = lerp(110, 440, (p - 0.7) / 0.3);
+    ctx.save(); ctx.globalAlpha = clamp(a) * clamp((1 - p) * 8); mol(xx, yy + Math.sin(p * 20) * 8, 1, kind, p < 0.3 || p > 0.7 ? t + i : Math.PI / 2 * 0); ctx.restore(); };
+  for (let i = 0; i < 4; i++) track(i, 'o2', 0.42, lo);
+  for (let i = 4; i < 6; i++) track(i, 'n2', 0.16, ln);
+  ctx.restore();
+  return { wall: [x, y - 300 * s], o2: [x - 420 * s + rnd(2) * 290 * s, y], n2: [x - 300 * s, y], inside: [x - 280 * s, y - 470 * s], outside: [x + 280 * s, y - 470 * s] };
+}
