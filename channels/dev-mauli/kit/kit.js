@@ -1182,3 +1182,79 @@ export function loopArrow(x, y, r, p = 1, color = D.cyan, a = 1, spin = 0) {
   ctx.restore(); ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(spin);
   arrowHead(Math.cos(end) * r, Math.sin(end) * r, end + Math.PI / 2, color, 30); ctx.restore();
 }
+
+// ═════════════════════════ DEV MAULI · CORS / BROWSER (added 2026-12-16) ═════════════════════════
+/** browser window card. x,y top-left. o: url, a, stroke, size (url font), dim. Returns { cx, cy, top } (content area centre / top) */
+export function browserWin(x, y, w, h, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return { cx: x + w / 2, cy: y + h / 2, top: y + 76 };
+  card(x, y, w, h, { a, fill: '#151823', stroke: o.stroke ?? D.border, lw: o.lw ?? 4 });
+  ctx.save(); ctx.globalAlpha *= a;
+  const sc = Math.min(1, w / 600);
+  [D.pink, D.amber, D.green].forEach((c, i) => circle(x + 34 * sc + i * 28 * sc, y + 36, 8 * Math.max(0.8, sc), c));
+  const bx = x + 34 * sc + 3 * 28 * sc + 8; rr(bx, y + 14, x + w - 20 - bx, 44, 22); ctx.fillStyle = D.bg2; ctx.fill();
+  if (o.url) mono(o.url, bx + 22, y + 37, o.size ?? 28, o.urlColor ?? D.dim, 'left', 700);
+  ctx.fillStyle = D.border; ctx.fillRect(x, y + 72, w, 3);
+  ctx.restore();
+  return { cx: x + w / 2, cy: y + 72 + (h - 72) / 2, top: y + 76 };
+}
+/** generic API client card (no brand). x,y top-left. o: method, url, sent (0..1 button press), status ('200 OK'), statusA, body [lines], show (lines typed), a */
+export function apiClient(x, y, w, o = {}) {
+  const a = o.a ?? 1, body = o.body ?? [], h = o.h ?? (230 + 70 + body.length * 58 + 40); if (a <= 0) return h;
+  card(x, y, w, h, { a, fill: '#151823' });
+  ctx.save(); ctx.globalAlpha *= a;
+  mono(o.title ?? 'API client', x + 36, y + 40, 30, D.dim, 'left', 700);
+  ctx.fillStyle = D.border; ctx.fillRect(x, y + 76, w, 3);
+  // request row: method pill + url + send
+  rr(x + 30, y + 104, 120, 70, 14); ctx.fillStyle = '#14213a'; ctx.fill(); ctx.strokeStyle = D.cyan; ctx.lineWidth = 4; ctx.stroke();
+  mono(o.method ?? 'GET', x + 90, y + 140, 36, D.cyan, 'center', 700);
+  rr(x + 166, y + 104, w - 166 - 190, 70, 14); ctx.fillStyle = D.bg2; ctx.fill();
+  mono(o.url ?? '', x + 186, y + 140, o.urlSize ?? 32, D.text, 'left');
+  const pr = o.sent ?? 0, press = pr > 0 && pr < 1 ? Math.sin(pr * Math.PI) : 0;
+  rr(x + w - 170, y + 104 + press * 6, 140, 70, 14); ctx.fillStyle = pr > 0 ? D.amberBg : D.card; ctx.fill(); ctx.strokeStyle = D.amber; ctx.lineWidth = 4; ctx.stroke();
+  mono('Send', x + w - 100, y + 140 + press * 6, 34, D.amber, 'center', 700);
+  // response
+  ctx.fillStyle = D.border; ctx.fillRect(x + 30, y + 212, w - 60, 2);
+  if ((o.statusA ?? 0) > 0) {
+    const ok = !(o.statusColor && o.statusColor !== D.green), col = o.statusColor ?? D.green;
+    ctx.save(); ctx.globalAlpha *= o.statusA; mono('Status', x + 36, y + 262, 30, D.dim, 'left', 700);
+    const sw = monoW(o.status ?? '200 OK', 36, 700) + 50; rr(x + 160, y + 234, sw, 56, 28); ctx.fillStyle = ok ? D.greenBg : D.redBg; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.stroke();
+    mono(o.status ?? '200 OK', x + 160 + sw / 2, y + 263, 36, col, 'center', 700); ctx.restore();
+  }
+  const show = o.show ?? body.length;
+  body.forEach((ln, i) => { if (i < show) mono(ln, x + 40, y + 340 + i * 58, o.bodySize ?? 34, ln.includes('"') ? D.str : D.text, 'left'); });
+  ctx.restore();
+  return h;
+}
+/** response headers card: rows [{k, v, st}] st: 'n' | 'hl' (amber) | 'ghost' (pink dashed, missing) | 'ok' (green) | 'dim'. x,y top-left */
+export function headerCard(x, y, w, rows, o = {}) {
+  const a = o.a ?? 1, size = o.size ?? 34, rh = o.rowH ?? 100, h = 90 + rows.length * rh + 20; if (a <= 0) return h;
+  card(x, y, w, h, { a, fill: '#151823', stroke: o.stroke ?? D.border });
+  ctx.save(); ctx.globalAlpha *= a;
+  mono(o.title ?? 'response headers', x + 36, y + 44, 30, D.dim, 'left', 700);
+  ctx.fillStyle = D.border; ctx.fillRect(x, y + 82, w, 3);
+  rows.forEach((r, i) => {
+    const ra = r.a ?? 1; if (ra <= 0) return; const ry = y + 96 + i * rh, st = r.st ?? 'n';
+    ctx.save(); ctx.globalAlpha *= ra;
+    const col = { n: D.text, hl: D.amber, ghost: D.pink, ok: D.green, dim: D.faint }[st];
+    if (st !== 'n' && st !== 'dim') { if (st === 'ghost') ctx.setLineDash([12, 10]); rr(x + 18, ry + 4, w - 36, rh - 12, 14);
+      ctx.fillStyle = st === 'hl' ? D.amberBg : st === 'ghost' ? D.pinkBg : D.greenBg; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]); }
+    const kc = st === 'n' ? D.cyan : col, vc = st === 'n' ? D.text : col;
+    if (r.v == null) mono(r.k, x + 40, ry + rh / 2 - 4, size, kc, 'left', 700);
+    else if (o.stack) { mono(r.k, x + 40, ry + rh * 0.3, size, kc, 'left', 700); mono(r.v, x + 40, ry + rh * 0.68, size, vc, 'left'); }
+    else { mono(r.k, x + 40, ry + rh / 2 - 4, size, kc, 'left', 700); mono(r.v, x + 48 + monoW(r.k, size, 700), ry + rh / 2 - 4, size, vc, 'left'); }
+    ctx.restore();
+  });
+  ctx.restore(); return h;
+}
+/** URL split into coloured parts, centred at x,y. parts [{t, c, a}]. Returns [{x1, x2}] span of each part */
+export function urlParts(x, y, parts, size = 64, a = 1) {
+  const full = parts.map((p) => p.t).join(''), w = monoW(full, size, 700); let cx = x - w / 2; const spans = [];
+  parts.forEach((p) => { const pw = monoW(p.t, size, 700); mono(p.t, cx, y, size, p.c ?? D.text, 'left', 700, a * (p.a ?? 1)); spans.push({ x1: cx, x2: cx + pw }); cx += pw; });
+  return spans;
+}
+/** a barrier (pink dashed wall) from (x, y1) to (x, y2); p 0..1 drops it in from the top */
+export function wall(x, y1, y2, p = 1, color = D.pink, a = 1) {
+  if (p <= 0 || a <= 0) return; const ye = lerp(y1, y2, p);
+  ctx.save(); ctx.globalAlpha *= a; rr(x - 16, y1, 32, ye - y1, 10); ctx.fillStyle = D.pinkBg; ctx.fill();
+  ctx.setLineDash([16, 12]); ctx.strokeStyle = color; ctx.lineWidth = 5; ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+}
