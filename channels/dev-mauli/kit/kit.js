@@ -1258,3 +1258,50 @@ export function wall(x, y1, y2, p = 1, color = D.pink, a = 1) {
   ctx.save(); ctx.globalAlpha *= a; rr(x - 16, y1, 32, ye - y1, 10); ctx.fillStyle = D.pinkBg; ctx.fill();
   ctx.setLineDash([16, 12]); ctx.strokeStyle = color; ctx.lineWidth = 5; ctx.stroke(); ctx.setLineDash([]); ctx.restore();
 }
+
+// ═════════════════════════ DEV MAULI · SORTING / STRINGS (added 2026-12-17) ═════════════════════════
+/** variable-width array cell (centre x,y): fits long values like 100000 or "10". state like cell(); o.color overrides text colour,
+ *  o.index = small index label below, o.a alpha, o.s scale, o.dashed = ghost outline (expected / missing) */
+export function vCell(x, y, w, h, value, o = {}) {
+  const st = o.state || 'n', a = o.a ?? 1, s = o.s ?? 1; if (a <= 0) return;
+  const map = { n: [D.card, D.border, D.text], active: [D.amberBg, D.amber, D.amber], danger: [D.pinkBg, D.pink, D.pink], ok: [D.greenBg, D.green, D.green],
+    dim: [D.bg2, D.faint, D.faint], blue: ['#14213a', D.blue, D.blue], str: ['#1d2416', '#7f9a5c', D.str] };
+  const [f, b, tc] = map[st];
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  if (o.dashed) { ctx.setLineDash([16, 12]); rr(-w / 2, -h / 2, w, h, h * 0.14); ctx.strokeStyle = b; ctx.lineWidth = 5; ctx.stroke(); ctx.setLineDash([]); }
+  else card(-w / 2, -h / 2, w, h, { fill: f, stroke: b, r: h * 0.14, lw: st === 'n' || st === 'dim' ? 4 : 6, topFill: st === 'n' ? D.cardTop : f });
+  if (value != null) { const txt = String(value), fs = Math.min(h * 0.46, (w - 28) / (txt.length * 0.6)); mono(txt, 0, 3, fs, o.color ?? tc, 'center', 700); }
+  if (o.index != null) mono(String(o.index), 0, h / 2 + 34, 30, D.dim);
+  ctx.restore();
+}
+/** row of vCells centred on cx. items: [{v, state, a, dx, dy, w, dashed, color}] ; returns centre xs */
+export function vRow(cx, y, w, h, gap, items, o = {}) {
+  const n = items.length, total = n * w + (n - 1) * gap, xs = [];
+  items.forEach((it, i) => { const x = cx - total / 2 + w / 2 + i * (w + gap); xs.push(x);
+    vCell(x + (it.dx || 0), y + (it.dy || 0), it.w ?? w, h, it.v, { state: it.state, a: it.a, dashed: it.dashed, color: it.color, index: o.index ? i : null, s: it.s }); });
+  return xs;
+}
+/** a string drawn as one cell per character, between green quote marks. x = left edge, y = centre.
+ *  o.hl = column to highlight (amber), o.hlColor, o.dimFrom = columns >= this are dimmed, o.codes = show char codes under cells,
+ *  o.size cell size, o.a alpha. Returns { xs, right } */
+export function charRow(x, y, str, o = {}) {
+  const size = o.size ?? 120, gap = o.gap ?? 14, a = o.a ?? 1, xs = [];
+  ctx.save(); ctx.globalAlpha *= a;
+  mono('"', x + 18, y, size * 0.7, D.str, 'center', 700);
+  [...str].forEach((ch, i) => {
+    const cx = x + 50 + size / 2 + i * (size + gap); xs.push(cx);
+    const dim = o.dimFrom != null && i >= o.dimFrom, hl = i === o.hl;
+    vCell(cx, y, size, size, ch, { state: hl ? (o.hlState ?? 'active') : dim ? 'dim' : 'n', color: hl ? undefined : dim ? D.faint : D.str });
+    if (o.codes && !dim) mono(String(ch.charCodeAt(0)), cx, y + size / 2 + 40, 34, hl ? (o.hlColor ?? D.amber) : D.dim, 'center', 700);
+  });
+  const right = x + 50 + str.length * (size + gap) - gap;
+  mono('"', right + 32, y, size * 0.7, D.str, 'center', 700);
+  ctx.restore();
+  return { xs, right: right + 50 };
+}
+/** a "less than" verdict glyph between two things: big mono symbol in a ring. sym '<' '>' '?' */
+export function verdict(x, y, sym, color = D.amber, a = 1, s = 1) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  ctx.beginPath(); ctx.arc(0, 0, 54, 0, TAU); ctx.fillStyle = D.bg2; ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.stroke();
+  mono(sym, 0, 4, 64, color, 'center', 700); ctx.restore();
+}
