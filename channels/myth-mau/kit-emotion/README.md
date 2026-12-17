@@ -127,3 +127,13 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: a flying chakra must not cross a figure's head on its way (it read as hitting the elephant); aim it at the crocodile's back, away from the hero, and keep Vishnu on the far side.
 - Lesson: a counter in front of a standing woman must reach the frame bottom or the saree shows under it. Keep badges off the window.
 - Lesson: 155 Hindi words at hm_omega x1.08 with lead 0.35 / gap 0.2 / outro 0.85 = 56.8 s.
+
+## Added 2026-12-17 (Kausalya's blessing run)
+- akshat(x,y,t,k,{n,fall,spread,seed,a}): unbroken rice grains falling from a blessing hand (k 0..1 progress).
+- rakshaWrist(x,y,s,t,{k,skin,skinD,sleeve,herb,hands,glowA}): close-up forearm from the left with a red-gold raksha thread being tied (k 0..1) by a mother's two hands (bangles, maroon sleeves off-frame); herb:true adds the Vishalyakarani sprig at the knot. sleeve '#4C6FB5' + hands 0 = modern son's wrist (no hands).
+- suitcase(x,y,s,open,color): modern suitcase (open shows clothes). achaar(x,y,s,a): glass jar of mango pickle with red cloth lid.
+- walker(): new bun:false for a modern short-haired man seen from behind (the jata bun read wrong on a modern son).
+- Cast presets: Kausalya = woman({crown, maroon saree, saffron blouse, wrinkle 0.35}); prince Ram (before vanvas) = hero({epic, skinC '#4E6FA8', skinDC '#3F5C90', yellow dhoti, saffron cloth, crown}); modern mother = woman({modern, teal saree, wrinkle 0.3}).
+- Lesson: woman hairC other than C.dhair draws grey braid beads that show over a figure standing behind her; keep C.dhair and use wrinkle for age.
+- Lesson: a blessing hand on a bowed head: aim 'touch' at the crown top (local ~[355,-460] at s 0.82 with Ram ~430 px away), or the arm crosses his face.
+- Lesson: 156 Hindi words at hf_alpha x1.04 with lead 0.35 / gap 0.24 / outro 0.9 = 56.3 s. 'उसका आशीर्वाद ही' and 4-word chunks wrap: keep long words alone in a chunk.

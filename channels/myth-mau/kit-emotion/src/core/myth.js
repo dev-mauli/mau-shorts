@@ -195,7 +195,7 @@ function head({ y, eyes, mouth, look, modern, tear, t, hairC = C.dhair, ascetic 
 
 // ───────────────────────── the brothers (silhouettes + Lakshman on guard) ─────────────────────────
 // silhouette walking away (back view). origin = feet. h = height in px. bow: carries a bow. walk phase.
-export function walker(x, y, h, walk = 0, { bow = true, color = C.ink2, hair = false, saree = false } = {}) {
+export function walker(x, y, h, walk = 0, { bow = true, color = C.ink2, hair = false, saree = false, bun = true } = {}) {
   ctx.save(); ctx.translate(x, y); const k = h / 600; ctx.scale(k, k); ctx.fillStyle = color; ctx.strokeStyle = color;
   const sw = Math.sin(walk) * 22;
   ctx.lineCap = 'round';
@@ -206,7 +206,7 @@ export function walker(x, y, h, walk = 0, { bow = true, color = C.ink2, hair = f
   ctx.lineWidth = 34; ctx.beginPath(); ctx.moveTo(-68, -470); ctx.lineTo(-88 - sw * 0.5, -320); ctx.stroke(); ctx.beginPath(); ctx.moveTo(68, -470); ctx.lineTo(88 + sw * 0.5, -320); ctx.stroke();
   ctx.beginPath(); ctx.arc(0, -545, 52, 0, TAU); ctx.fill();
   if (hair) { ctx.beginPath(); ctx.moveTo(-30, -560); ctx.quadraticCurveTo(-10, -380, 10, -330); ctx.lineTo(30, -340); ctx.quadraticCurveTo(10, -400, 30, -560); ctx.fill(); }
-  else { ctx.beginPath(); ctx.arc(0, -598, 26, 0, TAU); ctx.fill(); }   // jata bun
+  else if (bun) { ctx.beginPath(); ctx.arc(0, -598, 26, 0, TAU); ctx.fill(); }   // jata bun (bun:false = modern short hair)
   if (bow) { ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(-170, -420, 210, -0.55, 0.55); ctx.stroke(); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-170 + Math.cos(-0.55) * 210, -420 + Math.sin(-0.55) * 210); ctx.lineTo(-170 + Math.cos(0.55) * 210, -420 + Math.sin(0.55) * 210); ctx.stroke();
     rr(28, -560, 34, 190, 10); ctx.fill(); }
   ctx.restore();
@@ -1707,3 +1707,79 @@ export function waterFront(t, y0, { a = 0.9, color = '#2F6B7A', hi = '#5AA2B0', 
 }
 // glass of chai (cutting chai), origin = base
 export function chai(x, y, s = 1, steamT = null) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = 'rgba(230,240,245,0.7)'; ctx.beginPath(); ctx.moveTo(-34, -90); ctx.lineTo(34, -90); ctx.lineTo(26, 0); ctx.lineTo(-26, 0); ctx.fill(); ctx.fillStyle = '#B9733E'; ctx.beginPath(); ctx.moveTo(-31, -70); ctx.lineTo(31, -70); ctx.lineTo(26, -4); ctx.lineTo(-26, -4); ctx.fill(); ell(0, -70, 31, 6, '#D4925A'); ctx.restore(); if (steamT != null) steam(x, y - 100 * s, steamT, 0.6); }
+
+// ───────────────────────── Kausalya's blessing (2026-12-17) ─────────────────────────
+// akshat: unbroken rice grains falling from a blessing hand. (x,y) = where they leave the hand; k 0..1 progress; spread px.
+export function akshat(x, y, t, k = 1, { n = 18, fall = 260, spread = 90, seed = 3, a = 1 } = {}) {
+  ctx.save(); ctx.globalAlpha *= a;
+  for (let i = 0; i < n; i++) {
+    const d = rnd(i * 3.1 + seed) * 0.5, p = clamp((k - d) / 0.5); if (p <= 0) continue;
+    const gx = x + (rnd(i * 5.3 + seed) - 0.5) * spread * (0.4 + p), gy = y + p * fall * (0.6 + rnd(i * 1.7) * 0.6);
+    ctx.save(); ctx.translate(gx, gy); ctx.rotate(rnd(i * 9.1) * 3 + t * 2 * (rnd(i) - 0.5)); ctx.globalAlpha *= (p < 0.92 ? 1 : (1 - p) / 0.08);
+    ell(0, 0, 9, 4.5, '#FFF8E6'); ell(-2, -1, 4, 2, '#FFFFFF'); ctx.restore();
+  }
+  ctx.restore();
+}
+// close-up of a forearm (coming from the left) with a raksha thread being tied by a mother's two hands.
+// k 0..1 = tying progress (thread wraps, knot, herb sprig appears). skin/skinD = forearm colours; sleeve = cuff colour or null (epic = gold bangle).
+export function rakshaWrist(x, y, s = 1, t = 0, { k = 1, skin = '#4E6FA8', skinD = '#3F5C90', sleeve = null, herb = true, hands = 1, handSkin = C.dskin, handSkinD = C.dskinD, glowA = 0.2 } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (glowA) glow(0, 0, 420, C.flame, glowA);
+  // forearm + hand (palm down, fingers to the right)
+  ctx.fillStyle = skinD; rr(-700, -78, 690, 156, 70); ctx.fill();
+  ctx.fillStyle = skin; rr(-700, -70, 680, 140, 66); ctx.fill();
+  ctx.fillStyle = skin; ctx.beginPath(); ctx.moveTo(-40, -70); ctx.quadraticCurveTo(120, -96, 230, -58); ctx.quadraticCurveTo(330, -40, 330, 0); ctx.quadraticCurveTo(330, 40, 230, 50); ctx.quadraticCurveTo(120, 86, -40, 70); ctx.fill();
+  ctx.strokeStyle = skinD; ctx.lineWidth = 5; for (const fy of [-30, 0, 28]) { ctx.beginPath(); ctx.moveTo(200, fy); ctx.lineTo(318, fy * 0.7); ctx.stroke(); }
+  ell(120, 72, 70, 26, skinD);   // thumb under
+  if (sleeve) { ctx.fillStyle = sleeve; rr(-720, -100, 260, 200, 30); ctx.fill(); }
+  else { ctx.fillStyle = C.gold; rr(-470, -82, 40, 164, 14); ctx.fill(); ctx.fillStyle = C.goldD; ctx.fillRect(-462, -82, 8, 164); }
+  // thread wraps (red + gold) round the wrist at x ≈ -110
+  const wraps = Math.floor(clamp(k * 1.4) * 3 + 0.001);
+  for (let i = 0; i < wraps; i++) { const wx = -150 + i * 26; ctx.fillStyle = i % 2 ? C.gold : '#C8202E'; rr(wx - 8, -76, 16, 152, 8); ctx.fill(); }
+  if (k > 0.72) {   // knot + tails + herb sprig
+    const p = clamp((k - 0.72) / 0.28);
+    circle(-124, -84, 16, '#C8202E'); line([[-124, -84], [-150, -84 - 60 * p], [-140, -84 - 110 * p]], '#C8202E', 7); line([[-124, -84], [-100, -84 - 55 * p], [-112, -84 - 100 * p]], C.gold, 6);
+    if (herb) { ctx.save(); ctx.translate(-124, -96); ctx.scale(p, p);
+      line([[0, 0], [0, -70]], '#3E7A3A', 6);
+      for (const [lx, ly, r] of [[-26, -40, -0.6], [26, -52, 0.6], [-20, -78, -0.4], [18, -88, 0.4]]) { ctx.save(); ctx.translate(lx, ly); ctx.rotate(r); ell(0, 0, 26, 12, '#5BAE6A'); line([[-20, 0], [20, 0]], '#3E7A3A', 3); ctx.restore(); }
+      ctx.restore(); }
+  }
+  // the mother's hands holding the thread ends (from above and below)
+  if (hands) {
+    ctx.save(); ctx.globalAlpha *= hands;
+    const tug = Math.sin(t * 5) * 6 * (k < 0.72 ? 1 : 0);
+    const arm = (x0, y0, x1, y1) => {   // forearm with a maroon sleeve edge + bangles, ending in a rounded hand
+      line([[x0, y0], [x1, y1]], handSkinD, 96); line([[x0, y0], [x1, y1]], handSkin, 84);
+      ell(x1, y1, 62, 44, handSkin);
+      const bx = lerp(x0, x1, 0.38), by = lerp(y0, y1, 0.38), ang = Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2;
+      for (let i = 0; i < 4; i++) { const ox = Math.cos(ang) * 46, oy = Math.sin(ang) * 46, dx = (x1 - x0) * 0.025 * i, dy = (y1 - y0) * 0.025 * i;
+        line([[bx + dx - ox, by + dy - oy], [bx + dx + ox, by + dy + oy]], i % 2 ? C.red : C.gold, 9); }
+      line([[x0, y0], [lerp(x0, x1, 0.12), lerp(y0, y1, 0.12)]], C.maroon, 104);
+    };
+    arm(560, -820, 85, -150 + tug); line([[40, -150 + tug], [-90, -110]], '#C8202E', 6);
+    arm(600, 800, 95, 145 - tug); line([[50, 150 - tug], [-100, 100]], C.gold, 5);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+// modern suitcase, origin = base centre; open 0..1 lifts the lid (back view inside shows clothes)
+export function suitcase(x, y, s = 1, open = 0, color = '#3A5894') {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#2A3E6A'; rr(-230, -150, 460, 150, 20); ctx.fill();
+  ctx.fillStyle = color; rr(-222, -144, 444, 136, 16); ctx.fill();
+  if (open > 0) { for (const [cx, cw, c] of [[-120, 170, C.red], [70, 190, C.teal], [-20, 150, C.cream]]) { ctx.fillStyle = c; rr(cx - cw / 2, -150 - 20, cw, 40, 10); ctx.fill(); } }
+  ctx.save(); ctx.translate(-230, -150); ctx.rotate(-open * 1.55); ctx.fillStyle = '#2A3E6A'; rr(0, -40, 460, 46, 16); ctx.fill(); ctx.fillStyle = color; rr(6, -36, 448, 36, 12); ctx.fill(); ctx.restore();
+  ctx.fillStyle = '#1E2A44'; for (const sx of [-110, 110]) ctx.fillRect(sx - 6, -144, 12, 136);
+  ctx.restore();
+}
+// glass jar of mango pickle (achaar) with a red cloth lid tied with string
+export function achaar(x, y, s = 1, a = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.globalAlpha *= a;
+  ctx.fillStyle = 'rgba(230,240,245,0.55)'; rr(-62, -150, 124, 150, 26); ctx.fill();
+  ctx.fillStyle = '#D9822B'; rr(-54, -110, 108, 104, 20); ctx.fill();
+  for (const [px, py] of [[-24, -80], [18, -64], [-10, -36], [28, -28], [-34, -22]]) ell(px, py, 14, 10, '#F2B33A');
+  ctx.fillStyle = '#B5443F'; ctx.beginPath(); ctx.moveTo(-74, -150); ctx.quadraticCurveTo(0, -196, 74, -150); ctx.lineTo(84, -126); ctx.quadraticCurveTo(0, -140, -84, -126); ctx.fill();
+  line([[-66, -146], [66, -146]], C.cream, 5);
+  ell(-30, -120, 10, 30, 'rgba(255,255,255,0.35)');
+  ctx.restore();
+}
