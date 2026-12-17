@@ -1559,3 +1559,139 @@ export function tyreX(x, y, s, t, o = {}) {
   ctx.restore();
   return { wall: [x, y - 300 * s], o2: [x - 420 * s + rnd(2) * 290 * s, y], n2: [x - 300 * s, y], inside: [x - 280 * s, y - 470 * s], outside: [x + 280 * s, y - 470 * s] };
 }
+
+// ═════════════ NIGHT FOG & HEADLIGHTS (added for "Stop Using High Beam in Fog") ═════════════
+export const NF = { sky: '#1B2333', sky2: '#222C40', block: ['#2B3548', '#2F3A50', '#28324A'], win: '#E8C46A', winOff: '#3A4560',
+  road: '#454B5A', line: '#C9CED8', fog: '#C9D3DD', fogHi: '#E9EEF2', beam: '#FFE9A0', green: '#4E9A5D', greenShade: '#3F8250' };
+/** night street in fog, side view (road top at gy). fog 0..1 = flat haze layers over everything; speed = lane dash scroll px/s */
+export function nightFog(t, gy = 1080, fog = 1, speed = 0) {
+  fillAll(NF.sky); ctx.fillStyle = NF.sky2; ctx.fillRect(-300, gy - 700, W + 600, 700);
+  const bl = [[-80, 420, 0], [170, 540, 1], [420, 380, 2], [640, 500, 0], [880, 440, 1]];
+  for (const [x, h, c] of bl) {
+    const top = gy - 120 - h; ctx.fillStyle = NF.block[c]; ctx.fillRect(x, top, 230, h + 140);
+    rr(x + 150, top - 50, 56, 50, 8); ctx.fillStyle = '#1F2738'; ctx.fill();
+    for (let r = 0; r < Math.floor(h / 110); r++) for (let k = 0; k < 2; k++) { rr(x + 34 + k * 90, top + 40 + r * 110, 56, 62, 6); ctx.fillStyle = rnd(x + r * 7 + k) > 0.55 ? NF.win : NF.winOff; ctx.fill(); }
+  }
+  // street lamp
+  rr(70, gy - 470, 14, 450, 6); ctx.fillStyle = '#1F2738'; ctx.fill(); rr(70, gy - 470, 90, 14, 6); ctx.fill(); rr(130, gy - 462, 40, 18, 8); ctx.fillStyle = NF.win; ctx.fill();
+  ctx.save(); ctx.globalAlpha = 0.18; circle(150, gy - 450, 110, NF.beam); ctx.restore();
+  ctx.fillStyle = '#353C4C'; ctx.fillRect(-300, gy - 120, W + 600, 130); ctx.fillStyle = '#2C3240'; ctx.fillRect(-300, gy - 14, W + 600, 14);
+  ctx.fillStyle = NF.road; ctx.fillRect(-300, gy, W + 600, 900);
+  ctx.fillStyle = NF.line; for (let k = -2; k < 8; k++) { const x = ((k * 260 - t * speed) % 1560 + 1560) % 1560 - 300; rr(x, gy + 160, 150, 18, 9); ctx.fill(); }
+  nightHaze(t, fog, gy);
+}
+/** flat fog over a night scene: an even veil + drifting lighter bands (draw before the car's beams so beams sit on top) */
+export function nightHaze(t, a = 1, gy = 1080) {
+  if (a <= 0) return; ctx.save();
+  ctx.globalAlpha = 0.42 * clamp(a); ctx.fillStyle = NF.fog; ctx.fillRect(-300, -300, W + 600, H + 600);
+  for (let i = 0; i < 7; i++) { const y = 240 + i * ((gy + 100) / 7), w = 700 + rnd(i) * 500, x = ((rnd(i + 3) * 1600 + t * (20 + rnd(i + 5) * 24)) % 1900) - 500;
+    ctx.globalAlpha = a * (0.12 + rnd(i + 9) * 0.12); rr(x, y, w, 80 + rnd(i + 1) * 60, 60); ctx.fillStyle = NF.fogHi; ctx.fill(); }
+  ctx.restore();
+}
+/** headlight beam from a V.car at (cx, gy) scale s facing right. mode 'low' (cut-off, dips to the road), 'high' (long, tilted up),
+ *  'fog' (from the bumper, low and wide). a = strength 0..1, k = how far the beam has grown 0..1. Returns lamp point. */
+export function beam(cx, gy, s, mode = 'low', a = 1, k = 1) {
+  const lx = cx + (mode === 'fog' ? 372 : 378) * s, ly = gy - (mode === 'fog' ? 78 : 155) * s;
+  if (a <= 0) return [lx, ly];
+  const L = (mode === 'high' ? 1150 : mode === 'fog' ? 560 : 820) * s * clamp(k);
+  ctx.save(); ctx.globalAlpha = 0.5 * a; ctx.fillStyle = NF.beam; ctx.beginPath(); ctx.moveTo(lx, ly - 12 * s);
+  if (mode === 'high') { ctx.lineTo(lx + L, ly - 330 * s * clamp(k)); ctx.lineTo(lx + L, ly + 150 * s * clamp(k)); }
+  else if (mode === 'low') { ctx.lineTo(lx + L, ly + 40 * s * clamp(k)); ctx.lineTo(lx + L * 0.42, gy + 4); }
+  else { ctx.lineTo(lx + L, ly + 10 * s); ctx.lineTo(lx + L * 0.7, gy + 4); }
+  ctx.lineTo(lx, ly + 12 * s); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 0.9 * a; circle(lx, ly, 22 * s, NF.beam); ctx.restore();
+  return [lx, ly];
+}
+/** glowing white wall of lit fog: flat stacked translucent rounded rects centred at (x, y), w x h, a 0..1 */
+export function glareWall(x, y, w, h, a = 1) {
+  if (a <= 0) return; ctx.save();
+  for (const [f, al] of [[1, 0.28], [0.78, 0.32], [0.55, 0.4]]) { ctx.globalAlpha = al * a; rr(x - w * f / 2, y - h * f / 2, w * f, h * f, Math.min(w, h) * f / 2); ctx.fillStyle = NF.fogHi; ctx.fill(); }
+  ctx.restore();
+}
+/** yellow arrows travelling from (x0, y0) back toward (x1, y1): light bouncing back. n arrows, a 0..1 */
+export function bounceBack(x0, y0, x1, y1, t, a = 1, n = 4, spread = 120) {
+  if (a <= 0) return; const ang = Math.atan2(y1 - y0, x1 - x0);
+  for (let i = 0; i < n; i++) { const ph = (t * 0.9 + i / n) % 1, off = (i - (n - 1) / 2) * spread / Math.max(1, n - 1);
+    const x = lerp(x0, x1, ph) - Math.sin(ang) * off, y = lerp(y0, y1, ph) + Math.cos(ang) * off;
+    yArrow(x, y, 130, ang, a * Math.min(1, Math.sin(ph * Math.PI) * 2)); }
+}
+/** first-person night windscreen in fog. o = { beam: 'off'|'low'|'high', glare 0..1 (white wall), edge 0..1 (road edge lines visible),
+ *  edgeHl 0..1 (yellow edge lines), fog 0..1, icon: draws the matching dash lamp } */
+export function nightPov(t, o = {}) {
+  fillAll('#141A26');
+  const glass = () => { ctx.beginPath(); ctx.moveTo(110, 360); ctx.quadraticCurveTo(540, 300, 970, 360); ctx.lineTo(1040, 1120); ctx.quadraticCurveTo(540, 1170, 40, 1120); ctx.closePath(); };
+  ctx.save(); glass(); ctx.clip();
+  ctx.fillStyle = NF.sky; ctx.fillRect(0, 300, W, 400); ctx.fillStyle = '#20283A'; ctx.fillRect(0, 640, W, 600);
+  ctx.beginPath(); ctx.moveTo(500, 640); ctx.lineTo(580, 640); ctx.lineTo(1040, 1200); ctx.lineTo(40, 1200); ctx.closePath(); ctx.fillStyle = NF.road; ctx.fill();
+  const e = clamp(o.edge ?? 0.3), eh = clamp(o.edgeHl || 0);
+  ctx.save(); ctx.globalAlpha = e; line([[505, 645], [90, 1180]], eh > 0.5 ? C.yellow : NF.line, 16); line([[575, 645], [990, 1180]], eh > 0.5 ? C.yellow : NF.line, 16);
+  for (let k = 0; k < 5; k++) { const ph = ((t * 0.6 + k / 5) % 1), yy = lerp(650, 1150, ph * ph), ww = lerp(6, 40, ph * ph), hh = lerp(14, 110, ph * ph); rr(540 - ww / 2, yy, ww, hh, ww / 2); ctx.fillStyle = NF.line; ctx.fill(); }
+  ctx.restore();
+  // low beam pool on the road
+  if (o.beam === 'low' || o.beam === 'fog') { ctx.save(); ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.moveTo(360, 860); ctx.lineTo(720, 860); ctx.lineTo(1000, 1180); ctx.lineTo(80, 1180); ctx.closePath(); ctx.fillStyle = NF.beam; ctx.fill(); ctx.restore(); }
+  nightHaze(t, o.fog ?? 1, 760);
+  const g = clamp(o.glare || 0);
+  if (g > 0) { ctx.save(); ctx.globalAlpha = 0.75 * g; ctx.fillStyle = NF.fogHi; ctx.fillRect(0, 300, W, 900); ctx.restore(); glareWall(540, 760, 900, 640, g);
+    ctx.save(); ctx.globalAlpha = 0.5 * g; ctx.beginPath(); ctx.moveTo(250, 1180); ctx.lineTo(540, 560); ctx.lineTo(830, 1180); ctx.closePath(); ctx.fillStyle = NF.beam; ctx.fill(); ctx.restore(); }
+  ctx.restore();
+  glass(); ctx.lineWidth = 34; ctx.strokeStyle = '#0F131C'; ctx.stroke();
+  ctx.fillStyle = '#0F131C'; ctx.beginPath(); ctx.moveTo(-300, 1130); ctx.quadraticCurveTo(540, 1080, 1380, 1130); ctx.lineTo(1380, 2300); ctx.lineTo(-300, 2300); ctx.closePath(); ctx.fill();
+  if (o.icon) beamIcon(540, 1210, 0.55, o.beam === 'high' ? 'high' : 'low', 1);
+}
+/** dashboard beam lamp: kind 'high' (blue, straight rays), 'low' (green, rays slanting down), 'fog' (green, slanting rays + wavy line).
+ *  on 0..1 lights it; ~260 px at s 1. hl = yellow ring */
+export function beamIcon(x, y, s, kind = 'low', on = 1, hl = 0) {
+  const col = on > 0.5 ? (kind === 'high' ? C.shirt : NF.green) : '#4A505C';
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  circle(0, 0, 150, '#1F232C'); if (hl > 0) { ctx.globalAlpha = clamp(hl); ctx.beginPath(); ctx.arc(0, 0, 164, 0, TAU); ctx.lineWidth = 16; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.globalAlpha = 1; }
+  ctx.beginPath(); ctx.moveTo(10, -70); ctx.quadraticCurveTo(120, -70, 120, 0); ctx.quadraticCurveTo(120, 70, 10, 70); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+  for (let i = 0; i < 4; i++) { const yy = -54 + i * 36, dy = kind === 'high' ? 0 : 22;
+    line([[-14, yy], [-104, yy + dy]], col, 16); }
+  if (kind === 'fog') { ctx.beginPath(); ctx.moveTo(-60, -84); for (let k = 0; k <= 6; k++) ctx.lineTo(-60 + (k % 2 ? 14 : -14), -84 + k * 28); ctx.lineWidth = 10; ctx.strokeStyle = col; ctx.stroke(); }
+  ctx.restore();
+}
+/** dark dashboard strip filling the frame (for beam icons + finger) */
+export function dashPanel() { fillAll('#2A2F3A'); rr(60, 520, 960, 640, 60); ctx.fillStyle = '#1F232C'; ctx.fill(); rr(60, 520, 960, 40, [60, 60, 0, 0]); ctx.fillStyle = '#3A404D'; ctx.fill(); }
+/** fog droplet for x-ray macros: cyan outline circle with a highlight. r = radius */
+export function droplet(x, y, r, a = 1, lit = 0) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha = a;
+  circle(x, y, r, lit > 0 ? C.yellow : C.xnavy); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.lineWidth = Math.max(3, r * 0.14); ctx.strokeStyle = C.cyan; ctx.stroke();
+  ell(x - r * 0.35, y - r * 0.38, r * 0.28, r * 0.16, lit > 0 ? C.white : C.cyan, -0.6); ctx.restore();
+}
+/** field of n drifting droplets over the frame (x-ray). Returns positions [[x,y,r]] for picking targets */
+export function dropletField(t, n = 40, a = 1, rmin = 22, rmax = 54, region = [60, 220, 960, 1000]) {
+  const out = [];
+  for (let i = 0; i < n; i++) { const r = lerp(rmin, rmax, rnd(i + 31)), x = region[0] + rnd(i + 3) * region[2] + Math.sin(t * 0.7 + i) * 14, y = region[1] + rnd(i + 17) * region[3] + Math.cos(t * 0.6 + i * 1.3) * 12;
+    out.push([x, y, r]); droplet(x, y, r, a); }
+  return out;
+}
+/** a light ray (yellow) hitting a droplet at (x, y, r) from the left, then scattering in n directions. k1 = incoming 0..1, k2 = scatter 0..1 */
+export function scatterRay(x, y, r, k1 = 1, k2 = 0, n = 7, len = 300, back = false) {
+  const sx = x - 620, ex = x - r;
+  if (k1 > 0) line([[sx, y], [lerp(sx, ex, clamp(k1)), y]], C.yellow, 16);
+  if (k1 >= 1 && k2 > 0) for (let i = 0; i < n; i++) { const a = back ? Math.PI + (i - (n - 1) / 2) * 0.32 : -Math.PI + i * TAU / n + 0.3;
+    const x0 = x + Math.cos(a) * r, y0 = y + Math.sin(a) * r; yArrow(x0, y0, len * clamp(k2), a, 1); }
+}
+/** car seen from the front (~620 x 400 at s 1), origin = ground centre. o = { lamps 0..1, fog 0..1 (bumper fog lamps lit), glare 0..1 (light rays), color } */
+export function carFront(x, y, s, o = {}) {
+  const col = o.color || CC.blue, sh = CC.blueShade;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ell(0, -4, 340, 24, 'rgba(0,0,0,0.25)');
+  rr(-290, -90, 90, 90, 20); ctx.fillStyle = CC.tire; ctx.fill(); rr(200, -90, 90, 90, 20); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-200, -300); ctx.lineTo(200, -300); ctx.lineTo(250, -200); ctx.lineTo(-250, -200); ctx.closePath(); ctx.fillStyle = sh; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-180, -290); ctx.lineTo(180, -290); ctx.lineTo(222, -210); ctx.lineTo(-222, -210); ctx.closePath(); ctx.fillStyle = CC.glass; ctx.fill();
+  line([[-120, -270], [-150, -220]], CC.glassHi, 12);
+  rr(-310, -210, 620, 170, 50); ctx.fillStyle = col; ctx.fill(); rr(-310, -95, 620, 60, [0, 0, 40, 40]); ctx.fillStyle = sh; ctx.fill();
+  rr(-110, -160, 220, 50, 16); ctx.fillStyle = '#1F232C'; ctx.fill();
+  const lc = (o.lamps || 0) > 0.5 ? NF.beam : '#D9DDE4', fc = (o.fog || 0) > 0.5 ? NF.beam : '#8E939E';
+  rr(-280, -180, 130, 56, 22); ctx.fillStyle = lc; ctx.fill(); rr(150, -180, 130, 56, 22); ctx.fill();
+  circle(-235, -64, 24, fc); circle(235, -64, 24, fc);
+  const glow = (gx, gy, r, a) => { if (a <= 0) return; ctx.save(); ctx.globalAlpha = 0.35 * a; circle(gx, gy, r, NF.beam); ctx.globalAlpha = 0.25 * a; circle(gx, gy, r * 1.8, NF.beam); ctx.restore(); };
+  glow(-215, -152, 80, o.lamps || 0); glow(215, -152, 80, o.lamps || 0); glow(-235, -64, 60, o.fog || 0); glow(235, -64, 60, o.fog || 0);
+  const g = o.glare || 0;
+  if (g > 0) { ctx.save(); ctx.globalAlpha = g; ctx.strokeStyle = NF.beam; ctx.lineWidth = 12; ctx.lineCap = 'round';
+    for (const [gx, gy] of [[-235, -64], [235, -64], [-215, -152], [215, -152]]) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.2; ctx.beginPath(); ctx.moveTo(gx + Math.cos(a) * 70, gy + Math.sin(a) * 70); ctx.lineTo(gx + Math.cos(a) * 130, gy + Math.sin(a) * 130); ctx.stroke(); } ctx.restore(); }
+  ctx.restore();
+}
+/** flat fog veil for top-down / any scene (no bands) */
+export function veil(a = 0.5, col = NF.fog) { if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(-300, -300, W + 600, H + 600); ctx.restore(); }

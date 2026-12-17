@@ -111,3 +111,17 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: V.gauge's '0' / '40' labels both sit at the dial bottom and read as one number: pass ['',''] and show the reading in a pill under the dial when a small difference matters.
 - Lesson: sidewall text at 70 px runs off both edges; 52 px at R 900 fits "MAX PRESS 300 kPa (44 PSI)".
 - Lesson: pgauge at angle -0.9 near a wheel at x 500 clips the dial on the right after the push-in: use -1.2 (more upright).
+
+## Added 2026-12-17 (Stop Using High Beam in Fog)
+- V.NF night-fog palette · V.nightFog(t,gy,fog,speed) foggy Indian street at NIGHT (dark blocks, lit windows, street lamp, scrolling lane dashes) · V.nightHaze(t,a,gy) flat fog veil + bands for night · V.veil(a,col) plain veil for any scene (e.g. top-down fog).
+- V.beam(cx,gy,s,mode,a,k) headlight cone from a V.car (draw BEFORE the car): 'low' cut-off dipping to the road, 'high' long + tilted up, 'fog' low and wide from the bumper; k grows it. Returns the lamp point.
+- V.glareWall(x,y,w,h,a) flat stacked glow = lit fog · V.bounceBack(x0,y0,x1,y1,t,a,n,spread) yellow arrows returning to the driver.
+- V.nightPov(t,{beam,glare,edge,edgeHl,fog,icon}) first-person night windscreen: glare 1 = white wall, edge = road edge lines visible (edgeHl turns them yellow).
+- V.beamIcon(x,y,s,'high'|'low'|'fog',on,hl) dashboard lamp symbols (blue high, green low/fog) · V.dashPanel() dark dash for them (pair with V.finger).
+- V.droplet(x,y,r,a,lit) / V.dropletField(t,n,a,rmin,rmax,region) x-ray fog droplets · V.scatterRay(x,y,r,k1,k2,n,len) yellow ray hits a droplet and scatters every way.
+- V.carFront(x,y,s,{lamps,fog,glare}) car seen from the front (~620x400), bumper fog lamps at (±235, -64)*s, glare = yellow rays.
+- Engine fix (captions.js): a chunk's first word is now matched only AFTER the previous chunk's words, so a repeated word ("don't GO brighter. GO lower") no longer starts the next chunk early.
+- Lesson: side-view car at s 0.7 left the top half of night shots empty; s 0.9 at x 320 fills the frame and the beams read on a phone.
+- Lesson: V.bar's ink labels vanish on night/dark scenes: pass '' and draw white bigText labels above the bars.
+- Lesson: top-down stopwatch + pill between two cars: lead car y 330, ours y 1040, stopwatch y 640 s 0.4, pill y 815 size 50, or the pill sits on our car.
+- Lesson: grab the cover a few frames after a cut; on the cut itself the white flash washes it out.

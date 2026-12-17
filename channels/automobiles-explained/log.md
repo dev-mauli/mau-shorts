@@ -8,3 +8,4 @@
 - 2026-12-14 | Never open a hot radiator cap: what happens inside a cooling system | Maintenance | Never Open a Hot Radiator Cap #shorts | https://www.youtube.com/shorts/iUn2Jpq0N0w | tags 6, hashtags 5
 - 2026-12-15 | The 3-second rule: how far behind the car ahead you should really be | Driving tips & safety | You're Following Too Close #shorts | https://www.youtube.com/shorts/QuHh75p7q1Q | tags 7, hashtags 6
 - 2026-12-16 | Nitrogen vs normal air in your tyres: is it worth paying for? | Driving myths | Your Tyres Are Already 78% Nitrogen #shorts | https://www.youtube.com/shorts/ZMlSI1wHC-w | tags 5, hashtags 7
+- 2026-12-17 | Fog lights vs high beam in fog: which helps you see? | Driving tips & safety | Stop Using High Beam in Fog #shorts | https://www.youtube.com/shorts/IaQJ6MJPkv8 | tags 6, hashtags 5
