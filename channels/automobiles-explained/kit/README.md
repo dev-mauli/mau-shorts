@@ -125,3 +125,19 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: V.bar's ink labels vanish on night/dark scenes: pass '' and draw white bigText labels above the bars.
 - Lesson: top-down stopwatch + pill between two cars: lead car y 330, ours y 1040, stopwatch y 640 s 0.4, pill y 815 size 50, or the pill sits on our car.
 - Lesson: grab the cover a few frames after a cut; on the cut itself the white flash washes it out.
+
+## Added 2026-12-18 (Petrol in a Diesel Car Ruins It Like This)
+- V.FS forecourt palette · V.fuelStation(t,gy) sunny Indian fuel-station forecourt (canopy on pillars, low blocks, concrete floor; no brand) · V.dispenser(x,y,s,{label,col,shade,digits,nozzle,hl}) fuel pump (PETROL green / DIESEL dark), returns {hose,top}.
+- V.nozzle(x,y,s,rot,{slim,col,label,hl}) fuel nozzle, origin = spout tip pointing along rot; slim:false = thick diesel spout. Returns {hose}. V.hose(x0,y0,x1,y1,sag) sagging hose between dispenser and nozzle.
+- V.carFlap(x,y,s,open,label) fuel flap on a side-view V.car (call after the car), returns the neck point for a nozzle tip.
+- V.fillerNeck(s,{hw,len}) cutaway filler pipe along +x from the mouth (rotate the frame yourself, draw the nozzle after it so the spout shows in the bore).
+- V.hpPumpX(x,y,s,t,{fluid,film,grind,flecks,hl}) x-ray high-pressure fuel pump: barrel, plunger on a cam, yellow lubricating film; grind = red walls + sparks + rattle, flecks = metal bits. Returns {film,plunger,out,cam,top}.
+- V.filmMacro(t,{film,petrol,grind}) x-ray macro of two toothed metal surfaces with a yellow fuel film; pale petrol streaks wash it away; grind closes the gap with sparks.
+- V.fuelSystemX(x,y,s,t,{flow,flecks,dmg,hl}) x-ray tank → pump → rail → 4 injectors in the engine; flecks ride pump→injectors, dmg turns pump/injectors red. Returns {tank,pump,rail,inj[4],engine}.
+- V.jerry(x,y,s,text,col,sh) fuel can · V.phone(x,y,s,{t,text,sub,ring}) phone calling with ring arcs · V.ignition(x,y,s,a,{hl}) key switch, angles in V.IGN {OFF,ACC,ON,START}, returns label centres · V.tankDrain(x,y,s,t,level,flow) x-ray tank draining into a can · V.pumpPart / V.injectorPart loose replacement parts · V.speech(text,x,y,size,tx,ty,sc) speech bubble.
+- Lesson: an x-ray car sliding in from x 1500 leaves an empty first frame: start it from x 800 (already partly in frame).
+- Lesson: nozzles at s 1.25 and hpPumpX at s 0.95 read too small on a phone; use nozzle s 1.4-2.0 and hpPumpX s 1.15 (centre y 780, top pill at y 220).
+- Lesson: yellow at alpha 0.45 on x-ray navy reads as muddy olive; use alpha 0.75 for diesel/fuel fills.
+- Lesson: a red X on a dial label hides the word: scale it to 0.2 and offset it so the yellow label still reads.
+- Lesson: ignition at s 1.3 puts START near the right edge: centre the dial at x 480.
+- Lesson: a shot whose first prop drops in on a later word opens blank: show its pill or a placeholder prop (spanner) from lt 0.05.

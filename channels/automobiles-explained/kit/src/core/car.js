@@ -1695,3 +1695,282 @@ export function carFront(x, y, s, o = {}) {
 }
 /** flat fog veil for top-down / any scene (no bands) */
 export function veil(a = 0.5, col = NF.fog) { if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(-300, -300, W + 600, H + 600); ctx.restore(); }
+
+// ═════════════ WRONG FUEL (added for "Petrol in a Diesel Car Ruins It Like This") ═════════════
+export const FS = { canopy: '#ECE7DD', canopyShade: '#D6CFC2', stripe: '#3A7BD5', pillar: '#C9CED8', floor: '#D9D3C6', floorShade: '#C9C2B5',
+  island: '#B9B2A4', petrol: '#4E9A5D', petrolShade: '#3F8250', diesel: '#3A404D', dieselShade: '#2A2F3A', body: '#FFFFFF', bodyShade: '#E1DCD2',
+  screen: '#1F2A44', metal: '#B8BCC6', metalShade: '#8E939E', grip: '#23262E', fleck: '#C9CED8' };
+/** sunny Indian fuel-station forecourt: sky, low buildings, canopy on pillars across the top, concrete floor (top at gy). No brand. */
+export function fuelStation(t, gy = 1150) {
+  fillAll(C.sky);
+  const bl = [[-60, 300, '#E9D3B0'], [200, 380, '#CFDCE3'], [470, 260, '#F0C9B8'], [720, 340, '#DDE3C8']];
+  for (const [bx, h, c] of bl) { const top = gy - 60 - h; ctx.fillStyle = c; ctx.fillRect(bx, top, 240, h + 80);
+    for (let r = 0; r < Math.floor(h / 120); r++) for (let k = 0; k < 2; k++) { rr(bx + 40 + k * 96, top + 40 + r * 120, 56, 64, 6); ctx.fillStyle = '#7F93A6'; ctx.fill(); } }
+  rr(1000, gy - 260, 22, 240, 8); ctx.fillStyle = '#8C6A58'; ctx.fill(); circle(1010, gy - 310, 90, C.leaf); circle(970, gy - 260, 56, '#4E9A5D');
+  // pillars + canopy
+  for (const px of [70, 1010]) { rr(px - 26, 200, 52, gy - 200, 8); ctx.fillStyle = FS.pillar; ctx.fill(); ctx.fillStyle = 'rgba(26,26,30,0.1)'; ctx.fillRect(px + 6, 200, 20, gy - 200); }
+  ctx.fillStyle = FS.canopy; ctx.fillRect(-300, 40, W + 600, 170); ctx.fillStyle = FS.canopyShade; ctx.fillRect(-300, 180, W + 600, 30);
+  ctx.fillStyle = FS.stripe; ctx.fillRect(-300, 90, W + 600, 46);
+  for (let k = 0; k < 6; k++) { rr(40 + k * 180, 196, 120, 14, 7); ctx.fillStyle = '#FFF6D6'; ctx.fill(); }
+  // floor
+  ctx.fillStyle = FS.floor; ctx.fillRect(-300, gy, W + 600, 900); ctx.fillStyle = FS.floorShade;
+  for (let k = -1; k < 6; k++) ctx.fillRect(k * 260 + 40, gy, 8, 900);
+  ctx.fillRect(-300, gy, W + 600, 10);
+}
+/** fuel dispenser, origin = bottom centre (~300 x 720 at s 1). o = { label 'PETROL'|'DIESEL', col, shade, digits (string), hl (yellow ring), nozzle (hanging in its holster) } */
+export function dispenser(x, y, s, o = {}) {
+  const col = o.col || FS.petrol, sh = o.shade || FS.petrolShade;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-170, -40, 340, 40, 10); ctx.fillStyle = FS.island; ctx.fill();
+  rr(-130, -640, 260, 610, 22); ctx.fillStyle = FS.body; ctx.fill(); ctx.fillStyle = FS.bodyShade; ctx.fillRect(70, -620, 60, 590);
+  rr(-150, -720, 300, 120, 22); ctx.fillStyle = col; ctx.fill(); rr(-150, -630, 300, 30, [0, 0, 22, 22]); ctx.fillStyle = sh; ctx.fill();
+  ctx.font = '900 54px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.white; ctx.fillText(o.label || 'PETROL', 0, -664);
+  rr(-100, -560, 200, 130, 14); ctx.fillStyle = FS.screen; ctx.fill();
+  ctx.font = '900 60px Inter'; ctx.fillStyle = C.yellow; ctx.fillText(o.digits ?? '00.0', 0, -494);
+  rr(-90, -390, 180, 26, 13); ctx.fillStyle = col; ctx.fill();
+  rr(-60, -330, 120, 160, 16); ctx.fillStyle = FS.bodyShade; ctx.fill();
+  if (o.nozzle) { nozzle(-20, -300, 0.62, Math.PI / 2 + 0.2, { col, slim: o.label !== 'DIESEL' }); }
+  if (o.hl) { ctx.save(); ctx.globalAlpha = clamp(o.hl); rr(-170, -760, 340, 780, 34); ctx.lineWidth = 14; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore(); }
+  ctx.restore();
+  return { hose: [x + 130 * s, y - 300 * s], top: [x, y - 720 * s] };
+}
+/** fuel nozzle, origin = spout tip, pointing along rot (0 = right). o = { slim (petrol, thin spout) | fat (diesel), col, label, hl }.
+ *  ~380 x 150 at s 1. Returns { hose } = back end of the handle in screen px. */
+export function nozzle(x, y, s, rot = 0, o = {}) {
+  const w = o.slim === false ? 40 : 20, col = o.col || FS.petrol;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  // spout
+  rr(-180, -w / 2, 186, w, w / 2); ctx.fillStyle = FS.metal; ctx.fill(); ctx.fillStyle = FS.metalShade; ctx.fillRect(-180, w / 2 - w * 0.3, 176, w * 0.3);
+  // handle body
+  ctx.beginPath(); ctx.moveTo(-170, -40); ctx.lineTo(-330, -58); ctx.quadraticCurveTo(-370, -58, -372, -20); ctx.lineTo(-372, 20); ctx.lineTo(-170, 34); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+  ctx.fillStyle = 'rgba(26,26,30,0.18)'; ctx.fillRect(-372, 8, 200, 18);
+  // grip + trigger guard
+  rr(-350, 18, 150, 96, 26); ctx.lineWidth = 18; ctx.strokeStyle = FS.grip; ctx.stroke();
+  rr(-310, 28, 70, 22, 8); ctx.fillStyle = FS.metalShade; ctx.fill();
+  if (o.label) { ctx.font = '900 30px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.white; ctx.fillText(o.label, -270, -12); }
+  if (o.hl) { ctx.save(); ctx.globalAlpha = clamp(o.hl); ctx.beginPath(); ctx.ellipse(-90, 0, 130, w + 40, 0, 0, TAU); ctx.lineWidth = 10; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore(); }
+  ctx.restore();
+  const c = Math.cos(rot), sn = Math.sin(rot);
+  return { hose: [x + (-372 * c) * s, y + (-372 * sn) * s] };
+}
+/** hose from a dispenser to a nozzle handle: sagging dark curve */
+export function hose(x0, y0, x1, y1, sag = 160, w = 22) {
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo(x0 + 40, y0 + sag, x1 - 80, y1 + sag, x1, y1);
+  ctx.strokeStyle = FS.grip; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.stroke();
+}
+/** fuel flap on a side-view V.car (call after the car, same x, y, s). open 0..1; label shown on the open flap. Returns the neck point. */
+export function carFlap(x, y, s, open = 0, label = '') {
+  const fx = x - 300 * s, fy = y - 178 * s;
+  ctx.save(); ctx.translate(fx, fy); ctx.scale(s, s);
+  rr(-34, -30, 68, 60, 14); ctx.fillStyle = open > 0 ? '#1F232C' : CC.blueShade; ctx.fill();
+  if (open > 0) { circle(0, 0, 16, '#3A404D'); circle(0, 0, 8, '#111');
+    ctx.save(); ctx.translate(-34, 0); ctx.scale(lerp(1, -0.9, clamp(open)), 1); rr(0, -30, 68, 60, 14); ctx.fillStyle = CC.blue; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = CC.blueShade; ctx.stroke(); ctx.restore();
+    if (label && open > 0.8) { ctx.font = '900 18px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.white; ctx.fillText(label, -66, 0); } }
+  ctx.restore();
+  return [fx, fy];
+}
+/** filler neck in cutaway, local axis along +x from the mouth at (0,0) (rotate the frame yourself). hw = inner half-width,
+ *  len = tube length. Draw a nozzle with its tip at (depth, 0) AFTER this so the spout shows inside the bore. */
+export function fillerNeck(s, o = {}) {
+  const hw = o.hw ?? 46, len = o.len ?? 560;
+  ctx.save(); ctx.scale(s, s);
+  rr(0, -hw, len, hw * 2, 10); ctx.fillStyle = '#26324A'; ctx.fill();
+  if (o.fuel) { ctx.save(); ctx.globalAlpha = clamp(o.fuel); rr(len * 0.55, -hw, len * 0.45, hw * 2, 10); ctx.fillStyle = o.fuelCol || '#F3F6F8'; ctx.fill(); ctx.restore(); }
+  for (const sd of [-1, 1]) { rr(0, sd < 0 ? -hw - 20 : hw, len, 20, 6); ctx.fillStyle = FS.metal; ctx.fill(); ctx.fillStyle = FS.metalShade; ctx.fillRect(0, sd < 0 ? -hw - 6 : hw + 14, len, 6); }
+  rr(-26, -hw - 52, 34, hw * 2 + 104, 10); ctx.fillStyle = '#3A404D'; ctx.fill();
+  ctx.restore();
+}
+/** x-ray high-pressure fuel pump cross-section (~420 x 760 at s 1, origin = barrel centre). o = { fluid 'diesel'|'petrol', film 0..1 (yellow
+ *  lubricating film round the plunger), grind 0..1 (plunger rattles, red walls, sparks), flecks 0..1 (metal bits in the outflow), hl 'film'|'plunger' }.
+ *  Returns { film, plunger, out, cam, top }. */
+export function hpPumpX(x, y, s, t, o = {}) {
+  const film = clamp(o.film ?? 1), gr = clamp(o.grind ?? 0), fl = clamp(o.flecks ?? 0), petrol = o.fluid === 'petrol';
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const ph = t * 7, py = -250 + (Math.cos(ph) * 0.5 + 0.5) * 120, jit = gr * Math.sin(t * 93) * 7;
+  // inlet + outlet pipes
+  rr(-330, -330, 200, 50, 14); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.cyan; ctx.stroke();
+  rr(130, -330, 230, 50, 14); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.stroke();
+  // barrel
+  rr(-150, -380, 300, 560, 30); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = gr > 0.4 ? C.red : C.cyan; ctx.stroke();
+  // bore
+  rr(-80, -350, 160, 520, 10); ctx.fillStyle = '#0A1830'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = C.cyan; ctx.stroke();
+  // fuel chamber above the plunger
+  const fcol = petrol ? '#EAF4F8' : C.yellow;
+  ctx.save(); ctx.globalAlpha = petrol ? 0.45 : 0.75; rr(-76, -346, 152, py + 346, 8); ctx.fillStyle = fcol; ctx.fill(); ctx.restore();
+  // film strips
+  if (film > 0) { const fw = 18 * film; ctx.fillStyle = C.yellow;
+    for (const sd of [-1, 1]) { const fx = sd < 0 ? -78 : 78 - fw; ctx.fillRect(fx, py + 10, fw, 360);
+      for (let k = 0; k < 3; k++) { const q = (t * 0.7 + k / 3) % 1; ctx.save(); ctx.globalAlpha = 0.9; ctx.fillStyle = '#FFF3B0'; ctx.fillRect(fx, py + 20 + q * 330, fw, 26); ctx.restore(); } } }
+  if (petrol && film < 1) { ctx.save(); ctx.globalAlpha = 0.8 * (1 - film); for (let k = 0; k < 8; k++) { const q = (t * 1.3 + rnd(k)) % 1, sd = k % 2 ? 1 : -1; ell(sd * 70, py + 30 + q * 330, 6, 22, '#EAF4F8'); } ctx.restore(); }
+  // plunger
+  rr(-60 + jit, py, 120, 380, 12); ctx.fillStyle = C.cyan; ctx.fill(); rr(-30 + jit, py + 20, 22, 340, 10); ctx.fillStyle = '#9FE6F2'; ctx.fill();
+  if (o.hl === 'plunger') { rr(-72 + jit, py - 12, 144, 404, 18); ctx.lineWidth = 9; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+  // cam + follower
+  const cx = 0, cy = 330, ca = ph;
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(ca); ctx.beginPath(); ctx.ellipse(0, 0, 120, 92, 0, 0, TAU); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = C.cyan; ctx.stroke(); ctx.restore();
+  circle(cx, cy, 22, C.cyan);
+  // sparks + flecks
+  if (gr > 0) { for (let k = 0; k < 6; k++) { const q = Math.floor(t * 9 + k * 3.7), sy = py + 40 + rnd(q) * 300, sd = rnd(q + 9) > 0.5 ? 1 : -1, life = (t * 9 + k * 3.7) % 1;
+      if (life > 0.7) continue; ctx.save(); ctx.globalAlpha = gr * (1 - life / 0.7); ctx.translate(sd * 70, sy);
+      for (let r = 0; r < 6; r++) { const a = r / 6 * TAU + q; line([[0, 0], [Math.cos(a) * 34, Math.sin(a) * 34]], r % 2 ? C.yellow : C.red, 6); } ctx.restore(); } }
+  // outflow dots
+  for (let k = 0; k < 7; k++) { const q = (t * 1.1 + k / 7) % 1; circle(lerp(140, 350, q), -305, 9, petrol ? '#EAF4F8' : C.yellow); }
+  if (fl > 0) { ctx.save(); ctx.globalAlpha = fl; for (let k = 0; k < 6; k++) { const q = (t * 0.9 + k / 6 + 0.08) % 1, yy = -346 + rnd(k) * (py + 330);
+      rr(lerp(140, 350, q) - 7, -312 + (rnd(k + 2) - 0.5) * 20, 14, 14, 2); ctx.fillStyle = FS.fleck; ctx.fill(); rr(-50 + rnd(k + 5) * 100, yy, 12, 12, 2); ctx.fill(); } ctx.restore(); }
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  return { film: P(-70, py + 200), plunger: P(0, py + 180), out: P(330, -305), cam: P(0, 330), top: P(0, -380) };
+}
+/** x-ray macro: two metal surfaces (top slides) with a yellow diesel film between (fills the frame between y 360 and 1180).
+ *  o = { film 0..1, petrol 0..1 (pale streaks flowing in), grind 0..1 (top drops onto bottom, sparks, metal flecks fly) } */
+export function filmMacro(t, o = {}) {
+  const film = clamp(o.film ?? 1), pet = clamp(o.petrol ?? 0), gr = clamp(o.grind ?? 0);
+  const slide = Math.sin(t * 2.6) * 60 * (1 + gr * 0.4), botY = 900, topY = lerp(700, 868, gr);
+  const tooth = (y0, dir, off) => { ctx.beginPath(); ctx.moveTo(-300, y0); for (let x = -300 + ((off % 80) + 80) % 80 - 80; x < W + 300; x += 80) { ctx.lineTo(x + 20, y0); ctx.lineTo(x + 40, y0 + dir * 26); ctx.lineTo(x + 60, y0); } ctx.lineTo(W + 300, y0); ctx.closePath(); };
+  // bottom block
+  rr(-300, botY, W + 600, 300, 0); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = gr > 0.4 ? C.red : C.cyan; ctx.stroke();
+  tooth(botY, -1, 0); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.strokeStyle = gr > 0.4 ? C.red : C.cyan; ctx.lineWidth = 7; ctx.stroke();
+  for (let k = 0; k < 7; k++) line([[k * 170 - 40, botY + 60], [k * 170 + 60, botY + 260]], 'rgba(79,209,232,0.35)', 6);
+  // film between
+  const gapTop = topY + 26, gapBot = botY - 26, mid = (gapTop + gapBot) / 2, fh = (gapBot - gapTop + 52) * film;
+  if (film > 0) { ctx.fillStyle = C.yellow; ctx.fillRect(-300, mid - fh / 2, W + 600, fh);
+    for (let k = 0; k < 8; k++) { const q = (t * 0.25 + k / 8) % 1; ctx.save(); ctx.globalAlpha = 0.85; ctx.fillStyle = '#FFF3B0'; rr(lerp(-200, W + 100, q), mid - fh * 0.15, 120, fh * 0.12 + 2, 6); ctx.fill(); ctx.restore(); } }
+  if (pet > 0) { ctx.save(); ctx.globalAlpha = pet; for (let k = 0; k < 14; k++) { const q = (t * 0.55 + rnd(k)) % 1, yy = lerp(gapTop + 10, gapBot - 10, rnd(k + 4));
+      ctx.fillStyle = '#EAF4F8'; rr(lerp(-300, W + 200, q), yy - 7, 140, 14, 7); ctx.fill(); } ctx.restore(); }
+  // top block (slides)
+  ctx.save(); ctx.translate(slide, 0);
+  rr(-400, 300, W + 800, topY - 300, 0); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = gr > 0.4 ? C.red : C.cyan; ctx.stroke();
+  tooth(topY, 1, 40); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.strokeStyle = gr > 0.4 ? C.red : C.cyan; ctx.lineWidth = 7; ctx.stroke();
+  for (let k = 0; k < 8; k++) line([[k * 170 - 140, 360], [k * 170 - 40, topY - 40]], 'rgba(79,209,232,0.35)', 6);
+  ctx.restore();
+  if (gr > 0) { for (let k = 0; k < 7; k++) { const q = Math.floor(t * 8 + k * 2.3), life = (t * 8 + k * 2.3) % 1; if (life > 0.6) continue;
+      const sx = 80 + rnd(q) * 920, sy = (topY + botY) / 2; ctx.save(); ctx.globalAlpha = gr * (1 - life / 0.6); ctx.translate(sx, sy);
+      for (let r = 0; r < 8; r++) { const a = r / 8 * TAU + q; line([[Math.cos(a) * 10, Math.sin(a) * 10], [Math.cos(a) * 60, Math.sin(a) * 60]], r % 2 ? C.yellow : C.red, 7); } ctx.restore();
+      ctx.save(); ctx.globalAlpha = gr; for (let f = 0; f < 3; f++) { const fx = sx + (rnd(q + f) - 0.5) * 220 * life * 2, fy = sy - 40 - life * 200 * rnd(q + f + 3); rr(fx - 8, fy - 8, 16, 16, 3); ctx.fillStyle = FS.fleck; ctx.fill(); } ctx.restore(); } }
+  return { film: [540, mid], top: [540, topY - 60], gap: [mid, fh] };
+}
+/** x-ray fuel system: tank → pump → rail → four injectors in the engine (~980 x 720 at s 1, origin centre).
+ *  o = { flow 0..1 yellow fuel dots, flecks 0..1 grey metal bits riding to the injectors, dmg 0..1 red injectors + pump, hl 'inj'|'pump' }.
+ *  Returns { tank, pump, rail, inj: [[x,y]x4], engine }. */
+export function fuelSystemX(x, y, s, t, o = {}) {
+  const flow = clamp(o.flow ?? 1), fl = clamp(o.flecks ?? 0), dmg = clamp(o.dmg ?? 0);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const path = [[-330, 170], [-330, 40], [-200, 40], [-200, -240], [380, -240]];
+  // pipes
+  ctx.beginPath(); path.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.strokeStyle = C.cyan; ctx.lineWidth = 26; ctx.stroke(); ctx.strokeStyle = C.xnavy; ctx.lineWidth = 12; ctx.stroke();
+  // tank
+  rr(-480, 170, 320, 190, 30); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = C.cyan; ctx.stroke();
+  ctx.save(); ctx.globalAlpha = 0.6; rr(-470, 250, 300, 100, 22); ctx.fillStyle = C.yellow; ctx.fill(); ctx.restore();
+  // engine block
+  rr(-80, -200, 540, 320, 28); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = C.cyan; ctx.stroke();
+  for (let k = 0; k < 4; k++) { rr(-40 + k * 125, -150, 100, 220, 10); ctx.lineWidth = 5; ctx.strokeStyle = C.cyan; ctx.stroke(); }
+  // rail
+  rr(-60, -270, 470, 60, 26); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = C.cyan; ctx.stroke();
+  // injectors
+  const inj = [];
+  for (let k = 0; k < 4; k++) { const ix = 10 + k * 125; inj.push([ix, -150]);
+    rr(ix - 16, -214, 32, 90, 10); ctx.fillStyle = dmg > 0.3 ? C.red : (o.hl === 'inj' ? C.yellow : C.cyan); ctx.fill();
+    if (flow > 0 && dmg < 0.5) { ctx.save(); ctx.globalAlpha = flow; for (let d = 0; d < 6; d++) { const q = (t * 2 + rnd(d + k * 5)) % 1, a = (rnd(d + k) - 0.5) * 1; circle(ix + Math.sin(a) * q * 50, -120 + q * 70, 5, C.yellow); } ctx.restore(); } }
+  // pump
+  circle(-200, -40, 70, C.xnavy); ctx.beginPath(); ctx.arc(-200, -40, 70, 0, TAU); ctx.lineWidth = 10; ctx.strokeStyle = dmg > 0.3 ? C.red : (o.hl === 'pump' ? C.yellow : C.cyan); ctx.stroke();
+  ctx.save(); ctx.translate(-200, -40); ctx.rotate(t * 6); for (let k = 0; k < 3; k++) { ctx.rotate(TAU / 3); line([[0, 0], [0, -46]], C.cyan, 10); } ctx.restore();
+  // flow dots + flecks along the path
+  const segs = []; let tot = 0; for (let i = 0; i < path.length - 1; i++) { const l = Math.hypot(path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1]); segs.push(l); tot += l; }
+  const at = (q) => { let d = q * tot, i = 0; while (i < segs.length - 1 && d > segs[i]) { d -= segs[i]; i++; } const f = d / segs[i]; return [lerp(path[i][0], path[i + 1][0], f), lerp(path[i][1], path[i + 1][1], f)]; };
+  if (flow > 0) { ctx.save(); ctx.globalAlpha = flow; for (let k = 0; k < 12; k++) { const [px, py] = at((t * 0.35 + k / 12) % 1); circle(px, py, 8, C.yellow); } ctx.restore(); }
+  if (fl > 0) { ctx.save(); ctx.globalAlpha = fl; const q0 = 0.42; for (let k = 0; k < 9; k++) { const q = q0 + ((t * 0.3 + k / 9) % 1) * (1 - q0); const [px, py] = at(q);
+      ctx.save(); ctx.translate(px, py); ctx.rotate(k + t * 3); rr(-11, -11, 22, 22, 3); ctx.fillStyle = FS.fleck; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.red; ctx.stroke(); ctx.restore(); } ctx.restore(); }
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  return { tank: P(-320, 170), pump: P(-200, -40), rail: P(175, -270), inj: inj.map(([a, b]) => P(a, b - 64)), engine: P(190, 120) };
+}
+/** fuel can (jerrycan), origin = bottom centre, ~320 x 470 at s 1. text = big label on the side */
+export function jerry(x, y, s, text = '5 L', col = FS.petrol, sh = FS.petrolShade) {
+  if (s <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-150, -380, 300, 380, 34); ctx.fillStyle = col; ctx.fill(); ctx.fillStyle = sh; ctx.fillRect(80, -360, 50, 340);
+  ctx.strokeStyle = sh; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(-110, -330); ctx.lineTo(60, -60); ctx.moveTo(60, -330); ctx.lineTo(-110, -60); ctx.stroke();
+  rr(-120, -460, 170, 90, 30); ctx.lineWidth = 26; ctx.strokeStyle = col; ctx.stroke();
+  ctx.save(); ctx.translate(110, -390); ctx.rotate(0.5); rr(-30, -70, 60, 90, 12); ctx.fillStyle = FS.metalShade; ctx.fill(); ctx.restore();
+  rr(-120, -260, 220, 120, 20); ctx.fillStyle = C.white; ctx.fill();
+  ctx.font = '900 84px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.ink; ctx.fillText(text, -10, -196);
+  ctx.restore();
+}
+/** smartphone calling, origin centre (~340 x 660 at s 1). o = { t, text, sub, ring 0..1 } */
+export function phone(x, y, s, o = {}) {
+  if (s <= 0) return;
+  const t = o.t || 0;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-170, -330, 340, 660, 46); ctx.fillStyle = C.ink; ctx.fill(); rr(-150, -300, 300, 600, 32); ctx.fillStyle = FS.screen; ctx.fill();
+  ctx.font = '900 34px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#9FB0C8'; ctx.fillText(o.sub || 'CALLING...', 0, -230);
+  circle(0, -80, 90, '#3A7BD5'); spanner(0, -80, 0.55, -0.8);
+  ctx.font = '900 52px Inter'; ctx.fillStyle = C.white; ctx.fillText(o.text || 'HELP', 0, 60);
+  circle(0, 200, 52, '#4E9A5D'); ctx.save(); ctx.translate(0, 200); ctx.rotate(-0.6); rr(-30, -10, 60, 20, 10); ctx.fillStyle = C.white; ctx.fill(); ctx.restore();
+  if (o.ring > 0) { ctx.save(); ctx.globalAlpha = clamp(o.ring); ctx.strokeStyle = C.yellow; ctx.lineWidth = 12; ctx.lineCap = 'round';
+    for (let k = 0; k < 2; k++) { const r = 210 + k * 60 + Math.sin(t * 12) * 8; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(0, -40, r, sd < 0 ? Math.PI - 0.5 : -0.5, sd < 0 ? Math.PI + 0.5 : 0.5); ctx.stroke(); } } ctx.restore(); }
+  ctx.restore();
+}
+/** ignition switch, front view (~620 px with labels at s 1, origin = barrel centre). a = key angle (use IGN.OFF etc).
+ *  Returns label centres { OFF, ACC, ON, START }. */
+export const IGN = { OFF: -2.3, ACC: -1.55, ON: -0.8, START: -0.05 };
+export function ignition(x, y, s, a = IGN.OFF, o = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  circle(0, 0, 220, '#3A404D'); circle(0, 0, 170, CC.chrome); circle(0, 0, 150, '#8E939E');
+  const L = {};
+  ctx.font = '900 46px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const [k, ang] of Object.entries(IGN)) { const lx = Math.cos(ang) * 300, ly = Math.sin(ang) * 300; L[k] = [x + lx * s, y + ly * s];
+    ctx.fillStyle = o.hl === k ? C.yellow : C.white; ctx.fillText(k, lx, ly); ctx.beginPath(); ctx.arc(Math.cos(ang) * 232, Math.sin(ang) * 232, 9, 0, TAU); ctx.fill(); }
+  ctx.save(); ctx.rotate(a + Math.PI / 2);
+  rr(-16, -110, 32, 220, 10); ctx.fillStyle = '#1F232C'; ctx.fill();
+  rr(-100, -170, 200, 110, 40); ctx.fillStyle = C.ink; ctx.fill(); rr(-90, -170, 180, 30, [40, 40, 0, 0]); ctx.fillStyle = '#3A404D'; ctx.fill();
+  rr(-34, -64, 68, 130, 12); ctx.fillStyle = CC.chrome; ctx.fill();
+  ctx.restore();
+  ctx.restore();
+  return L;
+}
+/** x-ray fuel tank being drained (~760 x 640 at s 1, origin = tank centre). level 0..1, flow 0..1 drops down the drain hose into a can */
+export function tankDrain(x, y, s, t, level = 1, flow = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  rr(-320, -170, 560, 300, 40); ctx.fillStyle = C.xnavy; ctx.fill();
+  const fh = 270 * clamp(level);
+  if (fh > 2) { ctx.save(); rr(-305, -155, 530, 270, 30); ctx.clip(); ctx.fillStyle = C.yellow; ctx.globalAlpha = 0.75; ctx.fillRect(-310, 115 - fh, 540, fh);
+    ctx.globalAlpha = 0.9; for (let k = 0; k < 6; k++) { const q = (t * 0.4 + k / 6) % 1; ctx.fillStyle = '#EAF4F8'; rr(lerp(-300, 200, q), 115 - fh * (0.3 + rnd(k) * 0.5), 80, 10, 5); ctx.fill(); } ctx.restore(); }
+  rr(-320, -170, 560, 300, 40); ctx.lineWidth = 10; ctx.strokeStyle = C.cyan; ctx.stroke();
+  // drain hose to the can
+  ctx.beginPath(); ctx.moveTo(180, 130); ctx.quadraticCurveTo(200, 260, 330, 280); ctx.strokeStyle = C.cyan; ctx.lineWidth = 24; ctx.stroke(); ctx.strokeStyle = C.xnavy; ctx.lineWidth = 10; ctx.stroke();
+  rr(260, 290, 160, 200, 22); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = C.cyan; ctx.stroke();
+  const cl = clamp(1 - level) * 180; if (cl > 2) { ctx.save(); ctx.globalAlpha = 0.75; rr(270, 480 - cl, 140, cl, 14); ctx.fillStyle = C.yellow; ctx.fill(); ctx.restore(); }
+  if (flow > 0) { ctx.save(); ctx.globalAlpha = flow; for (let k = 0; k < 5; k++) { const q = (t * 1.6 + k / 5) % 1; const bx = lerp(185, 330, q), by = lerp(140, 280, Math.sqrt(q)); circle(bx, by, 9, C.yellow); } ctx.restore(); }
+  ctx.restore();
+}
+/** loose replacement parts (real-world flat): high-pressure pump body and an injector. Origin centre. */
+export function pumpPart(x, y, s, rot = 0) {
+  if (s <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  rr(-150, -120, 300, 240, 40); ctx.fillStyle = FS.metal; ctx.fill(); ctx.fillStyle = FS.metalShade; ctx.fillRect(-150, 60, 300, 40);
+  circle(-150, 0, 70, FS.metal); circle(-150, 0, 34, FS.metalShade);
+  rr(100, -190, 60, 90, 14); ctx.fillStyle = FS.metalShade; ctx.fill(); rr(90, -210, 80, 30, 10); ctx.fillStyle = '#C9A227'; ctx.fill();
+  rr(-60, -170, 120, 60, 14); ctx.fillStyle = FS.grip; ctx.fill();
+  for (const bx of [-100, 100]) circle(bx, 80, 16, '#6E7280');
+  ctx.restore();
+}
+export function injectorPart(x, y, s, rot = 0) {
+  if (s <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  rr(-40, -260, 80, 110, 18); ctx.fillStyle = FS.grip; ctx.fill(); rr(-60, -170, 120, 70, 16); ctx.fillStyle = FS.metal; ctx.fill();
+  rr(-34, -110, 68, 270, 14); ctx.fillStyle = FS.metal; ctx.fill(); ctx.fillStyle = FS.metalShade; ctx.fillRect(10, -100, 20, 250);
+  ctx.beginPath(); ctx.moveTo(-22, 160); ctx.lineTo(22, 160); ctx.lineTo(8, 230); ctx.lineTo(-8, 230); ctx.closePath(); ctx.fillStyle = '#C9A227'; ctx.fill();
+  ctx.restore();
+}
+/** speech bubble with tail to (tx, ty); white with ink outline and ink text */
+export function speech(text, x, y, size, tx, ty, sc = 1) {
+  if (sc <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+  ctx.font = `900 ${size}px Inter`; const w = ctx.measureText(text).width + size * 1.2, h = size * 1.8;
+  ctx.beginPath(); ctx.moveTo(-w * 0.15, h / 2 - 4); ctx.lineTo((tx - x) / sc, (ty - y) / sc); ctx.lineTo(w * 0.1, h / 2 - 4); ctx.closePath(); ctx.fillStyle = C.ink; ctx.fill();
+  rr(-w / 2 - 8, -h / 2 - 8, w + 16, h + 16, h / 2 + 8); ctx.fill();
+  rr(-w / 2, -h / 2, w, h, h / 2); ctx.fillStyle = C.white; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-w * 0.12, h / 2 - 6); ctx.lineTo((tx - x) / sc * 0.9, (ty - y) / sc * 0.9); ctx.lineTo(w * 0.07, h / 2 - 6); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, size * 0.05);
+  ctx.restore();
+}
