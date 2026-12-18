@@ -137,3 +137,14 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: woman hairC other than C.dhair draws grey braid beads that show over a figure standing behind her; keep C.dhair and use wrinkle for age.
 - Lesson: a blessing hand on a bowed head: aim 'touch' at the crown top (local ~[355,-460] at s 0.82 with Ram ~430 px away), or the arm crosses his face.
 - Lesson: 156 Hindi words at hf_alpha x1.04 with lead 0.35 / gap 0.24 / outro 0.9 = 56.3 s. 'उसका आशीर्वाद ही' and 4-word chunks wrap: keep long words alone in a chunk.
+
+## Added 2026-12-18 (Nala-Damayanti run)
+- pasa(x,y,s,rot,face): long ivory four-sided die (pips, no digits). chaupar(x,y,s,t,roll): cross-shaped maroon/gold dice board seen at a slant with gotis; roll 0..1 tumbles two pasa onto it (the Mahabharata dice game, no gambling glamour).
+- shopFront(x,y,s,shutter,lit,t): small modern shop with a rolling shutter (1 = down, padlock) and lit shelves when open (business failed / "we'll start again").
+- rain(t,a,n,seed) soft slanted streaks · umbrella(x,y,s,color,len,rot): open umbrella over a couple (origin = canopy centre).
+- sharedCloth(x1,y1,x2,y2,t): one shawl band lying across two people's shoulders, hanging down the outer arms (Nala and Damayanti sharing her single garment).
+- Cast presets: Nala {epic, crown, moustache, saffron dhoti, maroon cloth}; Nala in the forest {epic, moustache, off-white dhoti + cloth, no crown}; Damayanti = woman({maroon saree, saffron blouse}, crown in the palace only); modern husband {modern, shirt '#8E6A4A', moustache}; modern wife = woman({modern, teal saree}).
+- Lesson: woman hands 'touch' on a man to her LEFT: use flip:true with touch [~300, -60] (unflipped, the arm crosses her own chest and lands at his neck). Target his shoulder (y ≈ -60 local), not -110.
+- Lesson: hero 'point' always points to the viewer's right: put the pointer on the left of the thing pointed at, never with another figure's face in between.
+- Lesson: the chaupar at slant 0.55 read as an upright striped column in front of the king; 0.36 reads as a board on the floor.
+- Lesson: 161 Hindi words at hf_alpha x1.07 with lead 0.35 / gap 0.2 / outro 0.8 = 58.9 s (166 words at x1.05 / gap 0.22 ran 61.4 s).

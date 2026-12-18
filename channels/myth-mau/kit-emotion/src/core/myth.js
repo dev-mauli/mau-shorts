@@ -1783,3 +1783,79 @@ export function achaar(x, y, s = 1, a = 1) {
   ell(-30, -120, 10, 30, 'rgba(255,255,255,0.35)');
   ctx.restore();
 }
+
+// ───────────────────────── added 2026-12-18 (Nala-Damayanti run) ─────────────────────────
+// pasa: one long four-sided ivory gaming die (Mahabharata dice), origin = centre. pips are dots, no digits.
+export function pasa(x, y, s = 1, rot = 0, face = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  ell(6, 40, 120, 18, 'rgba(0,0,0,0.25)');
+  ctx.fillStyle = '#F3E6C4'; rr(-110, -30, 220, 60, 16); ctx.fill();
+  ctx.fillStyle = '#D9C69A'; rr(-110, 8, 220, 22, 10); ctx.fill();
+  const n = [1, 2, 3, 4][((face % 4) + 4) % 4];
+  for (let i = 0; i < n; i++) circle(-((n - 1) * 34) / 2 + i * 34, -6, 9, C.maroonD);
+  ctx.restore();
+}
+// chaupar: cross-shaped cloth gaming board seen from above at a slant, origin = centre. roll 0..1 tumbles two pasa.
+export function chaupar(x, y, s = 1, t = 0, roll = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s * 0.36);
+  ctx.fillStyle = C.maroonD; ctx.fillRect(-150, -440, 300, 880); ctx.fillRect(-440, -150, 880, 300);
+  ctx.fillStyle = C.maroon; ctx.fillRect(-135, -425, 270, 850); ctx.fillRect(-425, -135, 850, 270);
+  ctx.strokeStyle = C.gold; ctx.lineWidth = 5;
+  for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(-135, i * 60); ctx.lineTo(135, i * 60); ctx.stroke(); ctx.beginPath(); ctx.moveTo(i * 60, -135); ctx.lineTo(i * 60, 135); ctx.stroke(); }
+  for (let k = 1; k <= 6; k++) { for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-135, sg * (135 + k * 48)); ctx.lineTo(135, sg * (135 + k * 48)); ctx.stroke(); ctx.beginPath(); ctx.moveTo(sg * (135 + k * 48), -135); ctx.lineTo(sg * (135 + k * 48), 135); ctx.stroke(); } }
+  circle(0, 0, 70, C.gold); circle(0, 0, 50, C.maroonD);
+  ctx.restore();
+  // pieces (gotis)
+  [[-300, -40, C.red], [-240, 30, C.red], [250, -30, C.gold], [310, 40, C.teal], [40, -180, C.teal], [-30, 170, C.gold]].forEach(([px, py, c]) => { ell(x + px * s, y + py * s * 0.36 + 10 * s, 26 * s, 12 * s, 'rgba(0,0,0,0.3)'); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x + px * s - 22 * s, y + py * s * 0.36 + 8 * s); ctx.quadraticCurveTo(x + px * s, y + py * s * 0.36 - 60 * s, x + px * s + 22 * s, y + py * s * 0.36 + 8 * s); ctx.fill(); });
+  // two tumbling dice
+  const r = clamp(roll);
+  for (const [i, dx] of [[0, -90], [1, 110]]) {
+    const k = eo(seg(r, i * 0.1, 0.8 + i * 0.1)), hop = Math.abs(Math.sin(k * Math.PI * 3)) * (1 - k) * 160 * s;
+    pasa(x + lerp(dx * s - 260 * s, dx * s, k), y - 40 * s - hop, 0.85 * s, lerp(-2.5 + i, 0.15 * (i ? 1 : -1), k), Math.floor(k * 9) + i);
+  }
+}
+// shopFront: a small modern shop with a rolling shutter. shutter 0 open … 1 fully down; lit = shop light inside. origin = base centre.
+export function shopFront(x, y, s = 1, shutter = 1, lit = 0, t = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#5A4A6A'; ctx.fillRect(-300, -560, 600, 560);
+  ctx.fillStyle = C.maroon; ctx.fillRect(-320, -600, 640, 90);   // signboard (no text)
+  for (let i = 0; i < 5; i++) circle(-200 + i * 100, -555, 12, C.gold);
+  ctx.fillStyle = lit ? '#F6D58A' : '#2A2236'; ctx.fillRect(-250, -490, 500, 490);
+  if (lit) { glow(0, -260, 380, C.flame, 0.22 * lit); ctx.fillStyle = '#C89A5A'; for (let j = 0; j < 3; j++) ctx.fillRect(-230, -440 + j * 140, 460, 14); for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) { ctx.fillStyle = ['#C8734A', '#4C6FB5', '#E9B949', '#2C7A7B'][(i + j) % 4]; rr(-215 + i * 75, -510 + j * 140, 50, 66, 8); ctx.fill(); } }
+  const h = 490 * clamp(shutter);
+  ctx.fillStyle = '#8E98A4'; ctx.fillRect(-255, -490, 510, h);
+  ctx.strokeStyle = '#6E7884'; ctx.lineWidth = 6; for (let yy = -490 + 24; yy < -490 + h; yy += 24) { ctx.beginPath(); ctx.moveTo(-255, yy); ctx.lineTo(255, yy); ctx.stroke(); }
+  if (shutter > 0.05) { ctx.fillStyle = '#5E6874'; ctx.fillRect(-255, -490 + h - 16, 510, 16); if (shutter > 0.95) { ctx.fillStyle = '#C9A13A'; rr(-22, -40, 44, 34, 8); ctx.fill(); } }
+  ctx.fillStyle = '#3A2E4A'; ctx.fillRect(-300, -530, 600, 40);
+  ctx.restore();
+}
+// rain: soft slanted streaks over the frame
+export function rain(t, a = 0.5, n = 90, seed = 2) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = '#A9C3E8'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (let i = 0; i < n; i++) { const x = rnd(i * 1.7 + seed) * (W + 300) - 150, sp = 900 + rnd(i * 2.3) * 500, y = ((rnd(i * 3.1) * H + t * sp) % (H + 200)) - 100; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 14, y + 46); ctx.stroke(); }
+  ctx.restore();
+}
+// umbrella: open umbrella, origin = top of the handle shaft (canopy centre), handle hangs down by len
+export function umbrella(x, y, s = 1, color = C.maroon, len = 380, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  line([[0, -10], [0, len]], '#2A1E1A', 10); ctx.strokeStyle = '#2A1E1A'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(-22, len, 22, 0, Math.PI); ctx.stroke();
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(-300, 40); ctx.quadraticCurveTo(-280, -170, 0, -190); ctx.quadraticCurveTo(280, -170, 300, 40);
+  for (let i = 5; i >= 0; i--) { const x0 = -300 + i * 100; ctx.quadraticCurveTo(x0 + 50, 0, x0, 40); }
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 5; for (const xx of [-200, -100, 0, 100, 200]) { ctx.beginPath(); ctx.moveTo(0, -186); ctx.quadraticCurveTo(xx * 0.7, -120, xx, 28); ctx.stroke(); }
+  circle(0, -194, 10, C.gold);
+  ctx.restore();
+}
+// sharedCloth: one pale cloth draped over two people's shoulders (Nala and Damayanti sharing her single garment).
+// (x1,y1) and (x2,y2) are the two shoulder tops (outer ends), drawn over the figures.
+export function sharedCloth(x1, y1, x2, y2, t = 0, color = '#EFE3C8', shade = '#D8C8A4') {
+  // a shawl band lying over both pairs of shoulders, hanging down the two outer arms
+  const sw = Math.sin(t * 1.3) * 5, mx = (x1 + x2) / 2, my = Math.min(y1, y2) - 30, th = 54, hang = 230;
+  ctx.fillStyle = shade; ctx.beginPath();
+  ctx.moveTo(x1 - 46, y1 + hang + sw); ctx.lineTo(x1 - 40, y1); ctx.quadraticCurveTo(mx, my, x2 + 40, y2); ctx.lineTo(x2 + 46, y2 + hang - sw);
+  ctx.lineTo(x2 + 46 - th, y2 + hang - sw); ctx.lineTo(x2 + 40 - th, y2 + th * 0.8); ctx.quadraticCurveTo(mx, my + th * 1.1, x1 - 40 + th, y1 + th * 0.8); ctx.lineTo(x1 - 46 + th, y1 + hang + sw); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = color; ctx.beginPath();
+  ctx.moveTo(x1 - 42, y1 + hang - 8 + sw); ctx.lineTo(x1 - 36, y1 + 4); ctx.quadraticCurveTo(mx, my + 4, x2 + 36, y2 + 4); ctx.lineTo(x2 + 42, y2 + hang - 8 - sw);
+  ctx.lineTo(x2 + 42 - th + 12, y2 + hang - 8 - sw); ctx.lineTo(x2 + 36 - th + 12, y2 + th * 0.7); ctx.quadraticCurveTo(mx, my + th * 0.95, x1 - 36 + th - 12, y1 + th * 0.7); ctx.lineTo(x1 - 42 + th - 12, y1 + hang - 8 + sw); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = C.goldD; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x1 - 34, y1 + 14); ctx.quadraticCurveTo(mx, my + 14, x2 + 34, y2 + 14); ctx.stroke();
+}
