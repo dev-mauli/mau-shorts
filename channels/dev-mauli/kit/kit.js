@@ -1305,3 +1305,52 @@ export function verdict(x, y, sym, color = D.amber, a = 1, s = 1) {
   ctx.beginPath(); ctx.arc(0, 0, 54, 0, TAU); ctx.fillStyle = D.bg2; ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.stroke();
   mono(sym, 0, 4, 64, color, 'center', 700); ctx.restore();
 }
+
+// ═════════════════════════ DEV MAULI · LOAD BALANCING (added 2026-12-18) ═════════════════════════
+/** load balancer block: isoBox + a cyan fork glyph (one in, three out) on its top face. x,y = centre of top face.
+ *  o.label drawn to the RIGHT (so packets leaving the bottom never cross it), o.glow 0..1 amber, o.color stroke. */
+export function lbBox(x, y, w = 300, dep = 90, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return;
+  isoBox(x, y, w, dep, { a, glow: o.glow, color: o.color ?? D.text, lw: 5 });
+  const s = w / 300; ctx.save(); ctx.globalAlpha *= a;
+  const gc = o.glyph ?? D.cyan;
+  line([[x, y - 46 * s], [x, y - 12 * s]], gc, 6 * s);
+  for (const dx of [-46, 0, 46]) { line([[x, y - 12 * s], [x + dx * s, y + 26 * s]], gc, 6 * s); circle(x + dx * s, y + 30 * s, 8 * s, gc); }
+  ctx.restore();
+  if (o.label) mono(o.label, x + w / 2 + 24, y + w * 0.29 + dep / 2, o.labelSize ?? 36, o.labelColor ?? D.dim, 'left', 700, a);
+}
+/** small outlined badge pill with mono text (e.g. "open 7", "queue 3"). x,y centre */
+export function badge(x, y, text, color = D.dim, o = {}) {
+  const a = o.a ?? 1, size = o.size ?? 32; if (a <= 0) return;
+  const w = monoW(text, size, 700) + 44, h = size * 1.75;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(o.s ?? 1, o.s ?? 1);
+  rr(-w / 2, -h / 2, w, h, h / 2); ctx.fillStyle = o.fill ?? D.bg2; ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();
+  mono(text, 0, 2, size, color, 'center', 700); ctx.restore();
+}
+/** pile of waiting requests stacked upward from (x, yBottom): n blocks (fractional n fades the top one in) */
+export function queuePile(x, yBottom, n, o = {}) {
+  const bw = o.w ?? 120, bh = o.h ?? 32, gap = o.gap ?? 8, col = o.color ?? D.pink;
+  for (let i = 0; i < Math.ceil(n); i++) {
+    const f = clamp(n - i), y = yBottom - (i + 1) * (bh + gap);
+    ctx.save(); ctx.globalAlpha *= (o.a ?? 1) * f; rr(x - bw / 2, y, bw, bh, 10); ctx.fillStyle = col + '33'; ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.stroke(); ctx.fillStyle = col; ctx.fillRect(x - bw / 2 + 16, y + bh / 2 - 3, bw * 0.45, 6); ctx.restore();
+  }
+}
+/** dashed ghost outline of a removed block (x,y centre, w,h) */
+export function ghostBox(x, y, w, h, color = D.pink, a = 1) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.setLineDash([16, 12]); rr(x - w / 2, y - h / 2, w, h, 14);
+  ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke(); ctx.restore();
+}
+/** round-robin ring: n numbered nodes on a circle, arrows between them, node `hl` (float, wraps) lit amber */
+export function rrRing(x, y, r, n, hl, o = {}) {
+  const a = o.a ?? 1, ang = (i) => -Math.PI / 2 + (i / n) * TAU, node = 64;
+  ctx.save(); ctx.globalAlpha *= a;
+  for (let i = 0; i < n; i++) {
+    const a0 = ang(i) + 0.36, a1 = ang(i + 1) - 0.36;
+    ctx.beginPath(); ctx.arc(x, y, r, a0, a1); ctx.strokeStyle = D.faint; ctx.lineWidth = 6; ctx.setLineDash([16, 12]); ctx.lineDashOffset = -(o.t ?? 0) * 40; ctx.stroke(); ctx.setLineDash([]);
+    arrowHead(x + r * Math.cos(a1), y + r * Math.sin(a1), a1 + Math.PI / 2, D.faint, 24);
+  }
+  const cur = ((Math.floor(hl) % n) + n) % n;
+  for (let i = 0; i < n; i++) cell(x + r * Math.cos(ang(i)), y + r * Math.sin(ang(i)), node * 2, i + 1, { state: i === cur ? 'active' : 'n' });
+  ctx.restore();
+}
