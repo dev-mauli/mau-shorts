@@ -10,3 +10,4 @@
 - 2026-12-16 | Nitrogen vs normal air in your tyres: is it worth paying for? | Driving myths | Your Tyres Are Already 78% Nitrogen #shorts | https://www.youtube.com/shorts/ZMlSI1wHC-w | tags 5, hashtags 7
 - 2026-12-17 | Fog lights vs high beam in fog: which helps you see? | Driving tips & safety | Stop Using High Beam in Fog #shorts | https://www.youtube.com/shorts/IaQJ6MJPkv8 | tags 6, hashtags 5
 - 2026-12-18 | What happens if you put petrol in a diesel car? | Maintenance | Petrol in a Diesel Car Ruins It Like This #shorts | https://www.youtube.com/shorts/I3Kad5yBx60 | tags 5, hashtags 7
+- 2026-12-19 | What happens if you drive with the handbrake still on? | How car parts work | Driving With the Handbrake On Does This #shorts | https://www.youtube.com/shorts/RzgZONAmW5w | tags 6, hashtags 5

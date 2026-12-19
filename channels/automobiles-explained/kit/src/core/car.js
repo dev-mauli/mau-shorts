@@ -1974,3 +1974,125 @@ export function speech(text, x, y, size, tx, ty, sc = 1) {
   ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, size * 0.05);
   ctx.restore();
 }
+
+// ═════════════ HANDBRAKE (added for "Driving With the Handbrake On Does This") ═════════════
+/** dashboard parking-brake warning lamp: (!) in a circle with brackets, RED when on, optional BRAKE word under it. ~360 x 300 at s 1 */
+export function brakeLamp(x, y, s, on = 0, word = true) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-180, -140, 360, word ? 300 : 260, 40); ctx.fillStyle = '#1F232C'; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = '#3A404D'; ctx.stroke();
+  const col = on > 0.5 ? C.red : '#4A505C';
+  if (on > 0.5) { ctx.save(); ctx.globalAlpha = 0.22; rr(-160, -120, 320, word ? 260 : 220, 32); ctx.fillStyle = C.red; ctx.fill(); ctx.restore(); }
+  const cy = word ? -22 : -10;
+  ctx.strokeStyle = col; ctx.lineWidth = 12; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(0, cy, 70, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, cy, 102, Math.PI * 0.72, Math.PI * 1.28); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, cy, 102, -Math.PI * 0.28, Math.PI * 0.28); ctx.stroke();
+  rr(-11, cy - 46, 22, 58, 10); ctx.fillStyle = col; ctx.fill(); circle(0, cy + 34, 12, col);
+  if (word) { ctx.fillStyle = col; ctx.font = '900 46px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('BRAKE', 0, 112); }
+  ctx.restore();
+}
+/** x-ray rear drum brake, front view (~640 px at s 1, origin = hub). o = { spin (drum clock, rad), press 0..1 (shoes pushed out
+ *  against the drum), heat 0..1 (drum + linings red, heat waves), hl: 'shoes'|'drum'|'cable', cable 0..1 = yellow pull on the cable }.
+ *  Returns {shoe, drum, cable} screen points. */
+export function drumBrake(x, y, s, t, o = {}) {
+  const pr = clamp(o.press || 0), heat = clamp(o.heat || 0), sp = o.spin ?? t * 3, hl = o.hl;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // drum
+  ctx.beginPath(); ctx.arc(0, 0, 300, 0, TAU); ctx.fillStyle = C.xnavy; ctx.fill();
+  if (heat > 0) { ctx.save(); ctx.globalAlpha = 0.85 * heat; ctx.beginPath(); ctx.arc(0, 0, 300, 0, TAU); ctx.arc(0, 0, 246, 0, TAU, true); ctx.fillStyle = C.red; ctx.fill(); ctx.restore(); }
+  ctx.beginPath(); ctx.arc(0, 0, 300, 0, TAU); ctx.lineWidth = hl === 'drum' ? 16 : 12; ctx.strokeStyle = hl === 'drum' ? C.yellow : C.cyan; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, 246, 0, TAU); ctx.lineWidth = 7; ctx.strokeStyle = C.cyan; ctx.stroke();
+  for (let k = 0; k < 16; k++) { const a = sp + k * TAU / 16; circle(Math.cos(a) * 273, Math.sin(a) * 273, 9, heat > 0.5 ? '#F29AA7' : C.cyan); }
+  // backing-plate parts: anchor at the bottom, expander at the top
+  const gap = (1 - pr) * 22;
+  for (const sd of [-1, 1]) {
+    ctx.save(); ctx.translate(sd * gap, 0);
+    // shoe web
+    ctx.beginPath(); ctx.arc(0, 0, 200, sd < 0 ? Math.PI * 0.58 : -Math.PI * 0.42, sd < 0 ? Math.PI * 1.42 : Math.PI * 0.42); ctx.lineWidth = 34; ctx.strokeStyle = C.cyan; ctx.stroke();
+    // lining (friction material) facing the drum
+    ctx.beginPath(); ctx.arc(0, 0, 228, sd < 0 ? Math.PI * 0.62 : -Math.PI * 0.38, sd < 0 ? Math.PI * 1.38 : Math.PI * 0.38);
+    ctx.lineWidth = 26; ctx.lineCap = 'butt'; ctx.strokeStyle = heat > 0.4 ? C.red : C.yellow; ctx.stroke(); ctx.lineCap = 'round';
+    ctx.restore();
+  }
+  if (hl === 'shoes') { ctx.beginPath(); ctx.arc(0, 0, 238, 0, TAU); ctx.lineWidth = 6; ctx.setLineDash([22, 18]); ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.setLineDash([]); }
+  // return springs + anchor + expander
+  ctx.strokeStyle = C.cyan; ctx.lineWidth = 6; ctx.beginPath(); for (let i = 0; i <= 10; i++) { const xx = lerp(-110 - gap, 110 + gap, i / 10); ctx.lineTo(xx, -120 + (i % 2 ? -14 : 14)); } ctx.stroke();
+  rr(-46, 150, 92, 60, 14); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 7; ctx.stroke();
+  rr(-38 - gap, -232, 76 + 2 * gap, 50, 12); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.strokeStyle = hl === 'cable' ? C.yellow : C.cyan; ctx.stroke();
+  // handbrake lever inside + cable coming in from below-left
+  const cab = clamp(o.cable || 0);
+  line([[-60, -200], [-140, 40], [-140, 360]], cab > 0 ? C.yellow : C.cyan, hl === 'cable' ? 12 : 8);
+  circle(0, 0, 70, C.xnavy); ctx.beginPath(); ctx.arc(0, 0, 70, 0, TAU); ctx.lineWidth = 8; ctx.strokeStyle = C.cyan; ctx.stroke();
+  for (let k = 0; k < 5; k++) { const a = sp + k * TAU / 5; circle(Math.cos(a) * 44, Math.sin(a) * 44, 11, C.cyan); }
+  // heat waves
+  if (heat > 0.2) { ctx.save(); ctx.strokeStyle = C.red; ctx.lineWidth = 12;
+    for (let k = 0; k < 4; k++) { const xx = -150 + k * 100, ph = (t * 1.1 + k / 4) % 1; ctx.globalAlpha = heat * (1 - ph);
+      ctx.beginPath(); for (let j = 0; j <= 12; j++) { const yy = -340 - ph * 130 - j * 10, xw = xx + Math.sin(j * 0.9 + t * 8 + k) * 14; j ? ctx.lineTo(xw, yy) : ctx.moveTo(xw, yy); } ctx.stroke(); }
+    ctx.restore(); }
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  return { shoe: P(228 * Math.cos(0.2), 228 * Math.sin(0.2)), shoeL: P(-228, 0), drum: P(-212, 212), cable: P(-140, 300) };
+}
+/** parking-brake lever + cable overlaid on an x-ray V.car drawn with the same (x, y, s). pull 0..1 lifts the lever and sends yellow
+ *  pulses back along the cable to the rear wheel; hl: 'lever'|'cable'|'wheel'. Returns {lever, cable, wheel} screen points. */
+export function parkCable(x, y, s, t, pull = 0, hl = '') {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const path = [[40, -120], [40, -76], [-200, -76], [-240, -52]];
+  line(path, hl === 'cable' ? C.yellow : C.cyan, hl === 'cable' ? 11 : 8);
+  // lever: pivot at (40,-120), handle points forward-up when pulled
+  const a = lerp(-0.1, -0.75, clamp(pull));
+  ctx.save(); ctx.translate(40, -120); ctx.rotate(a);
+  rr(-8, -10, 120, 20, 10); ctx.fillStyle = hl === 'lever' ? C.yellow : C.cyan; ctx.fill();
+  rr(60, -16, 66, 32, 16); ctx.fillStyle = hl === 'lever' ? C.yellow : C.cyan; ctx.fill();
+  ctx.restore(); circle(40, -120, 12, C.cyan);
+  if (pull > 0.5) { // pulses travelling back to the wheel
+    let L2 = 0; const segs = []; for (let i = 0; i < 3; i++) { const l = Math.hypot(path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1]); segs.push(l); L2 += l; }
+    for (let k = 0; k < 4; k++) { let d = ((t * 0.9 + k / 4) % 1) * L2, i = 0; while (i < 2 && d > segs[i]) { d -= segs[i]; i++; } const f = d / segs[i];
+      circle(lerp(path[i][0], path[i + 1][0], f), lerp(path[i][1], path[i + 1][1], f), 13, C.yellow); }
+  }
+  if (hl === 'wheel') { ctx.beginPath(); ctx.arc(-240, -52, 96, 0, TAU); ctx.lineWidth = 12; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  return { lever: P(40 + 110 * Math.cos(a), -120 + 110 * Math.sin(a)), cable: P(-80, -76), wheel: P(-240, -52) };
+}
+/** x-ray macro of a brake lining rubbing its drum/disc: rough yellow lining (top) over a cyan band sliding by (bottom).
+ *  glaze 0..1 = lining surface melts flat and shiny (amber, white gloss streaks), heat 0..1 = red rub glow, slip 0..1 = slide marks. */
+export function padMacro(t, o = {}) {
+  const g = clamp(o.glaze || 0), heat = clamp(o.heat || 0), slip = clamp(o.slip || 0);
+  fillAll(C.xnavy);
+  ctx.save(); ctx.globalAlpha = 0.08; for (let x = -300; x < W + 300; x += 60) line([[x, -300], [x, H + 300]], C.cyan, 2); ctx.restore();
+  const yS = 760; // contact line
+  // backing plate + lining
+  rr(80, 250, 920, 120, 20); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = C.cyan; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(110, 370); ctx.lineTo(970, 370); ctx.lineTo(970, yS - 20);
+  for (let x = 970; x >= 110; x -= 20) { const rough = (rnd(x) * 46 + (x % 40 ? 10 : 30)) * (1 - g); ctx.lineTo(x, yS - 20 - rough); }
+  ctx.closePath(); const lin = g > 0.5 ? '#C98A1E' : C.yellow; ctx.fillStyle = lin; ctx.fill();
+  // fibres in the lining
+  ctx.save(); ctx.globalAlpha = 0.35 * (1 - g); for (let i = 0; i < 40; i++) circle(130 + rnd(i) * 820, 400 + rnd(i + 9) * (yS - 470), 6 + rnd(i + 3) * 6, '#B8860B'); ctx.restore();
+  if (g > 0) { ctx.save(); ctx.globalAlpha = g; rr(110, yS - 44, 860, 24, 10); ctx.fillStyle = '#8A5A10'; ctx.fill();
+    for (let k = 0; k < 4; k++) { const xx = 170 + k * 220 + ((t * 120) % 220); rr(xx, yS - 40, 110, 10, 5); ctx.fillStyle = C.white; ctx.fill(); } ctx.restore(); }
+  // the drum / disc surface sliding past
+  rr(-300, yS + 6, W + 600, 260, 0); ctx.fillStyle = C.xnavy; ctx.fill(); line([[-300, yS + 6], [W + 300, yS + 6]], C.cyan, 10);
+  for (let k = -1; k < 9; k++) { const xx = ((k * 160 - t * 600) % 1440 + 1440) % 1440 - 200; rr(xx, yS + 60, 90, 22, 11); ctx.fillStyle = C.cyan; ctx.globalAlpha = 0.5; ctx.fill(); ctx.globalAlpha = 1; }
+  if (heat > 0) { ctx.save(); ctx.globalAlpha = heat * (0.6 + 0.3 * Math.sin(t * 14)); rr(110, yS - 12, 860, 30, 15); ctx.fillStyle = C.red; ctx.fill(); ctx.restore(); }
+  if (slip > 0) { ctx.save(); ctx.globalAlpha = slip; for (let k = 0; k < 3; k++) { const xx = ((t * 700 + k * 360) % 1300) - 150; line([[xx, yS + 140], [xx + 160, yS + 140]], C.white, 12); line([[xx + 40, yS + 180], [xx + 160, yS + 180]], C.white, 8); } ctx.restore(); }
+  return { lining: [540, 520], surface: [540, yS + 130] };
+}
+/** x-ray brake fluid line: a pipe (~860 px long at s 1) full of amber fluid, from the master cylinder (left) to the wheel (right).
+ *  boil 0..1 = walls turn red, vapour bubbles grow and rise; flow 0..1 = fluid dots drifting. */
+export function fluidLine(x, y, s, t, o = {}) {
+  const b = clamp(o.boil || 0);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-430, -90, 860, 180, 90); ctx.fillStyle = '#C98A1E'; ctx.fill();
+  ctx.save(); rr(-430, -90, 860, 180, 90); ctx.clip();
+  ctx.globalAlpha = 0.5; for (let k = 0; k < 12; k++) { const xx = ((k * 80 + t * 60 * (o.flow ?? 0.3)) % 960) - 480; circle(xx, Math.sin(k * 2.1) * 40, 8, '#E0A93A'); } ctx.globalAlpha = 1;
+  if (b > 0) for (let i = 0; i < 18; i++) { const ph = (t * (0.7 + rnd(i) * 0.6) + rnd(i + 5)) % 1, r = (8 + rnd(i + 2) * 22) * b * (0.4 + ph);
+    ctx.globalAlpha = b; ctx.beginPath(); ctx.arc(-400 + rnd(i + 1) * 800, 80 - ph * 170, r, 0, TAU); ctx.lineWidth = 6; ctx.strokeStyle = C.white; ctx.stroke(); }
+  ctx.restore(); ctx.globalAlpha = 1;
+  rr(-430, -90, 860, 180, 90); ctx.lineWidth = 14; ctx.strokeStyle = b > 0.3 ? C.red : C.cyan; ctx.stroke();
+  // master cylinder (left) and wheel cylinder (right) caps
+  rr(-560, -150, 140, 300, 30); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = C.cyan; ctx.stroke();
+  rr(420, -130, 120, 260, 30); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.stroke();
+  ctx.restore();
+  return { pipe: [x, y - 90 * s], left: [x - 490 * s, y - 150 * s], right: [x + 480 * s, y - 130 * s] };
+}

@@ -141,3 +141,13 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: a red X on a dial label hides the word: scale it to 0.2 and offset it so the yellow label still reads.
 - Lesson: ignition at s 1.3 puts START near the right edge: centre the dial at x 480.
 - Lesson: a shot whose first prop drops in on a later word opens blank: show its pill or a placeholder prop (spanner) from lt 0.05.
+
+## Added 2026-12-19 (Driving With the Handbrake On Does This)
+- V.brakeLamp(x,y,s,on,word) dashboard parking-brake lamp: (!) in a circle with brackets + BRAKE, RED when on (~360x300). Pairs with V.absLamp on V.dashPanel.
+- V.drumBrake(x,y,s,t,{spin,press,heat,cable,hl}) x-ray rear drum brake, front view: drum ring (rotating dots), two shoes with yellow linings that push out with press, return spring, anchor, expander, cable from below-left (yellow with cable), heat = red drum/linings + heat waves; hl 'shoes'|'drum'|'cable'. Returns {shoe, shoeL, drum, cable}.
+- V.parkCable(x,y,s,t,pull,hl) parking-brake lever + cable overlaid on an x-ray V.car with the same x,y,s: lever lifts, yellow pulses run back to the rear wheel; hl 'lever'|'cable'|'wheel'. Returns {lever, cable, wheel}.
+- V.padMacro(t,{glaze,heat,slip}) x-ray macro of a brake lining on a sliding drum/disc surface: rough yellow lining melts flat, amber and shiny (glaze), red rub glow, white slip marks. Returns {lining, surface}.
+- V.fluidLine(x,y,s,t,{boil,flow}) x-ray brake fluid pipe (amber fluid) between master and wheel cylinders; boil = white vapour bubbles + red walls. Spans ~1100*s px: use s <= 0.86 centred at 540 or the end caps clip after the push-in.
+- Lesson: a red brake lamp can also mean low brake fluid: label it "RED = CHECK HANDBRAKE", not "RED = HANDBRAKE ON".
+- Lesson: a pill at y 1140 with size 84 on a zoom 0.12 shot touches the caption once the camera pushes in: y <= 1070, size <= 76.
+- Lesson: pills near x 760 at size 64 with 13+ letters ("STILL PARKED!") run off the right edge: centre at x <= 710, size 58.
