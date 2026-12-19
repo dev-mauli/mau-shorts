@@ -1354,3 +1354,57 @@ export function rrRing(x, y, r, n, hl, o = {}) {
   for (let i = 0; i < n; i++) cell(x + r * Math.cos(ang(i)), y + r * Math.sin(ang(i)), node * 2, i + 1, { state: i === cur ? 'active' : 'n' });
   ctx.restore();
 }
+
+// ═════════════════════════ DEV MAULI · GIT HISTORY / BISECT (added 2026-12-19) ═════════════════════════
+/** commit node: filled circle + ring. state 'n'|'good'|'bad'|'test'|'found'|'skip'|'dim'.
+ *  o.icon 'check'|'x'|'bug' or o.text (mono, inside); o.label (below, dim), o.above (above, state colour) */
+export function commitNode(x, y, r, o = {}) {
+  const st = o.state || 'n', a = o.a ?? 1, s = o.scale ?? 1; if (a <= 0 || s <= 0) return;
+  const map = { n: [D.card, D.border, D.text], good: [D.greenBg, D.green, D.green], bad: [D.pinkBg, D.pink, D.pink],
+    test: [D.amberBg, D.amber, D.amber], found: [D.amberBg, D.amber, D.amber], skip: [D.bg2, D.dim, D.dim], dim: [D.bg2, D.faint, D.faint] };
+  const [f, b, tc] = map[st];
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  if (st === 'skip') ctx.setLineDash([12, 9]);
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = f; ctx.fill(); ctx.strokeStyle = b; ctx.lineWidth = Math.max(4, r * 0.11); ctx.stroke(); ctx.setLineDash([]);
+  if (o.icon === 'check') check(0, 4, r / 75, D.green, 1, o.p ?? 1);
+  else if (o.icon === 'x') xMark(0, 0, r / 85, D.pink);
+  else if (o.icon === 'bug') bug(0, 8, r / 118, D.amber, 1, o.t || 0);
+  else if (o.text) mono(o.text, 0, 2, o.size ?? r * 0.46, tc, 'center', 700);
+  const ls = o.labelSize ?? 34;
+  if (o.label) mono(o.label, 0, r + ls * 1.0, ls, o.labelColor ?? D.dim);
+  if (o.above) mono(o.above, 0, -r - ls * 0.95, ls, o.aboveColor ?? tc, 'center', 700);
+  ctx.restore();
+}
+/** git history as a line of commits between x1..x2 at y, showing commit numbers v0..v1 (zoomable view).
+ *  Dot density adapts (every 1/2/5/10/25/50/100 commits, >= 22 px apart). o.lo/o.hi = suspect range (bright, dashed cyan band);
+ *  outside dims by o.gone (0..1). o.fill 0..1 grows the line left->right. o.band false hides the band. Returns X(k). */
+export function history(x1, x2, y, v0, v1, o = {}) {
+  const X = (k) => x1 + (k - v0) / (v1 - v0) * (x2 - x1);
+  const ppc = (x2 - x1) / (v1 - v0);
+  const s = [1, 2, 5, 10, 25, 50, 100].find((q) => q * ppc >= 22) || 100;
+  const lo = o.lo ?? v0, hi = o.hi ?? v1, fill = o.fill ?? 1, a = o.a ?? 1; if (a <= 0) return X;
+  ctx.save(); ctx.globalAlpha *= a;
+  line([[x1 - 40, y], [lerp(x1 - 40, x2 + 40, fill), y]], D.faint, 5);
+  if (o.band !== false && fill >= 1) {
+    const bx1 = Math.max(x1 - 26, X(lo)), bx2 = Math.min(x2 + 26, X(hi));
+    rr(bx1 - 22, y - 36, Math.max(44, bx2 - bx1 + 44), 72, 36); ctx.fillStyle = 'rgba(79,209,232,0.08)'; ctx.fill();
+    ctx.strokeStyle = D.cyan; ctx.globalAlpha = a * (o.bandA ?? 0.7); ctx.lineWidth = 3; ctx.setLineDash([12, 10]); ctx.stroke(); ctx.setLineDash([]);
+  }
+  const kMin = Math.max(v0, o.min ?? 0), kMax = Math.min(v1, o.max ?? 1e9);
+  for (let k = Math.ceil(kMin / s) * s; k <= kMax; k += s) {
+    const x = X(k); if ((x - x1) / (x2 - x1) > fill + 1e-6) break;
+    const inside = k >= lo && k <= hi;
+    ctx.globalAlpha = a * (inside ? 1 : 1 - 0.78 * (o.gone ?? 1));
+    ctx.beginPath(); ctx.arc(x, y, o.r ?? 9, 0, TAU); ctx.fillStyle = inside ? (o.color ?? D.text) : D.faint; ctx.fill();
+  }
+  ctx.restore();
+  return X;
+}
+/** a row of n "question" cells (Ask ten questions): lit = how many are lit (fractional pops the next), state per cell from o.state(i) */
+export function questionRow(cx, y, n, size, gap, lit, o = {}) {
+  const total = n * size + (n - 1) * gap;
+  for (let i = 0; i < n; i++) {
+    const x = cx - total / 2 + size / 2 + i * (size + gap), p = clamp(lit - i);
+    cell(x, y, size, p > 0 ? (o.label ? o.label(i) : '?') : '', { state: p > 0 ? (o.state ? o.state(i) : 'active') : 'dim', scale: p > 0 ? lerp(1.25, 1, eo(clamp(p * 3))) : 1, index: o.index ? i + 1 : null });
+  }
+}
