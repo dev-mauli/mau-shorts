@@ -67,7 +67,7 @@ export const DIYA_FLAME = [98, -70];   // flame centre in diya-local coords
 // ───────────────────────── the heroine ─────────────────────────
 // origin = chest centre. s:1 → head top ≈ -400, feet ≈ +640.
 // hands: 'diya' (at chest, holds a lamp) · 'down' · 'fold' (namaste) · 'up' (raised, carrying) · 'eat' · 'rest'
-// eyes: 'open' · 'down' · 'closed' · 'cam' (looks at viewer) · mouth: 'soft' · 'smile' · 'sad'
+// eyes: 'open' · 'down' · 'closed' · 'cam' (looks at viewer) · 'up' (looks upward, dreaming) · mouth: 'soft' · 'smile' · 'sad'
 // look: -1..1 eye direction · modern: plain saree, no crown jewels · saree/border colours
 export function woman(o) {
   const { x = 540, y = 900, s = 1, t = 0, eyes = 'open', mouth = 'soft', hands = 'diya', look = 0, modern = false,
@@ -173,7 +173,7 @@ function head({ y, eyes, mouth, look, modern, tear, t, hairC = C.dhair, ascetic 
       const down = eyes === 'down';
       ctx.save(); ctx.beginPath(); ctx.ellipse(ex, ey, 32, down ? 15 : 22, 0, 0, TAU); ctx.clip();
       ell(ex, ey, 32, 22, '#FFFFFF');
-      const px = ex + (eyes === 'cam' ? 0 : look * 9), py = ey + (down ? 9 : 2);
+      const px = ex + (eyes === 'cam' || eyes === 'up' ? 0 : look * 9), py = ey + (down ? 9 : eyes === 'up' ? -8 : 2);
       circle(px, py, 17, '#3A2418'); circle(px, py, 9, '#120B08'); circle(px + 6, py - 6, 5.5, '#FFFFFF');
       if (down) { ctx.fillStyle = C.dskinD; ctx.fillRect(ex - 34, ey - 24, 68, 18); }
       ctx.restore();
@@ -1858,4 +1858,31 @@ export function sharedCloth(x1, y1, x2, y2, t = 0, color = '#EFE3C8', shade = '#
   ctx.moveTo(x1 - 42, y1 + hang - 8 + sw); ctx.lineTo(x1 - 36, y1 + 4); ctx.quadraticCurveTo(mx, my + 4, x2 + 36, y2 + 4); ctx.lineTo(x2 + 42, y2 + hang - 8 - sw);
   ctx.lineTo(x2 + 42 - th + 12, y2 + hang - 8 - sw); ctx.lineTo(x2 + 36 - th + 12, y2 + th * 0.7); ctx.quadraticCurveTo(mx, my + th * 0.95, x1 - 36 + th - 12, y1 + th * 0.7); ctx.lineTo(x1 - 42 + th - 12, y1 + hang - 8 + sw); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = C.goldD; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x1 - 34, y1 + 14); ctx.quadraticCurveTo(mx, my + 14, x2 + 34, y2 + 14); ctx.stroke();
+}
+
+// ───────────────────────── Parvati's tapas (2026-12-19) ─────────────────────────
+// leafFall(t, {x0,x1,y0,y1,n,a,seed,green}): dry leaves drifting down and turning (giving up even leaves → Aparna).
+export function leafFall(t, { x0 = 0, x1 = W, y0 = -100, y1 = 1250, n = 16, a = 1, seed = 5, green = 0.4 } = {}) {
+  ctx.save();
+  for (let i = 0; i < n; i++) {
+    const sp = 0.12 + rnd(i * 3.1 + seed) * 0.1, p = (t * sp + rnd(i * 1.7 + seed)) % 1;
+    const x = lerp(x0, x1, rnd(i * 5.3 + seed)) + Math.sin(t * 1.3 + i) * 50, y = lerp(y0, y1, p);
+    const col = rnd(i * 2.2 + seed) < green ? ['#5E9A4E', '#3E6B3A'] : ['#C98A3A', '#9A5E26'];
+    ctx.globalAlpha = a * Math.min(1, Math.sin(p * Math.PI) * 2);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(t * (1 + rnd(i) * 1.5) + i); ctx.scale(1, 0.55 + 0.45 * Math.abs(Math.sin(t * 2 + i)));
+    const r = 26 + rnd(i * 9.1 + seed) * 14;
+    ctx.fillStyle = col[0]; ctx.beginPath(); ctx.moveTo(-r, 0); ctx.quadraticCurveTo(0, -r * 0.7, r, 0); ctx.quadraticCurveTo(0, r * 0.7, -r, 0); ctx.fill();
+    ctx.strokeStyle = col[1]; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+// kneelLap(x, y, s, color, shade): folded saree lap for a kneeling woman({showLegs:false}); origin = the woman's x,y.
+export function kneelLap(x, y, s = 1, color = C.maroon, shade = C.maroonD) {
+  ell(x, y + 0.2 * s * 1000, 250 * s, 95 * s, shade); ell(x, y + 0.185 * s * 1000, 236 * s, 82 * s, color);
+}
+// rockSeat(x, y, w): flat Himalayan rock (origin = top centre) for a seated figure.
+export function rockSeat(x, y, w = 360) {
+  ctx.fillStyle = '#5A5470'; ctx.beginPath(); ctx.moveTo(x - w / 2, y + 10); ctx.quadraticCurveTo(x - w / 2 - 30, y + 120, x - w / 2 + 20, y + 170); ctx.lineTo(x + w / 2 - 10, y + 170); ctx.quadraticCurveTo(x + w / 2 + 30, y + 90, x + w / 2, y + 5); ctx.quadraticCurveTo(x, y - 20, x - w / 2, y + 10); ctx.fill();
+  ctx.fillStyle = '#E9EEF6'; ctx.beginPath(); ctx.moveTo(x - w / 2, y + 10); ctx.quadraticCurveTo(x, y - 24, x + w / 2, y + 5); ctx.quadraticCurveTo(x, y + 16, x - w / 2, y + 10); ctx.fill();
 }

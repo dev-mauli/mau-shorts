@@ -148,3 +148,12 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: hero 'point' always points to the viewer's right: put the pointer on the left of the thing pointed at, never with another figure's face in between.
 - Lesson: the chaupar at slant 0.55 read as an upright striped column in front of the king; 0.36 reads as a board on the floor.
 - Lesson: 161 Hindi words at hf_alpha x1.07 with lead 0.35 / gap 0.2 / outro 0.8 = 58.9 s (166 words at x1.05 / gap 0.22 ran 61.4 s).
+
+## Added 2026-12-19 (Parvati's tapas run)
+- woman(): new eyes 'up' (pupils raised, looking upward / dreaming).
+- leafFall(t, {x0,x1,y0,y1,n,a,seed,green}): dry leaves drifting and turning (giving up even leaves → Aparna). kneelLap(x,y,s,color,shade): folded saree lap for woman({showLegs:false}) kneeling at the same x,y. rockSeat(x,y,w): flat snowy Himalayan rock, origin = top centre.
+- Cast presets: Parvati the princess = woman({unmarried, crown, saree '#B8323A', blouse gold}); Parvati in tapas = woman({unmarried, ascetic, saree '#9C7A54', blouse '#B08A5E'}); Mena = woman({crown, saree '#6E3A78', hairC '#7A7070', wrinkle 0.5}); Shiva disguised as the old jatila brahmin = hero({epic, white hairC + beard, wrinkle 0.6, off-white dhoti, saffron cloth, hands staff}); Saptarishis = 3 sage() in front + 4 smaller behind; modern daughter = woman({modern, unmarried, saree '#C2557A', blouse '#F2C230'}).
+- Lesson: shiva({seated}) at s ~0.6 sits ~145 px above y: put rockSeat top at y + ~0.24*s*1000 or he floats above the rock.
+- Lesson: mother and daughter both in red + crown read as the same person; give the elder a different saree colour and greying hair.
+- Lesson: draw snow() before a close figure (and a clipped second layer over the water) so flakes don't dot her face. 'इसलिए देवताओं ने' wraps: keep long words alone in a chunk.
+- Lesson: 158 Hindi words at hf_alpha x1.07 with lead 0.35 / gap 0.2 / outro 0.8 = 56.1 s.
