@@ -4,8 +4,8 @@ import { ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, TAU, circle, ell, li
 
 // ───────────────────────── basics ─────────────────────────
 export function glow(x, y, r, color = C.flame, a = 0.16, rings = 5) {
-  ctx.save(); ctx.fillStyle = color;
-  for (let i = 0; i < rings; i++) { ctx.globalAlpha = a * (i + 1) / rings * 0.55; ctx.beginPath(); ctx.arc(x, y, r * (1 - i / rings * 0.75), 0, TAU); ctx.fill(); }
+  const base = ctx.globalAlpha; ctx.save(); ctx.fillStyle = color;
+  for (let i = 0; i < rings; i++) { ctx.globalAlpha = base * a * (i + 1) / rings * 0.55; ctx.beginPath(); ctx.arc(x, y, r * (1 - i / rings * 0.75), 0, TAU); ctx.fill(); }
   ctx.restore();
 }
 export function stars(t, n = 70, y0 = 0, y1 = 1100, seed = 1, a = 1) {
@@ -70,6 +70,10 @@ export const DIYA_FLAME = [98, -70];   // flame centre in diya-local coords
 // eyes: 'open' · 'down' · 'closed' · 'cam' (looks at viewer) · 'up' (looks upward, dreaming) · mouth: 'soft' · 'smile' · 'sad'
 // look: -1..1 eye direction · modern: plain saree, no crown jewels · saree/border colours
 export function woman(o) {
+  if (o.skinC) { const a = C.dskin, b = C.dskinD; C.dskin = o.skinC; C.dskinD = o.skinDC || o.skinC; try { womanBody({ ...o, skinC: null }); } finally { C.dskin = a; C.dskinD = b; } return; }
+  womanBody(o);
+}
+function womanBody(o) {
   const { x = 540, y = 900, s = 1, t = 0, eyes = 'open', mouth = 'soft', hands = 'diya', look = 0, modern = false,
     saree = C.maroon, sareeD = C.maroonD, border = C.gold, blouse = C.saffron, tilt = 0, diyaLit = 1, tear = 0, breathe = 1, ghost = 0, showLegs = true,
     hairC = C.dhair, ascetic = false, wrinkle = 0, prop = null, crown = false, unmarried = false, touch = [190, 40], flip = false } = o;
@@ -120,17 +124,18 @@ export function woman(o) {
   else if (!modern) { for (let i = 0; i < 7; i++) { const a = lerp(0.3, 0.7, i / 6) * Math.PI; circle(Math.cos(a) * 66, -150 + br + Math.sin(a) * 66 + 6, 7, i === 3 ? C.red : C.gold); } }
   else { ctx.strokeStyle = '#2A1C1C'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, -150 + br, 52, 0.28 * Math.PI, 0.72 * Math.PI); ctx.stroke(); for (let i = 0; i < 9; i++) { const a = lerp(0.3, 0.7, i / 8) * Math.PI; circle(Math.cos(a) * 52, -150 + br + Math.sin(a) * 52, 4, C.ink); } }
   // head
-  head({ y: -285 + br, eyes, mouth, look, modern, tear, t, hairC, ascetic, wrinkle, unmarried });
+  head({ y: -285 + br, eyes, mouth, look, modern, tear, t, hairC, ascetic, wrinkle, unmarried, knots: o.knots || 0 });
   if (crown) { ctx.save(); ctx.translate(0, -285 + br); ctx.fillStyle = C.gold; ctx.beginPath(); ctx.moveTo(-92, -112); ctx.lineTo(-96, -170); ctx.lineTo(-58, -146); ctx.lineTo(-30, -200); ctx.lineTo(0, -150); ctx.lineTo(30, -200); ctx.lineTo(58, -146); ctx.lineTo(96, -170); ctx.lineTo(92, -112); ctx.quadraticCurveTo(0, -132, -92, -112); ctx.fill(); ctx.fillStyle = C.goldD; ctx.fillRect(-92, -128, 184, 14); circle(0, -150, 12, C.red); circle(-30, -196, 7, C.red); circle(30, -196, 7, C.red); ctx.restore(); }
   ctx.restore();
 }
 
-function head({ y, eyes, mouth, look, modern, tear, t, hairC = C.dhair, ascetic = false, wrinkle = 0, unmarried = false }) {
+function head({ y, eyes, mouth, look, modern, tear, t, hairC = C.dhair, ascetic = false, wrinkle = 0, unmarried = false, knots = 0 }) {
   ctx.save(); ctx.translate(0, y);
   // hair back mass
   ell(0, -20, 150, 155, hairC);
-  ell(62, -120, 70, 62, hairC);   // bun
-  if (!modern && !ascetic) { for (let i = 0; i < 7; i++) circle(62 + Math.cos(i / 7 * TAU) * 62, -120 + Math.sin(i / 7 * TAU) * 52, 9, '#F6F1E4'); }   // gajra
+  if (knots === 3) { for (const [kx, ky, kr] of [[-78, -118, 44], [0, -150, 50], [78, -118, 44]]) { ell(kx, ky, kr, kr * 0.9, hairC); line([[kx - kr * 0.8, ky + kr * 0.55], [kx + kr * 0.8, ky + kr * 0.55]], '#B08A5E', 8); } }   // three jata knots (Trijata)
+  else ell(62, -120, 70, 62, hairC);   // bun
+  if (!modern && !ascetic && !knots) { for (let i = 0; i < 7; i++) circle(62 + Math.cos(i / 7 * TAU) * 62, -120 + Math.sin(i / 7 * TAU) * 52, 9, '#F6F1E4'); }   // gajra
   // ears + jhumka
   for (const sx of [-1, 1]) {
     ell(sx * 122, 15, 20, 30, C.dskinD);
@@ -211,7 +216,7 @@ export function walker(x, y, h, walk = 0, { bow = true, color = C.ink2, hair = f
     rr(28, -560, 34, 190, 10); ctx.fill(); }
   ctx.restore();
 }
-// Lakshman standing guard, front view. origin = chest. s:1 ≈ 1000 px tall. eyes 'wide' | 'open'
+// Lakshman standing guard, front view. origin = chest. s:1 ≈ 1000 px tall. eyes 'wide' | 'open' | 'closed'
 export function lakshman({ x = 540, y = 900, s = 1, t = 0, eyes = 'open', glowA = 0, skin = C.dskin, skinD = C.dskinD, dhoti = C.saffron, dhotiD = C.saffronD, cloth = C.yellow, smile = 0, blessing = 0 }) {
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
   if (glowA) glow(0, -100, 520, '#9DB4FF', glowA);
@@ -248,6 +253,7 @@ export function lakshman({ x = 540, y = 900, s = 1, t = 0, eyes = 'open', glowA 
   ctx.beginPath(); ctx.moveTo(-80, -18); ctx.lineTo(-24, -26); ctx.stroke(); ctx.beginPath(); ctx.moveTo(80, -18); ctx.lineTo(24, -26); ctx.stroke();
   for (const sx of [-1, 1]) {
     const ex = sx * 48, ey = 14, ry = eyes === 'wide' ? 22 : 17;
+    if (eyes === 'closed') { ctx.strokeStyle = C.dhair; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(ex, ey - 4, 26, 12, 0, Math.PI * 0.1, Math.PI * 0.9); ctx.stroke(); continue; }
     ell(ex, ey, 28, ry, '#FFFFFF'); circle(ex, ey + 1, 14, '#3A2418'); circle(ex, ey + 1, 7, '#120B08'); circle(ex + 5, ey - 4, 4.5, '#FFF');
     ctx.strokeStyle = C.dhair; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(ex, ey, 29, ry, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
   }
@@ -1885,4 +1891,99 @@ export function kneelLap(x, y, s = 1, color = C.maroon, shade = C.maroonD) {
 export function rockSeat(x, y, w = 360) {
   ctx.fillStyle = '#5A5470'; ctx.beginPath(); ctx.moveTo(x - w / 2, y + 10); ctx.quadraticCurveTo(x - w / 2 - 30, y + 120, x - w / 2 + 20, y + 170); ctx.lineTo(x + w / 2 - 10, y + 170); ctx.quadraticCurveTo(x + w / 2 + 30, y + 90, x + w / 2, y + 5); ctx.quadraticCurveTo(x, y - 20, x - w / 2, y + 10); ctx.fill();
   ctx.fillStyle = '#E9EEF6'; ctx.beginPath(); ctx.moveTo(x - w / 2, y + 10); ctx.quadraticCurveTo(x, y - 24, x + w / 2, y + 5); ctx.quadraticCurveTo(x, y + 16, x - w / 2, y + 10); ctx.fill();
+}
+
+
+// ── Added 2026-12-20 (Trijata run) ─────────────────────────────
+// Ashoka tree of the Ashoka vatika: dark trunk, drooping leaf masses with orange-red flower clusters. origin = trunk base.
+export function ashokaTree(x, y, h, t = 0, { flowers = 1, a = 1 } = {}) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y);
+  ctx.fillStyle = '#3A2420'; ctx.beginPath(); ctx.moveTo(-h * 0.05, 0); ctx.quadraticCurveTo(-h * 0.02, -h * 0.5, -h * 0.03, -h * 0.72); ctx.lineTo(h * 0.03, -h * 0.72); ctx.quadraticCurveTo(h * 0.03, -h * 0.5, h * 0.06, 0); ctx.fill();
+  line([[0, -h * 0.5], [-h * 0.22, -h * 0.72]], '#3A2420', h * 0.025); line([[0, -h * 0.55], [h * 0.24, -h * 0.76]], '#3A2420', h * 0.025);
+  const sw = Math.sin(t * 0.8) * h * 0.006;
+  const masses = [[-0.26, -0.74, 0.2], [0.26, -0.78, 0.2], [0, -0.92, 0.24], [-0.14, -0.62, 0.15], [0.16, -0.64, 0.15], [-0.36, -0.6, 0.12], [0.38, -0.62, 0.12]];
+  masses.forEach(([mx, my, mr], i) => { ell(mx * h + sw, my * h, mr * h, mr * h * 0.8, i % 2 ? '#1E3A2A' : '#24432F'); });
+  masses.forEach(([mx, my, mr], i) => { for (let k = 0; k < 6; k++) { const ang = rnd(i * 9 + k) * TAU, rr0 = mr * h * 0.75 * Math.sqrt(rnd(i * 13 + k + 3));
+    const fx = mx * h + sw + Math.cos(ang) * rr0, fy = my * h + Math.sin(ang) * rr0 * 0.8;
+    if (flowers) { ctx.globalAlpha = a * flowers; for (let j = 0; j < 5; j++) circle(fx + Math.cos(j * 1.26) * h * 0.012, fy + Math.sin(j * 1.26) * h * 0.012, h * 0.011, j % 2 ? '#F08A24' : '#E0452C'); circle(fx, fy, h * 0.008, '#FFD27A'); ctx.globalAlpha = a; } } });
+  ctx.restore();
+}
+// Pushpaka vimana: Kubera's golden flying palace-chariot taken by Ravana. riders(deckY) drawn inside the pavilion, behind the front rail.
+// origin = deck centre. s 1 ≈ 900 px wide.
+export function pushpaka(x, y, s = 1, t = 0, { riders = null, a = 1 } = {}) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y + Math.sin(t * 1.4) * 8); ctx.scale(s, s);
+  glow(0, 40, 560, C.flame, 0.16);
+  for (const [cx, cy, r] of [[-360, 150, 90], [-220, 175, 110], [0, 185, 130], [220, 175, 110], [360, 150, 90]]) ell(cx, cy, r, r * 0.45, 'rgba(246,231,200,0.55)');
+  // pavilion back: pillars + shikhara
+  ctx.fillStyle = '#B8862A'; for (const px of [-300, -120, 120, 300]) rr(px - 16, -330, 32, 330, 6), ctx.fill();
+  ctx.fillStyle = '#E9B949'; ctx.beginPath(); ctx.moveTo(-340, -330); ctx.lineTo(340, -330); ctx.lineTo(300, -380); ctx.lineTo(-300, -380); ctx.fill();
+  ctx.fillStyle = '#D9A520'; ctx.beginPath(); ctx.moveTo(-200, -380); ctx.quadraticCurveTo(-170, -560, 0, -640); ctx.quadraticCurveTo(170, -560, 200, -380); ctx.fill();
+  ctx.strokeStyle = '#B8862A'; ctx.lineWidth = 6; for (let i = 1; i <= 4; i++) { const yy = -380 - i * 52; ctx.beginPath(); ctx.moveTo(-200 + i * 36, yy); ctx.lineTo(200 - i * 36, yy); ctx.stroke(); }
+  circle(0, -652, 22, '#F2C230'); line([[0, -670], [0, -740]], '#8E5A3A', 6); ctx.fillStyle = C.saffron; ctx.beginPath(); ctx.moveTo(0, -740); ctx.lineTo(70 + Math.sin(t * 4) * 8, -722); ctx.lineTo(0, -700); ctx.fill();
+  for (const fx of [-330, 330]) { line([[fx, -380], [fx, -450]], '#8E5A3A', 5); ctx.fillStyle = C.maroon; ctx.beginPath(); ctx.moveTo(fx, -450); ctx.lineTo(fx + 44 + Math.sin(t * 4 + fx) * 6, -438); ctx.lineTo(fx, -424); ctx.fill(); }
+  if (riders) riders(0);
+  // hull: boat body with lotus-petal trim and a swan prow
+  ctx.fillStyle = '#C89A2E'; ctx.beginPath(); ctx.moveTo(-470, -20); ctx.lineTo(470, -20); ctx.quadraticCurveTo(430, 120, 300, 130); ctx.lineTo(-300, 130); ctx.quadraticCurveTo(-430, 120, -470, -20); ctx.fill();
+  ctx.fillStyle = '#E9B949'; ctx.fillRect(-440, -110, 880, 100);   // front rail panel
+  ctx.fillStyle = '#B8862A'; ctx.fillRect(-440, -118, 880, 14); ctx.fillRect(-440, -20, 880, 12);
+  for (let i = -5; i <= 5; i++) { ctx.fillStyle = i % 2 ? C.maroon : '#8E2C3A'; ctx.beginPath(); ctx.moveTo(i * 80 - 26, -28); ctx.quadraticCurveTo(i * 80, -100, i * 80 + 26, -28); ctx.fill(); circle(i * 80, -64, 8, '#F2C230'); }
+  for (let i = -6; i <= 6; i++) { ctx.fillStyle = '#F6E7C8'; ctx.beginPath(); ctx.moveTo(i * 70 - 28, 60); ctx.quadraticCurveTo(i * 70, 130, i * 70 + 28, 60); ctx.fill(); }
+  // swan prow (right)
+  ctx.fillStyle = '#F6F1E4'; ctx.beginPath(); ctx.moveTo(440, -10); ctx.quadraticCurveTo(560, -40, 540, -170); ctx.quadraticCurveTo(530, -230, 580, -240); ctx.quadraticCurveTo(630, -235, 620, -200); ctx.lineTo(650, -190); ctx.lineTo(612, -180); ctx.quadraticCurveTo(570, -190, 580, -150); ctx.quadraticCurveTo(600, 0, 470, 60); ctx.fill();
+  circle(592, -214, 6, C.ink);
+  ctx.restore();
+}
+// Indrajit's binding arrows (sharabandha): glowing golden-green shafts lying across and around a figure. No wounds or blood.
+export function bindArrows(x, y, len, t = 0, { n = 6, rot = 0, a = 1, seed = 2 } = {}) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(rot);
+  for (let i = 0; i < n; i++) { const yy = lerp(-len * 0.42, len * 0.42, i / Math.max(1, n - 1)), an = 0.5 + (rnd(seed + i) - 0.5) * 0.4, L = 120 + rnd(seed + i * 3) * 40;
+    ctx.save(); ctx.translate(yy, (rnd(seed + i * 7) - 0.5) * 40); ctx.rotate(Math.PI / 2 + an);
+    ctx.strokeStyle = 'rgba(180,255,160,0.25)'; ctx.lineWidth = 22; ctx.beginPath(); ctx.moveTo(-L, 0); ctx.lineTo(L, 0); ctx.stroke();
+    line([[-L, 0], [L, 0]], '#E9D58A', 7);
+    ctx.fillStyle = '#9FD08A'; ctx.beginPath(); ctx.moveTo(L + 26, 0); ctx.lineTo(L - 6, -12); ctx.lineTo(L - 6, 12); ctx.fill();
+    ctx.fillStyle = '#F6E7C8'; for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-L, 0); ctx.lineTo(-L - 22, k * 16); ctx.lineTo(-L + 18, 0); ctx.fill(); }
+    ctx.restore(); }
+  ctx.restore();
+}
+// Soft dream cloud (thought bubble) in the night look. contents() drawn clipped inside.
+export function dreamCloud(x, y, r, a = 1, contents = null) {
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  glow(x, y, r * 1.5, C.flame, 0.2);
+  const path = () => { ctx.beginPath(); for (let i = 0; i < 9; i++) { const an = i / 9 * TAU; ctx.moveTo(x + Math.cos(an) * r * 0.78 + r * 0.32, y + Math.sin(an) * r * 0.7); ctx.arc(x + Math.cos(an) * r * 0.78, y + Math.sin(an) * r * 0.7, r * 0.32, 0, TAU); } ctx.moveTo(x + r * 0.85, y); ctx.ellipse(x, y, r * 0.85, r * 0.75, 0, 0, TAU); };
+  path(); ctx.fillStyle = '#2C2F66'; ctx.fill();
+  ctx.save(); path(); ctx.clip(); if (contents) contents(); ctx.restore();
+  ctx.strokeStyle = 'rgba(246,231,200,0.6)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(x, y, r * 0.98, r * 0.88, 0, 0, TAU); ctx.stroke();
+  ctx.restore();
+}
+// Modern hospital corridor at night: pale wall, red-cross sign, ward door with round window, tube light, floor. Figures stand ~fy.
+export function hospital(t, fy = 1180) {
+  ctx.fillStyle = '#2E4A52'; ctx.fillRect(-300, -300, W + 600, fy + 300);
+  ctx.fillStyle = '#3B5A62'; ctx.fillRect(-300, 620, W + 600, fy - 620);
+  ctx.fillStyle = '#25393F'; ctx.fillRect(-300, fy, W + 600, H);
+  ctx.fillStyle = '#3E585E'; for (let i = 0; i < 8; i++) ctx.fillRect(-300 + i * 220, fy + 80 + i % 2 * 10, 160, 6);
+  glow(540, 120, 420, '#DDF4FF', 0.12); ctx.fillStyle = '#E8F6FF'; rr(380, 100, 320, 26, 10); ctx.fill();
+  // ward door
+  ctx.fillStyle = '#5E7A80'; ctx.fillRect(760, 330, 300, fy - 330); ctx.fillStyle = '#7A969C'; ctx.fillRect(780, 350, 260, fy - 350);
+  circle(910, 520, 52, '#CFE9F2'); circle(910, 520, 40, '#A8D4E2'); line([[800, 760], [840, 760]], '#C8D8DC', 10);
+  // red cross sign
+  ctx.fillStyle = '#F6F1E4'; rr(120, 260, 180, 180, 20); ctx.fill(); ctx.fillStyle = C.red; ctx.fillRect(185, 290, 50, 120); ctx.fillRect(150, 325, 120, 50);
+}
+// Hospital waiting bench (steel, two seats). origin = seat top centre.
+export function bench(x, y, w = 560) {
+  ctx.fillStyle = '#5A6E78'; rr(x - w / 2, y - 150, w, 100, 14); ctx.fill();
+  ctx.fillStyle = '#8A9EA8'; rr(x - w / 2 - 10, y - 14, w + 20, 34, 10); ctx.fill();
+  ctx.fillStyle = '#3A4A52'; for (const lx of [-w / 2 + 30, w / 2 - 30]) ctx.fillRect(x + lx - 8, y + 20, 16, 200);
+}
+// Train compartment at night: window with passing lights, berth backs, fold table. Window centre (wx, wy).
+export function trainInside(t, { wx = 540, wy = 520 } = {}) {
+  ctx.fillStyle = '#3A4A6A'; ctx.fillRect(-300, -300, W + 600, H + 600);
+  ctx.fillStyle = '#2A3656'; ctx.fillRect(-300, 200, W + 600, 40);
+  ctx.save(); rr(wx - 300, wy - 190, 600, 380, 40); ctx.clip();
+  ctx.fillStyle = '#121838'; ctx.fillRect(wx - 300, wy - 190, 600, 380); stars(t, 20, wy - 190, wy + 60, 4, 0.7);
+  for (let i = 0; i < 8; i++) { const px = ((i * 170 - t * 420) % 1360 + 1360) % 1360 - 340 + wx - 340; circle(px, wy + 60 + (i % 3) * 30, 6 + (i % 2) * 4, i % 2 ? '#FFD27A' : '#F2A65A'); }
+  ctx.fillStyle = '#1A2244'; for (let i = 0; i < 6; i++) { const px = ((i * 230 - t * 260) % 1380 + 1380) % 1380 - 340 + wx - 340; ctx.beginPath(); ctx.moveTo(px, wy + 190); ctx.lineTo(px + 60, wy + 80 - (i % 3) * 30); ctx.lineTo(px + 120, wy + 190); ctx.fill(); }
+  ctx.restore();
+  ctx.strokeStyle = '#8A9AB8'; ctx.lineWidth = 18; rr(wx - 300, wy - 190, 600, 380, 40); ctx.stroke(); line([[wx - 300, wy], [wx + 300, wy]], '#8A9AB8', 10);
+  glow(540, 120, 380, '#FFE9C0', 0.1);
 }

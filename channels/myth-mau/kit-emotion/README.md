@@ -157,3 +157,14 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: mother and daughter both in red + crown read as the same person; give the elder a different saree colour and greying hair.
 - Lesson: draw snow() before a close figure (and a clipped second layer over the water) so flakes don't dot her face. 'इसलिए देवताओं ने' wraps: keep long words alone in a chunk.
 - Lesson: 158 Hindi words at hf_alpha x1.07 with lead 0.35 / gap 0.2 / outro 0.8 = 56.1 s.
+
+## Added 2026-12-20 (Trijata run)
+- woman(): new skinC/skinDC (any skin tone; temporarily swaps C.dskin/C.dskinD) and knots:3 (three jata knots on top instead of the bun + gajra: Trijata). Trijata preset = woman({skinC '#8A5A44', skinDC '#6E4434', hairC '#9A928A', knots 3, wrinkle 0.6, unmarried, saree '#2F5A4A', blouse '#6E1F2C'}) – an old rakshasi shown with dignity, no fangs.
+- lakshman()/ram(): new eyes 'closed'. Lying figure = ctx.rotate(-PI/2) around the chest origin (head to the left); s 0.62 from above, 0.8 for a face close-up.
+- ashokaTree(x,y,h,t,{flowers,a}) Ashoka vatika tree with orange-red flower clusters · pushpaka(x,y,s,t,{riders,a}) golden flying vimana with shikhara, rail panel and swan prow (riders(0) drawn in local space between pavilion and rail; women at y -270, s 0.36) · bindArrows(x,y,len,t,{n,rot,a,seed}) glowing nagapasha arrow shafts (no wounds; n 4 at a 0.85, more reads as a cage) · dreamCloud(x,y,r,a,contents) thought bubble with clipped contents · hospital(t,fy) night corridor (red-cross sign, ward door, tube light) · bench(x,y,w) steel waiting bench (origin = seat top) · trainInside(t,{wx,wy}) compartment with passing night lights.
+- FIXED: glow() now multiplies the current globalAlpha (it used to overwrite it, so a glow inside a fading group showed at full strength as a big moon-like disc).
+- Lesson: a woman seated on a bench: skip kneelLap (it reads as a rubber ring); draw the saree as a straight panel from y + 0.13*s*1000 to the floor and put the hips (y + 0.15*s*1000) on the seat top.
+- Lesson: kneeling with kneelLap: put the lap (y + 0.2*s*1000) on the ground line or she floats in front of a tree trunk.
+- Lesson: rakshasi crowd = woman() under ctx.filter 'brightness(0.16)' + a spear line: menacing shapes without faces or violence.
+- Lesson: 152 Hindi words at hf_alpha x1.08 with lead 0.3 / gap 0.18 / outro 0.6 = 58.9 s (192 words ran 72 s, 162 ran 62 s). 4-word chunks and 'चारों ओर राक्षसियाँ' / 'आपकी ज़िंदगी की' wrap: split them.
+- Note: a full 59 s render takes ~9 min in the cloud workspace; run capture.mjs video in the background.
