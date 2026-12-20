@@ -2096,3 +2096,190 @@ export function fluidLine(x, y, s, t, o = {}) {
   ctx.restore();
   return { pipe: [x, y - 90 * s], left: [x - 490 * s, y - 150 * s], right: [x + 480 * s, y - 130 * s] };
 }
+
+// ═════════════ SEATBELTS (added for "Your Back Seatbelt Saves the Driver Too") ═════════════
+const BELT = '#3A404D', BELTHI = '#4A5160', WEB = '#626B7D', WEBHI = '#7A8396';
+/** seated x-ray person in side view, facing right. hip = [x,y] local, pitch = torso angle from vertical (+ = forward),
+ *  o = { arms 0..1 (0 resting on lap, 1 flung forward), col, knee [dx,dy] override }. Returns {head, shoulder, chest, hip, knee} */
+function seated(hip, pitch, o = {}) {
+  const col = o.col || C.cyan, [hx, hy] = hip, sn = Math.sin(pitch), cs = Math.cos(pitch);
+  const at = (d) => [hx + sn * d, hy - cs * d];
+  const sh = at(108), ch = at(70), hd = at(146), nk = at(122);
+  const knee = [hx + 100 + (o.knee ? o.knee[0] : 0), hy - 6 + (o.knee ? o.knee[1] : 0)], foot = [knee[0] + 8, -66];
+  const a = o.arms || 0, elb = [lerp(sh[0] + 18, sh[0] + 60, a), lerp(sh[1] + 62, sh[1] + 10, a)], hand = [lerp(knee[0] - 30, sh[0] + 110, a), lerp(knee[1] - 14, sh[1] - 10, a)];
+  ctx.save(); ctx.globalAlpha = 0.22; line([knee, foot], col, 40); line([hip, knee], col, 50); line([hip, sh], col, 74); line([sh, elb, hand], col, 32); ctx.restore();
+  line([hip, knee], col, 9); line([knee, foot], col, 8); line([foot, [foot[0] + 34, foot[1]]], col, 8); circle(knee[0], knee[1], 9, col);
+  line([hip, nk], col, 9);
+  ctx.save(); ctx.translate(ch[0], ch[1]); ctx.rotate(pitch); ctx.strokeStyle = col; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.ellipse(10, -24 + k * 20, 28, 9, 0, -1.2, 1.6); ctx.stroke(); }
+  ctx.restore();
+  ctx.beginPath(); ctx.ellipse(hip[0] + 4, hip[1] - 2, 22, 14, pitch, 0, TAU); ctx.lineWidth = 7; ctx.strokeStyle = col; ctx.stroke();
+  line([sh, elb, hand], col, 8);
+  ctx.beginPath(); ctx.arc(hd[0], hd[1], 25, 0, TAU); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = col; ctx.stroke();
+  circle(hd[0] + 10 * cs, hd[1] + 10 * sn - 3, 5, col);
+  return { head: hd, shoulder: sh, chest: ch, hip, knee };
+}
+function beltLine(pts, hl) { line(pts, '#B8962A', 17); line(pts, hl ? C.yellow : '#E8C040', 12); }
+/** x-ray car cabin, side view, facing right (origin = ground under the car centre, ~770 x 340 at s 1).
+ *  o = { t, roll (wheel angle), rear: 'belt'|'none', fwd 0..1 (rear passenger thrown forward), push 0..1 (front seat shoved),
+ *        lean 0..1 (belted forward lean), hl 'rear'|'driver'|'rearBelt'|'driverBelt', hang (unused rear belt visible), shake } */
+export function cabinX(x, y, s, o = {}) {
+  ctx.save(); ctx.translate(x + (o.shake || 0), y); ctx.scale(s, s);
+  ell(0, -4, 400, 20, 'rgba(79,209,232,0.12)');
+  bodyModern(); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = C.cyan; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.save(); bodyModern(); ctx.clip();
+  ctx.globalAlpha = 0.12; ctx.fillStyle = C.cyan; ctx.fillRect(-400, -340, 800, 300); ctx.globalAlpha = 0.5;
+  line([[-48, -316], [-48, -205]], C.cyan, 5); line([[-300, -204], [232, -204]], C.cyan, 4); ctx.globalAlpha = 1;
+  // floor, dashboard, engine, steering wheel
+  line([[-370, -64], [370, -64]], C.cyan, 5);
+  ctx.beginPath(); ctx.moveTo(150, -206); ctx.lineTo(232, -210); ctx.lineTo(236, -150); ctx.lineTo(190, -140); ctx.closePath(); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.cyan; ctx.stroke();
+  rr(252, -176, 110, 96, 14); ctx.lineWidth = 6; ctx.stroke(); for (const k of [0, 1, 2]) { rr(266 + k * 30, -164, 20, 40, 6); ctx.stroke(); }
+  line([[196, -168], [122, -212]], C.cyan, 8);
+  ctx.save(); ctx.translate(116, -216); ctx.rotate(-0.5); ctx.beginPath(); ctx.ellipse(0, 0, 10, 40, 0, 0, TAU); ctx.lineWidth = 8; ctx.stroke(); ctx.restore();
+  // seats
+  const seat = (px, py, len, ang, cush, hl) => {
+    rr(cush[0], cush[1], cush[2], 26, 10); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.cyan; ctx.stroke();
+    ctx.save(); ctx.translate(px, py); ctx.rotate(ang);
+    rr(-16, -len, 30, len, 12); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = hl ? C.red : C.cyan; ctx.stroke();
+    rr(-14, -len - 34, 26, 30, 9); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    return [px + Math.sin(ang) * (len - 40), py - Math.cos(ang) * (len - 40)];
+  };
+  const push = o.push || 0;
+  const rearTop = seat(-232, -124, 150, -0.2, [-262, -128, 112], false);
+  const frontAng = -0.24 + push * 0.32;
+  const ft = seat(-52, -120, 168, frontAng, [-64, -124, 120], push > 0.05);
+  // driver (always belted)
+  const dl = o.lean ? o.lean * 0.18 : 0, dp = -0.24 + push * 0.42 + dl;
+  const drv = seated([6 + push * 18, -134], dp, { arms: 0, knee: [0, 0] });
+  // driver arms to the wheel (drawn again on top)
+  line([drv.shoulder, [drv.shoulder[0] + 50, drv.shoulder[1] + 30], [104, -222]], C.cyan, 8);
+  beltLine([[-44, -292], drv.shoulder, [drv.chest[0] + 12, drv.chest[1] + 10], [drv.hip[0] + 18, drv.hip[1] + 4]], o.hl === 'driverBelt');
+  beltLine([[drv.hip[0] - 26, drv.hip[1] + 6], [drv.hip[0] + 18, drv.hip[1] + 4]], o.hl === 'driverBelt');
+  // rear passenger
+  const f = o.fwd || 0, belted = o.rear === 'belt', ln = o.lean || 0;
+  let rhip = [-196, -136], rp = -0.16;
+  if (belted) { rhip = [-196 + ln * 10, -136]; rp = -0.16 + ln * 0.34; }
+  else { rhip = [-196 + f * 46, -136 - f * 18]; rp = -0.16 + f * 0.62; }
+  const rear = seated(rhip, rp, { arms: belted ? ln * 0.4 : f, knee: [0, belted ? 0 : -f * 12], col: o.hl === 'rear' ? C.yellow : C.cyan });
+  if (belted) {
+    beltLine([[-246, -282], rear.shoulder, [rear.chest[0] + 12, rear.chest[1] + 10], [rear.hip[0] + 18, rear.hip[1] + 4]], o.hl === 'rearBelt');
+    beltLine([[rear.hip[0] - 26, rear.hip[1] + 6], [rear.hip[0] + 18, rear.hip[1] + 4]], o.hl === 'rearBelt');
+  } else if (o.hang !== false) {
+    ctx.save(); ctx.globalAlpha = 0.9; beltLine([[-250, -284], [-268, -200], [-262, -140]], o.hl === 'rearBelt'); ctx.restore();
+    rr(-272, -146, 22, 30, 5); ctx.fillStyle = CC.chrome; ctx.fill();
+  }
+  ctx.restore();
+  wheel(-240, o.roll || 0, true); wheel(240, o.roll || 0, true);
+  ctx.restore();
+  const P = (p) => [x + (o.shake || 0) + p[0] * s, y + p[1] * s];
+  return { rearHead: P(rear.head), rearChest: P(rear.chest), rearHip: P(rear.hip), drvHead: P(drv.head), drvChest: P(drv.chest), drvHip: P(drv.hip), seatTop: P(ft), rearSeat: P(rearTop), front: P([386, -120]) };
+}
+/** x-ray crash barrier block standing on the ground at (x, gy): navy with cyan outline and red warning stripes (~220 x 300 at s 1) */
+export function barrierX(x, gy, s = 1) {
+  ctx.save(); ctx.translate(x, gy); ctx.scale(s, s);
+  rr(-100, -300, 220, 300, 12); ctx.fillStyle = C.xnavy; ctx.fill();
+  ctx.save(); ctx.clip(); for (let k = -3; k < 6; k++) { ctx.beginPath(); ctx.moveTo(-100 + k * 70, -300); ctx.lineTo(-60 + k * 70, -300); ctx.lineTo(-160 + k * 70, 0); ctx.lineTo(-200 + k * 70, 0); ctx.closePath(); ctx.fillStyle = C.red; ctx.globalAlpha = 0.8; ctx.fill(); } ctx.restore();
+  rr(-100, -300, 220, 300, 12); ctx.lineWidth = 9; ctx.strokeStyle = C.cyan; ctx.stroke();
+  ctx.restore();
+}
+/** x-ray road for cabinX shots: ground line + dashes scrolling left by off px */
+export function roadX(gy, off = 0) {
+  line([[-300, gy], [W + 300, gy]], C.cyan, 6);
+  ctx.save(); ctx.globalAlpha = 0.5; for (let k = -2; k < 9; k++) { const xx = ((k * 220 - off) % 1980 + 1980) % 1980 - 300; line([[xx, gy + 40], [xx + 110, gy + 40]], C.cyan, 8); } ctx.restore();
+}
+// window shapes of the modern V.car (local units)
+function winRear() { ctx.beginPath(); ctx.moveTo(-282, -204); ctx.lineTo(-234, -304); ctx.lineTo(-60, -304); ctx.lineTo(-60, -204); ctx.closePath(); }
+function winFront() { ctx.beginPath(); ctx.moveTo(-36, -304); ctx.lineTo(98, -304); ctx.lineTo(196, -204); ctx.lineTo(-36, -204); ctx.closePath(); }
+function profileHead(x, y, o = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(o.tilt || 0);
+  rr(-44, 28, 88, 90, 30); ctx.fillStyle = o.shirt || C.shirt; ctx.fill();
+  rr(-14, 14, 28, 26, 8); ctx.fillStyle = C.skinShade; ctx.fill();
+  circle(4, 0, 33, C.skin); ell(34, 6, 8, 10, C.skin);
+  ctx.beginPath(); ctx.arc(-2, -4, 35, Math.PI * 0.95, Math.PI * 1.95); ctx.closePath(); ctx.fillStyle = o.hair || C.hair; ctx.fill();
+  ell(-22, 4, 16, 22, o.hair || C.hair);
+  ell(20, -2, 5, 7, C.ink); ell(-6, 6, 7, 10, C.skinShade);
+  if (o.mouth === 'smile') { ctx.beginPath(); ctx.arc(22, 16, 8, 0.2, 1.6); ctx.strokeStyle = C.mouth; ctx.lineWidth = 4; ctx.stroke(); }
+  if (o.belt) { const bc = o.belt === 'hl' ? C.yellow : BELT; line([[-40, 24], [44, 50]], bc, 16); }
+  ctx.restore();
+}
+/** people seen through the windows of a modern V.car drawn with the same x, y, s (call right after V.car).
+ *  o = { rear (bool), front (bool), rearBelt 'none'|true|'hl', frontBelt, rearTilt, rearMouth, hl 'rear'|'front' (yellow window ring) } */
+export function carPeople(x, y, s, o = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const glass = (path) => { path(); ctx.fillStyle = '#7FB9D3'; ctx.fill(); };
+  glass(winRear); glass(winFront);
+  ctx.save(); winRear(); ctx.clip(); if (o.rear !== false) profileHead(-150, -250, { tilt: o.rearTilt || 0, belt: o.rearBelt && o.rearBelt !== 'none' ? o.rearBelt : null, mouth: o.rearMouth, shirt: '#E59A3B', hair: '#2B1D16' }); ctx.restore();
+  ctx.save(); winFront(); ctx.clip(); if (o.front !== false) profileHead(40, -254, { belt: o.frontBelt === undefined ? true : o.frontBelt }); ctx.restore();
+  ctx.globalAlpha = 0.28; ctx.fillStyle = CC.glassHi; winRear(); ctx.fill(); winFront(); ctx.fill(); ctx.globalAlpha = 0.8;
+  line([[-200, -284], [-176, -226]], CC.glassHi, 10); line([[60, -290], [92, -230]], CC.glassHi, 10); ctx.globalAlpha = 1;
+  if (o.hl) { (o.hl === 'rear' ? winRear : winFront)(); ctx.lineWidth = 12; ctx.strokeStyle = C.yellow; ctx.lineJoin = 'round'; ctx.stroke(); }
+  ctx.restore();
+  return { rearHead: [x - 150 * s, y - 250 * s], frontHead: [x + 40 * s, y - 254 * s] };
+}
+/** grey seat upholstery background for buckle close-ups (fills the frame): seat cushion below, seatback above */
+export function seatFabric() {
+  fillAll('#2E333F');
+  rr(-300, 1040, W + 600, 1200, 80); ctx.fillStyle = '#3A404D'; ctx.fill();
+  ctx.save(); ctx.globalAlpha = 0.5; for (let k = 0; k < 6; k++) line([[-300, 1140 + k * 90], [W + 300, 1140 + k * 90]], '#333845', 6); ctx.restore();
+  for (let k = 0; k < 4; k++) line([[120 + k * 280, -300], [120 + k * 280, 1000]], '#282C36', 10);
+}
+/** seatbelt buckle close-up: buckle housing at (x, y) (slot on top), tongue on its webbing slides in as k 0..1;
+ *  k = 0 tongue rests far up-right (unused belt). hl = yellow ring. Returns { slot, tongue } */
+export function beltBuckle(x, y, s, k = 0, hl = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const ke = clamp(k), tx = lerp(250, 0, ke), ty = lerp(-330, -40, ke), rot = lerp(0.7, 0, ke);
+  // webbing from the tongue up-right off screen
+  ctx.save(); ctx.translate(tx, ty); ctx.rotate(rot);
+  ctx.beginPath(); ctx.moveTo(-60, -170); ctx.lineTo(60, -170); ctx.lineTo(130, -1400); ctx.lineTo(10, -1400); ctx.closePath(); ctx.fillStyle = WEB; ctx.fill();
+  ctx.save(); ctx.globalAlpha = 0.6; for (let i = 0; i < 5; i++) line([[-40 + i * 20, -180], [30 + i * 20, -1400]], WEBHI, 3); ctx.restore();
+  rr(-70, -200, 140, 60, 12); ctx.fillStyle = '#23262E'; ctx.fill();                   // tongue plastic head
+  rr(-46, -150, 92, 160, 10); ctx.fillStyle = CC.chrome; ctx.fill();                    // metal tongue
+  rr(-20, -60, 40, 26, 8); ctx.fillStyle = '#8E939E'; ctx.fill();
+  ctx.restore();
+  // housing (drawn after so the inserted tongue disappears into it)
+  rr(-110, -60, 220, 300, 40); ctx.fillStyle = '#1F232C'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = '#5A6272'; ctx.stroke();
+  rr(-110, -60, 60, 300, [40, 0, 0, 40]); ctx.fillStyle = '#181B22'; ctx.fill();
+  rr(-60, -50, 120, 18, 9); ctx.fillStyle = '#0E1015'; ctx.fill();                      // slot
+  rr(-70, 40, 140, 80, 20); ctx.fillStyle = C.red; ctx.fill();                          // release button
+  ctx.fillStyle = C.white; ctx.font = '900 40px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('PRESS', 0, 82);
+  rr(-40, 240, 80, 300, 20); ctx.fillStyle = '#1F232C'; ctx.fill();                     // stalk
+  if (hl) { ctx.save(); ctx.globalAlpha = clamp(hl); ctx.beginPath(); ctx.arc(0, 60, 230, 0, TAU); ctx.lineWidth = 14; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore(); }
+  ctx.restore();
+  return { slot: [x, y - 50 * s], tongue: [x + tx * s, y + ty * s] };
+}
+/** flat gym weight block with a handle and a label (~300 x 300 at s 1, origin = bottom centre) */
+export function weight(x, y, s, text, col = '#3A404D', fg = C.white) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.beginPath(); ctx.arc(0, -250, 70, Math.PI, TAU); ctx.lineWidth = 34; ctx.strokeStyle = C.ink; ctx.stroke(); ctx.lineWidth = 20; ctx.strokeStyle = col; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-110, -250); ctx.lineTo(110, -250); ctx.lineTo(150, -10); ctx.quadraticCurveTo(152, 0, 140, 0); ctx.lineTo(-140, 0); ctx.quadraticCurveTo(-152, 0, -150, -10); ctx.closePath();
+  ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = C.ink; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.fillStyle = fg; ctx.font = `900 ${text.length > 5 ? 64 : 80}px Inter`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, -118);
+  ctx.restore();
+}
+/** seatbelt drawn over a front-view K.man with the same x, y, s (call after K.man): shoulder sash + lap belt.
+ *  k 0..1 draws the belt in, hl 'hips'|'chest'|'both' yellow rings. Returns { hips, chest } */
+export function manBelt(x, y, s, k = 1, hl = '') {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const kk = clamp(k), sash = [[-126, -206], [lerp(-126, 118, kk), lerp(-206, 186, kk)]];
+  ctx.globalAlpha = 0.95; line(sash, '#B8962A', 46); line(sash, C.yellow, 36);
+  if (kk > 0.6) { const kl = (kk - 0.6) / 0.4, lap = [[-150, 196], [lerp(-150, 150, kl), 196]]; line(lap, '#B8962A', 46); line(lap, C.yellow, 36); }
+  if (kk >= 1) { rr(96, 172, 56, 48, 10); ctx.fillStyle = CC.chrome; ctx.fill(); }
+  ctx.globalAlpha = 1; ctx.setLineDash([26, 18]); ctx.lineWidth = 12; ctx.strokeStyle = C.white;
+  if (hl === 'hips' || hl === 'both') { ctx.beginPath(); ctx.ellipse(0, 205, 210, 80, 0, 0, TAU); ctx.stroke(); }
+  if (hl === 'chest' || hl === 'both') { ctx.beginPath(); ctx.ellipse(0, -70, 205, 150, 0, 0, TAU); ctx.stroke(); }
+  ctx.setLineDash([]);
+  ctx.restore();
+  return { hips: [x, y + 205 * s], chest: [x, y - 70 * s] };
+}
+/** crash-study paper card with a title bar, text lines and a mini bar chart (~520 x 660 at s 1) */
+export function studyCard(x, y, s, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  rr(-260, -330, 520, 660, 28); ctx.fillStyle = C.white; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = C.ink; ctx.stroke();
+  rr(-260, -330, 520, 120, [28, 28, 0, 0]); ctx.fillStyle = C.shirt; ctx.fill(); ctx.stroke();
+  ctx.fillStyle = C.white; ctx.font = '900 56px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('CRASH STUDY', 0, -268);
+  for (let i = 0; i < 4; i++) { rr(-200, -160 + i * 56, i === 3 ? 240 : 400, 22, 11); ctx.fillStyle = '#C9C2B5'; ctx.fill(); }
+  line([[-200, 280], [200, 280]], C.ink, 8);
+  rr(-150, 160, 100, 120, 8); ctx.fillStyle = C.cyan; ctx.fill(); rr(40, 50, 100, 230, 8); ctx.fillStyle = C.red; ctx.fill();
+  ctx.restore();
+}

@@ -151,3 +151,12 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: a red brake lamp can also mean low brake fluid: label it "RED = CHECK HANDBRAKE", not "RED = HANDBRAKE ON".
 - Lesson: a pill at y 1140 with size 84 on a zoom 0.12 shot touches the caption once the camera pushes in: y <= 1070, size <= 76.
 - Lesson: pills near x 760 at size 64 with 13+ letters ("STILL PARKED!") run off the right edge: centre at x <= 710, size 58.
+
+## Added 2026-12-20 (Your Back Seatbelt Saves the Driver Too)
+- V.cabinX(x,y,s,{rear:'belt'|'none',fwd,push,lean,hl,hang,roll,shake}) x-ray side cabin: dash, wheel, engine, front + rear seats, belted cyan driver (yellow belt), rear passenger; fwd 0..1 throws an unbelted rear passenger into the front seat, push shoves the front seatback (turns red) + driver, lean = belted forward lean. hl 'rear'|'driver'|'rearBelt'|'driverBelt'. Returns {rearHead,rearChest,rearHip,drvHead,drvChest,drvHip,seatTop,rearSeat,front}.
+- V.barrierX(x,gy,s) x-ray crash barrier (red stripes) · V.roadX(gy,off) x-ray road line + scrolling dashes. Crash recipe: car fixed at x 470 s 1.15, barrier at x 1004 s 0.8 + rem*1800 so it rushes in and touches the nose on the impact word.
+- V.carPeople(x,y,s,{rearBelt,frontBelt,rearTilt,rearMouth,hl}) profile heads + shoulders in a modern V.car's windows (call right after V.car, same x,y,s); belt true = dark, 'hl' = yellow. Returns {rearHead,frontHead}.
+- V.seatFabric() grey upholstery background · V.beltBuckle(x,y,s,k,hl) buckle close-up, tongue on webbing slides in as k 0..1 (use s 1.5 at x 440 y 860) · V.weight(x,y,s,text,col) gym weight block · V.manBelt(x,y,s,k,hl) yellow sash + lap belt over a front-view K.man (hl 'hips'|'chest'|'both' dashed rings) · V.studyCard(x,y,s,rot) CRASH STUDY paper.
+- Lesson: belt webbing in BELT grey vanishes on seatFabric: the buckle uses a lighter WEB grey and a rim on the housing.
+- Lesson: a profile-head belt must cross the shoulder high (y +24..+50 local) or the window bottom clips it away.
+- Lesson: write caps with exactly one * per chunk and 1-3 words, then assert it in a script before CHECK (several chunks slipped through without a yellow word).
