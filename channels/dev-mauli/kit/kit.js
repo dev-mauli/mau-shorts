@@ -415,7 +415,7 @@ export function pointer(x, y, label, color, a = 1, size = 46) {
 }
 
 // tiny Java/C-ish highlighter: keywords, numbers, comments
-const KW = new Set(['FROM', 'RUN', 'COPY', 'WORKDIR', 'AS', 'GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float', 'LIKE', 'volatile', 'ref', 'POST', 'await', 'async', 'function', 'try', 'catch', 'in', 'print', 'JOIN', 'INNER']);
+const KW = new Set(['FROM', 'RUN', 'COPY', 'WORKDIR', 'AS', 'GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float', 'LIKE', 'volatile', 'ref', 'POST', 'await', 'async', 'function', 'try', 'catch', 'in', 'print', 'JOIN', 'INNER', 'of']);
 function tokens(s) { return s.match(/\/\/.*$|--(?=\s|$).*$|"[^"]*"|'[^']*'|\d[\d_,]*|[A-Za-z_]\w*|\s+|./g) || []; }
 /** code card: lines (<= 6, short), hl = highlighted line index, hlColor, title. size = font px (>= 40 keeps it phone-readable) */
 export function codeCard(x, y, w, lines, o = {}) {
@@ -1407,4 +1407,37 @@ export function questionRow(cx, y, n, size, gap, lit, o = {}) {
     const x = cx - total / 2 + size / 2 + i * (size + gap), p = clamp(lit - i);
     cell(x, y, size, p > 0 ? (o.label ? o.label(i) : '?') : '', { state: p > 0 ? (o.state ? o.state(i) : 'active') : 'dim', scale: p > 0 ? lerp(1.25, 1, eo(clamp(p * 3))) : 1, index: o.index ? i + 1 : null });
   }
+}
+
+// ═════════════════════════ DEV MAULI · BIG-O / COMPLEXITY (added 2026-12-20) ═════════════════════════
+/** grid of checks (n x n comparisons): x,y top-left, size = side px, n cells per side, p 0..1 = fraction filled row by row
+ *  (each row = one outer-loop item). o.color fill colour, o.a alpha, o.outline (stroke colour of the whole square). */
+export function checkGrid(x, y, size, n, p = 1, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return; const c = size / n, g = Math.max(1, c * 0.14), total = n * n, lit = p * total;
+  ctx.save(); ctx.globalAlpha *= a;
+  for (let i = 0; i < total; i++) {
+    const r = Math.floor(i / n), k = i % n, f = clamp(lit - i);
+    rr(x + k * c + g / 2, y + r * c + g / 2, c - g, c - g, Math.min(6, c * 0.18));
+    ctx.fillStyle = f > 0 ? (o.color ?? D.amber) : D.bg2; ctx.globalAlpha = a * (f > 0 ? 0.35 + 0.65 * f : 1); ctx.fill();
+  }
+  ctx.globalAlpha = a; rr(x - 8, y - 8, size + 16, size + 16, 14); ctx.strokeStyle = o.outline ?? D.border; ctx.lineWidth = 5; ctx.stroke();
+  ctx.restore();
+}
+/** line-art timer ring: x,y centre, r radius, frac 0..1 sweep (wraps visually with spin), text in the middle, color */
+export function timerRing(x, y, r, frac, text, color = D.green, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = D.bg2; ctx.fill(); ctx.strokeStyle = D.border; ctx.lineWidth = 8; ctx.stroke();
+  line([[x, y - r - 10], [x, y - r - 34]], D.dim, 10); rr(x - 26, y - r - 52, 52, 22, 8); ctx.fillStyle = D.dim; ctx.fill();
+  if (frac > 0) { ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(frac, 1)); ctx.strokeStyle = color; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.stroke(); }
+  const ang = -Math.PI / 2 + TAU * (o.hand ?? frac); line([[x, y], [x + Math.cos(ang) * r * 0.62, y + Math.sin(ang) * r * 0.62]], color, 8); circle(x, y, 10, color);
+  if (text) mono(text, x, y + r + 60, o.size ?? 56, color, 'center', 700);
+  ctx.restore();
+}
+/** labelled size bar: label left above, value right above, bar w*frac. x,y top-left of bar */
+export function sizeBar(x, y, w, h, frac, label, value, color = D.cyan, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return;
+  card(x, y, w, h, { a, r: h / 2, top: false, fill: D.bg2 });
+  bar(x + 6, y + 6, (w - 12) * clamp(frac), h - 12, color, a);
+  mono(label, x + 4, y - 40, 40, D.dim, 'left', 700, a); mono(value, x + w - 4, y - 40, 46, color, 'right', 700, a);
 }
