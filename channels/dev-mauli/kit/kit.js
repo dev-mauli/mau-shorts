@@ -1441,3 +1441,49 @@ export function sizeBar(x, y, w, h, frac, label, value, color = D.cyan, o = {}) 
   bar(x + 6, y + 6, (w - 12) * clamp(frac), h - 12, color, a);
   mono(label, x + 4, y - 40, 40, D.dim, 'left', 700, a); mono(value, x + w - 4, y - 40, 46, color, 'right', 700, a);
 }
+
+// ═════════════════════════ DEV MAULI · REGEX / BACKTRACKING (added 2026-12-21) ═════════════════════════
+/** regex shown as one card per token, centred on cx. toks [{t, c (colour), on (0..1 lit), a, sub (label below)}]. Returns centre xs */
+export function regexRow(cx, y, toks, o = {}) {
+  const size = o.size ?? 92, h = o.h ?? size * 1.55, gap = o.gap ?? 22, pad = o.pad ?? 56, ws = toks.map((k) => monoW(k.t, size, 700) + pad);
+  let x = cx - (ws.reduce((a, b) => a + b, 0) + gap * (toks.length - 1)) / 2; const xs = [];
+  toks.forEach((k, i) => {
+    const on = k.on ?? 0, a = k.a ?? 1, w = ws[i]; xs.push(x + w / 2);
+    ctx.save(); ctx.globalAlpha *= a;
+    card(x, y - h / 2, w, h, { stroke: on > 0.02 ? k.c : D.border, lw: on > 0.02 ? 7 : 4, fill: D.card, top: false });
+    if (on > 0.02) { ctx.save(); ctx.globalAlpha *= on * 0.2; rr(x, y - h / 2, w, h, 22); ctx.fillStyle = k.c; ctx.fill(); ctx.restore(); }
+    mono(k.t, x + w / 2, y + 4, size, on > 0.02 ? k.c : D.dim, 'center', 700);
+    if (k.sub) mono(k.sub, x + w / 2, y + h / 2 + 44, 42, on > 0.02 ? k.c : D.dim, 'center', 700);
+    ctx.restore(); x += w + gap;
+  });
+  return xs;
+}
+/** text tape: n character cells centred on cx with coloured spans. o.ch (default 'x'), o.size, o.gap, o.spans [{a, b, c}] in cell units
+ *  (fractional ends allowed; tints cells a..b and draws a bracket above). Returns X(k) = x of the boundary before cell k */
+export function textTape(cx, y, n, o = {}) {
+  const s = o.size ?? 78, g = o.gap ?? 12, x0 = cx - (n * (s + g) - g) / 2, X = (k) => x0 + k * (s + g) - g / 2;
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * (s + g), sp = (o.spans ?? []).find((q) => i + 0.5 >= q.a && i + 0.5 <= q.b);
+    rr(x, y - s / 2, s, s, 12); ctx.fillStyle = D.card; ctx.fill();
+    if (sp) { ctx.save(); ctx.globalAlpha *= 0.24; ctx.fillStyle = sp.c; ctx.fill(); ctx.restore(); }
+    ctx.strokeStyle = sp ? sp.c : D.border; ctx.lineWidth = sp ? 5 : 3; ctx.stroke();
+    mono(o.ch ?? 'x', x + s / 2, y + 1, s * 0.56, sp ? sp.c : D.text, 'center', 700);
+  }
+  if (o.bracket !== false) for (const q of o.spans ?? []) if (q.b - q.a > 0.2) {
+    const a = X(q.a) + 8, b = X(q.b) - 8, yy = y - s / 2 - 22;
+    line([[a, yy + 12], [a, yy], [b, yy], [b, yy + 12]], q.c, 6); if (q.t) mono(q.t, (a + b) / 2, yy - 32, 40, q.c, 'center', 700);
+  }
+  return X;
+}
+/** caret under a tape boundary that asks for the next character. x,y = tip; st 'ask' amber | 'fail' red */
+export function askCaret(x, y, label, st = 'ask', a = 1) {
+  if (a <= 0) return; const c = st === 'fail' ? D.red : D.amber;
+  ctx.save(); ctx.globalAlpha *= a; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 20, y + 32); ctx.lineTo(x + 20, y + 32); ctx.closePath(); ctx.fillStyle = c; ctx.fill();
+  mono(label, clamp(x, 140, 935), y + 66, 44, c, 'center', 700); ctx.restore();
+}
+/** bank of vertical CPU core meters. v(i) 0..1; >0.85 turns red */
+export function coreBars(x, y, w, h, n, v) {
+  const g = 18, bw = (w - g * (n - 1)) / n;
+  for (let i = 0; i < n; i++) { const f = clamp(v(i)), bx = x + i * (bw + g); rr(bx, y, bw, h, 12); ctx.fillStyle = D.bg2; ctx.fill(); ctx.strokeStyle = D.border; ctx.lineWidth = 3; ctx.stroke();
+    const bh = (h - 10) * f; rr(bx + 5, y + h - 5 - bh, bw - 10, bh, 8); ctx.fillStyle = f > 0.85 ? D.red : f > 0.6 ? D.amber : D.cyan; ctx.fill(); }
+}
