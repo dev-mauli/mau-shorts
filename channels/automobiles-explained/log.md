@@ -12,3 +12,4 @@
 - 2026-12-18 | What happens if you put petrol in a diesel car? | Maintenance | Petrol in a Diesel Car Ruins It Like This #shorts | https://www.youtube.com/shorts/I3Kad5yBx60 | tags 5, hashtags 7
 - 2026-12-19 | What happens if you drive with the handbrake still on? | How car parts work | Driving With the Handbrake On Does This #shorts | https://www.youtube.com/shorts/RzgZONAmW5w | tags 6, hashtags 5
 - 2026-12-20 | Why the rear seatbelt matters as much as the front one | Driving tips & safety | Your Back Seatbelt Saves the Driver Too #shorts | https://www.youtube.com/shorts/AEMAm0VdQvw | tags 7, hashtags 6
+- 2026-12-21 | Why you shouldn't top up fuel after the pump clicks off | Maintenance | Never Fill Past the First Click #shorts | https://www.youtube.com/shorts/PSKX4SnSH8w | tags 5, hashtags 7

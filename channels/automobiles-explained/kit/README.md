@@ -160,3 +160,13 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: belt webbing in BELT grey vanishes on seatFabric: the buckle uses a lighter WEB grey and a rim on the housing.
 - Lesson: a profile-head belt must cross the shoulder high (y +24..+50 local) or the window bottom clips it away.
 - Lesson: write caps with exactly one * per chunk and 1-3 words, then assert it in a script before CHECK (several chunks slipped through without a yellow word).
+
+## Added 2026-12-21 (Never Fill Past the First Click)
+- tools/respace.py: run right after words.py when Whisper is unavailable. Finds the real pauses in narration.wav, matches them to commas/full stops and re-times data/words.json, so captions and reveals stay on their words (`py tools/respace.py .`).
+- V.nozzleX(x,y,s,t,{flow,level,suck,pull,trip,hl}) x-ray automatic nozzle in a filler neck: sensing hole, air tube, diaphragm, shut-off valve; level ~0.75 covers the hole, trip 1 = valve shut (red). hl 'hole'|'valve'. Returns {hole,valve,dia,tube,tip}. Best at s 0.93, y 800.
+- V.tankX(x,y,s,t,{level,nozzle,flow,can,vap,purge,flood,spill,space,hl}) x-ray petrol tank + filler neck, with optional charcoal canister, vapour line and purge line to the engine; flood = liquid climbs into the canister, spill = leak at the neck, space = dashed empty space. With can: s 0.95 at x 530; without: s 1.1 at x 680, y 785.
+- V.canisterX(x,y,s,t,{vap,liq}) charcoal canister close-up · V.engineLamp(x,y,s,on) amber check-engine lamp · V.nozzleHand(x,y,s,k) fist on a V.nozzle grip (same x,y,s, rot 0; k = squeeze).
+- V.dispenser takes dsize (digit size; 54 for "₹2000", 60 touches the screen edges); V.nozzle takes grip (grip colour, lighter on navy).
+- Lesson: V.dispenser's nozzle:true covers its digits; when the number matters draw V.nozzle(x, y-130, 0.52, PI/2) in the holster instead.
+- Lesson: K.pill with C.ink background disappears on x-ray navy: use white background + ink text.
+- Lesson: V.yArrow in yellow vanishes on yellow fuel: pass C.white.

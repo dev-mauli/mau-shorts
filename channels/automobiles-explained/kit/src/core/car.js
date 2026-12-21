@@ -1726,7 +1726,7 @@ export function dispenser(x, y, s, o = {}) {
   rr(-150, -720, 300, 120, 22); ctx.fillStyle = col; ctx.fill(); rr(-150, -630, 300, 30, [0, 0, 22, 22]); ctx.fillStyle = sh; ctx.fill();
   ctx.font = '900 54px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.white; ctx.fillText(o.label || 'PETROL', 0, -664);
   rr(-100, -560, 200, 130, 14); ctx.fillStyle = FS.screen; ctx.fill();
-  ctx.font = '900 60px Inter'; ctx.fillStyle = C.yellow; ctx.fillText(o.digits ?? '00.0', 0, -494);
+  ctx.font = `900 ${o.dsize || 60}px Inter`; ctx.fillStyle = C.yellow; ctx.fillText(o.digits ?? '00.0', 0, -494);
   rr(-90, -390, 180, 26, 13); ctx.fillStyle = col; ctx.fill();
   rr(-60, -330, 120, 160, 16); ctx.fillStyle = FS.bodyShade; ctx.fill();
   if (o.nozzle) { nozzle(-20, -300, 0.62, Math.PI / 2 + 0.2, { col, slim: o.label !== 'DIESEL' }); }
@@ -1745,7 +1745,7 @@ export function nozzle(x, y, s, rot = 0, o = {}) {
   ctx.beginPath(); ctx.moveTo(-170, -40); ctx.lineTo(-330, -58); ctx.quadraticCurveTo(-370, -58, -372, -20); ctx.lineTo(-372, 20); ctx.lineTo(-170, 34); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
   ctx.fillStyle = 'rgba(26,26,30,0.18)'; ctx.fillRect(-372, 8, 200, 18);
   // grip + trigger guard
-  rr(-350, 18, 150, 96, 26); ctx.lineWidth = 18; ctx.strokeStyle = FS.grip; ctx.stroke();
+  rr(-350, 18, 150, 96, 26); ctx.lineWidth = 18; ctx.strokeStyle = o.grip || FS.grip; ctx.stroke();
   rr(-310, 28, 70, 22, 8); ctx.fillStyle = FS.metalShade; ctx.fill();
   if (o.label) { ctx.font = '900 30px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.white; ctx.fillText(o.label, -270, -12); }
   if (o.hl) { ctx.save(); ctx.globalAlpha = clamp(o.hl); ctx.beginPath(); ctx.ellipse(-90, 0, 130, w + 40, 0, 0, TAU); ctx.lineWidth = 10; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore(); }
@@ -2281,5 +2281,124 @@ export function studyCard(x, y, s, rot = 0) {
   for (let i = 0; i < 4; i++) { rr(-200, -160 + i * 56, i === 3 ? 240 : 400, 22, 11); ctx.fillStyle = '#C9C2B5'; ctx.fill(); }
   line([[-200, 280], [200, 280]], C.ink, 8);
   rr(-150, 160, 100, 120, 8); ctx.fillStyle = C.cyan; ctx.fill(); rr(40, 50, 100, 230, 8); ctx.fillStyle = C.red; ctx.fill();
+  ctx.restore();
+}
+
+// ═════════════ FUEL NOZZLE, TANK & VAPOUR CANISTER (added for "Never Fill Past the First Click") ═════════════
+/** x-ray cross-section of an automatic nozzle pointing down into a filler neck (~420 x 1060 at s 1, local y -640..420, tip at y 250).
+ *  o = { flow 0..1 (fuel stream), level 0..1 (fuel rising in the neck; covers the hole at ~0.75), suck 0..1 (air into the sensing hole),
+ *  trip 0..1 (diaphragm pulls, valve shuts), hl 'hole'|'valve' }. Returns { hole, valve, dia, tube, tip }. */
+export function nozzleX(x, y, s, t, o = {}) {
+  const flow = clamp(o.flow ?? 1), lev = clamp(o.level ?? 0), suck = clamp(o.suck ?? 0), trip = clamp(o.trip ?? 0);
+  const fy = lerp(430, 120, lev);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // filler neck + fuel level
+  ctx.fillStyle = '#0A1830'; ctx.fillRect(-210, -120, 420, 560);
+  if (lev > 0) { ctx.save(); ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.moveTo(-206, 440); for (let k = 0; k <= 20; k++) ctx.lineTo(-206 + k * 20.6, fy + Math.sin(k * 0.9 + t * 7) * 7 * (1 - trip * 0.7)); ctx.lineTo(206, 440); ctx.closePath(); ctx.fillStyle = C.yellow; ctx.fill(); ctx.restore(); }
+  for (const sd of [-1, 1]) line([[sd * 214, -130], [sd * 214, 440]], C.cyan, 14);
+  for (const sd of [-1, 1]) line([[sd * 214, -130], [sd * 262, -130]], C.cyan, 14);
+  // stream leaving the tip
+  if (flow > 0 && trip < 0.9) { ctx.save(); ctx.globalAlpha = 0.85 * flow * (1 - trip); const e = Math.max(252, fy); rr(-26, 240, 92, e - 232, 20); ctx.fillStyle = C.yellow; ctx.fill(); ctx.restore(); }
+  // nozzle body
+  rr(-250, -640, 460, 330, 40); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = C.cyan; ctx.stroke();
+  // spout
+  ctx.fillStyle = C.xnavy; ctx.fillRect(-90, -316, 180, 566); line([[-90, -312], [-90, 160]], C.cyan, 10); line([[-90, 216], [-90, 250]], C.cyan, 10); line([[90, -312], [90, 250]], C.cyan, 10);
+  // fuel channel: above the valve always full, below only while open
+  ctx.save(); ctx.globalAlpha = 0.75; ctx.fillStyle = C.yellow; ctx.fillRect(-26, -634, 100, 160); ctx.globalAlpha = 0.75 * flow * (1 - trip); ctx.fillRect(-26, -474, 100, 724); ctx.restore();
+  if (flow > 0 && trip < 0.5) for (let k = 0; k < 9; k++) { const q = (t * 1.6 + k / 9) % 1; rr(4 + (k % 3) * 18, lerp(-600, 210, q), 10, 44, 5); ctx.fillStyle = '#FFF3B0'; ctx.fill(); }
+  line([[-34, -634], [-34, 250]], C.cyan, 7); line([[82, -634], [82, -312]], C.cyan, 7);
+  // valve plate
+  const vx = lerp(150, 24, trip); rr(vx - 60, -484, 120, 34, 8); ctx.fillStyle = trip > 0.5 ? C.red : C.cyan; ctx.fill();
+  if (o.hl === 'valve') { rr(vx - 74, -498, 148, 62, 14); ctx.lineWidth = 8; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+  // sensing tube up to the diaphragm chamber
+  rr(-226, -590, 160, 110, 18); ctx.fillStyle = '#0A1830'; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.cyan; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-222, -530); ctx.quadraticCurveTo(-146, -530 - trip * 74 + Math.sin(t * 20) * 2 * suck, -70, -530); ctx.lineWidth = 12; ctx.strokeStyle = trip > 0.3 ? C.yellow : C.pink; ctx.stroke();
+  line([[-62, -480], [-62, 180]], '#0A1830', 30);
+  // air (cyan-white bubbles) sucked through the hole and up the tube
+  if (suck > 0) { ctx.save();
+    for (let k = 0; k < 6; k++) { const q = (t * 0.9 + k / 6) % 1; ctx.globalAlpha = suck * Math.sin(q * Math.PI); circle(lerp(-200, -96, q), 188 + (k % 2 ? 1 : -1) * 34 * (1 - q), 11, C.white); }
+    ctx.globalAlpha = suck; for (let k = 0; k < 8; k++) { const q = (t * 0.9 + k / 8) % 1; circle(-62, lerp(180, -470, q), 9, C.white); } ctx.restore(); }
+  if (o.pull > 0) { ctx.save(); ctx.globalAlpha = clamp(o.pull); for (let k = 0; k < 6; k++) { const q = (t * 2.4 + k / 6) % 1, yy = lerp(150, -460, q); line([[-74, yy + 14], [-62, yy], [-50, yy + 14]], C.yellow, 8); } ctx.restore(); }
+  if (o.hl === 'hole') { ctx.beginPath(); ctx.arc(-88, 188, 52 + Math.sin(t * 8) * 5, 0, TAU); ctx.lineWidth = 12; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  return { hole: P(-88, 188), valve: P(24, -466), dia: P(-146, -540), tube: P(-62, -200), tip: P(20, 250) };
+}
+/** x-ray petrol tank with filler neck, optional nozzle, vapour line, charcoal canister and purge line to the engine (local x -480..500, y -500..360).
+ *  o = { level 0..1, nozzle bool, flow 0..1, can bool, vap 0..1 (vapour tank→canister), purge 0..1 (vapour canister→engine), flood 0..1 (liquid climbs
+ *  the line and fills the canister), spill 0..1 (leak at the neck), space 0..1 (dashed empty-space box), hl 'can'|'engine' }. Returns { can, engine, space, neck, line }. */
+export function tankX(x, y, s, t, o = {}) {
+  const lev = clamp(o.level ?? 0.5), fl = clamp(o.flood ?? 0), full = lev > 0.97;
+  const M = [-410, -230], B = [-310, 100], ang = Math.atan2(B[1] - M[1], B[0] - M[0]);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const pipe = (pts, col, w, inner) => { line(pts, col, w); line(pts, C.xnavy, inner); };
+  const VL = [[60, 70], [60, -160], [150, -160]], PL = [[230, -240], [230, -330], [400, -330], [400, -150]];
+  const at = (pts, q) => { const seg = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); tot += l; } let d = q * tot, i = 0; while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; } const f = d / seg[i]; return [lerp(pts[i][0], pts[i + 1][0], f), lerp(pts[i][1], pts[i + 1][1], f)]; };
+  if (o.can) { pipe(VL, C.cyan, 44, 28); pipe(PL, C.cyan, 34, 18); }
+  // neck
+  pipe([M, B], C.cyan, 92, 72);
+  if (full) { ctx.save(); ctx.globalAlpha = 0.75; const q0 = lerp(0.22, 0.03, clamp(o.spill || 0)); line([[lerp(M[0], B[0], q0), lerp(M[1], B[1], q0)], B], C.yellow, 66); ctx.restore(); }
+  // tank
+  rr(-440, 60, 640, 300, 60); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 11; ctx.strokeStyle = o.spill > 0.3 ? C.red : C.cyan; ctx.stroke();
+  const ty = lerp(350, 68, lev);
+  ctx.save(); rr(-434, 66, 628, 288, 54); ctx.clip(); ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.moveTo(-440, 360); for (let k = 0; k <= 32; k++) ctx.lineTo(-440 + k * 20, ty + Math.sin(k * 0.7 + t * 5) * 6); ctx.lineTo(200, 360); ctx.closePath(); ctx.fillStyle = C.yellow; ctx.fill(); ctx.restore();
+  // open the joints
+  ctx.save(); ctx.translate(B[0], B[1]); ctx.rotate(ang); ctx.fillStyle = full ? '#C8AC38' : '#0E1A2B'; ctx.fillRect(-60, -34, 52, 68); ctx.restore();
+  if (o.can) { ctx.fillStyle = C.xnavy; ctx.fillRect(46, 48, 28, 24); }
+  if (o.nozzle) { const k = 0.42; ctx.save(); ctx.translate(lerp(M[0], B[0], k), lerp(M[1], B[1], k)); ctx.rotate(ang); ctx.scale(1, -1); nozzle(0, 0, 0.95, 0, { col: C.cyan, grip: '#8FB9C9' }); ctx.restore(); }
+  if (o.flow > 0) { ctx.save(); ctx.globalAlpha = 0.9 * clamp(o.flow); line([[lerp(M[0], B[0], 0.46), lerp(M[1], B[1], 0.46)], [B[0], B[1]], [B[0] + 14, Math.max(ty, 110)]], C.yellow, 22); ctx.restore(); }
+  // empty space
+  if (o.space > 0) { ctx.save(); ctx.globalAlpha = clamp(o.space); ctx.setLineDash([26, 18]); rr(-216, 78, 396, Math.max(20, ty - 92), 20); ctx.lineWidth = 8; ctx.strokeStyle = C.white; ctx.stroke(); ctx.restore(); }
+  // canister + engine
+  if (o.can) {
+    if (fl > 0) { ctx.save(); ctx.globalAlpha = 0.95; const n = 24, up = clamp(fl * 1.8); const pts = [VL[0]]; for (let k = 1; k <= n; k++) if (k / n <= up) pts.push(at(VL, k / n)); if (pts.length > 1) line(pts, C.yellow, 26); ctx.restore(); }
+    rr(150, -240, 160, 200, 22); ctx.fillStyle = C.xnavy; ctx.fill();
+    ctx.save(); rr(156, -234, 148, 188, 18); ctx.clip(); for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) circle(170 + c * 32 + (r % 2) * 16, -222 + r * 34, 13, '#3A5A72');
+    const cf = clamp((fl - 0.5) * 2); if (cf > 0) { ctx.globalAlpha = 0.72; ctx.fillStyle = C.yellow; ctx.fillRect(150, lerp(-40, -240, cf), 160, 210); } ctx.restore();
+    rr(150, -240, 160, 200, 22); ctx.lineWidth = 10; ctx.strokeStyle = fl > 0.6 ? C.red : (o.hl === 'can' ? C.yellow : C.cyan); ctx.stroke();
+    engineBay(412, -80, 0.68, t, o.purge > 0 ? 1 : 0);
+    const puff = (pts, a, sp) => { if (!(a > 0)) return; ctx.save(); for (let k = 0; k < 7; k++) { const q = (t * sp + k / 7) % 1, p = at(pts, q); ctx.globalAlpha = clamp(a); circle(p[0] + Math.sin(t * 5 + k) * 3, p[1], 9, C.white); circle(p[0] + 9, p[1] + 5, 6, C.white); } ctx.restore(); };
+    puff(VL, o.vap, 0.6); puff(PL, o.purge, 0.6);
+    if (o.vap > 0 && ty > 110) { ctx.save(); for (let k = 0; k < 9; k++) { const q = (t * 0.4 + rnd(k)) % 1; ctx.globalAlpha = clamp(o.vap) * (1 - q); circle(-380 + rnd(k + 3) * 480, lerp(ty - 10, 84, q), 9, C.white); } ctx.restore(); }
+  }
+  // leak at the neck
+  if (o.spill > 0) for (let k = 0; k < 6; k++) { const q = (t * 1.1 + k / 6) % 1; ctx.save(); ctx.globalAlpha = clamp(o.spill) * (1 - q * 0.5); drop(M[0] - 50 - (k % 2) * 16, M[1] + 10 + q * q * 330, 17, C.yellow); ctx.restore(); }
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  return { can: P(230, -140), canTop: P(270, -240), engine: P(400, -30), space: P(-20, 110), neck: P(M[0], M[1]), line: P(60, -60) };
+}
+/** x-ray close-up of the charcoal canister (~640 x 640 at s 1, origin = centre): o = { vap 0..1 (vapour drifts in and sticks), liq 0..1 (petrol floods it from below) } */
+export function canisterX(x, y, s, t, o = {}) {
+  const liq = clamp(o.liq ?? 0), vap = clamp(o.vap ?? 0);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round';
+  rr(-440, -60, 150, 90, 20); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 12; ctx.strokeStyle = C.cyan; ctx.stroke();
+  rr(150, -420, 90, 140, 20); ctx.fill(); ctx.stroke();
+  rr(-310, -310, 620, 620, 60); ctx.fillStyle = C.xnavy; ctx.fill();
+  ctx.save(); rr(-304, -304, 608, 608, 54); ctx.clip();
+  const G = []; for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) G.push([-280 + c * 94 + (r % 2) * 47, -262 + r * 88]);
+  G.forEach(([gx, gy], i) => { circle(gx, gy, 41, '#2B465C'); circle(gx - 12, gy - 12, 9, '#1B3044'); circle(gx + 14, gy + 4, 7, '#1B3044'); circle(gx - 4, gy + 18, 6, '#1B3044');
+    if (vap > 0) for (let k = 0; k < 3; k++) { const on = clamp(vap * 1.6 - (gx + 304) / 608 * 0.9 - rnd(i + k) * 0.2); if (on > 0.2) { ctx.save(); ctx.globalAlpha = on; const a = rnd(i * 3 + k) * TAU; circle(gx + Math.cos(a) * 41, gy + Math.sin(a) * 41, 9, C.white); ctx.restore(); } } });
+  if (liq > 0) { const ly = lerp(310, -300, liq); ctx.globalAlpha = 0.78; ctx.beginPath(); ctx.moveTo(-320, 320); for (let k = 0; k <= 32; k++) ctx.lineTo(-320 + k * 20, ly + Math.sin(k * 0.6 + t * 6) * 10); ctx.lineTo(320, 320); ctx.closePath(); ctx.fillStyle = C.yellow; ctx.fill(); }
+  ctx.restore();
+  rr(-310, -310, 620, 620, 60); ctx.lineWidth = 14; ctx.strokeStyle = liq > 0.3 ? C.red : C.cyan; ctx.stroke();
+  if (vap > 0 && liq < 0.1) for (let k = 0; k < 8; k++) { const q = (t * 0.7 + k / 8) % 1; ctx.save(); ctx.globalAlpha = Math.sin(q * Math.PI); circle(lerp(-520, -250, q), -15 + Math.sin(t * 4 + k * 2) * 20, 13, C.white); ctx.restore(); }
+  ctx.restore();
+}
+/** dashboard check-engine lamp (~360x260): amber engine outline when on */
+export function engineLamp(x, y, s, on = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); const lit = on > 0.5, col = lit ? AMBER : '#4A505C';
+  rr(-180, -130, 360, 260, 40); ctx.fillStyle = '#1F232C'; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = lit ? AMBER : '#3A404D'; ctx.stroke();
+  if (lit) { ctx.save(); ctx.globalAlpha = 0.18; rr(-160, -110, 320, 220, 32); ctx.fillStyle = AMBER; ctx.fill(); ctx.restore(); }
+  ctx.lineWidth = 14; ctx.strokeStyle = col; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath(); [[-80, -44], [-30, -44], [40, -44], [72, -12], [96, -12], [96, -30], [122, -30], [122, 62], [96, 62], [96, 44], [72, 44], [48, 72], [-42, 72], [-80, 36]].forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.stroke();
+  line([[-6, -44], [-6, -80]], col, 14); line([[-46, -84], [34, -84]], col, 14); line([[-84, 0], [-118, 0]], col, 14); line([[-120, -36], [-120, 36]], col, 14);
+  ctx.restore();
+}
+/** fist holding a V.nozzle's grip (call right after V.nozzle with the same x, y, s, rot 0). k = squeeze 0..1 */
+export function nozzleHand(x, y, s, k = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  line([[-276, 160], [-300, 420]], C.skin, 96); line([[-292, 300], [-330, 1000]], C.shirt, 128);
+  rr(-342, 70, 134, 110, 44); ctx.fillStyle = C.skin; ctx.fill();
+  for (let i = 0; i < 4; i++) { rr(-340 + i * 33, 26 - k * 10, 30, 108, 15); ctx.fillStyle = C.skin; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.skinShade; ctx.stroke(); }
   ctx.restore();
 }
