@@ -42,7 +42,7 @@ export const captionList = () => caps;
 export function drawCaption(t) {
   const c = caps.find((c) => t >= c.s && t < c.e); if (!c) return;
   const lt = t - c.s, size = CAP.size;
-  ctx.font = `900 ${size}px Deva`; ctx.letterSpacing = '0px';
+  ctx.font = `900 ${size}px Deva, Inter`; ctx.letterSpacing = '0px';
   const sp = size * 0.26;
   c.words.forEach((w) => (w.w = ctx.measureText(w.txt).width));
   const width = (ws) => ws.reduce((a, w) => a + w.w, 0) + sp * (ws.length - 1);

@@ -168,3 +168,14 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: rakshasi crowd = woman() under ctx.filter 'brightness(0.16)' + a spear line: menacing shapes without faces or violence.
 - Lesson: 152 Hindi words at hf_alpha x1.08 with lead 0.3 / gap 0.18 / outro 0.6 = 58.9 s (192 words ran 72 s, 162 ran 62 s). 4-word chunks and 'चारों ओर राक्षसियाँ' / 'आपकी ज़िंदगी की' wrap: split them.
 - Note: a full 59 s render takes ~9 min in the cloud workspace; run capture.mjs video in the background.
+
+## Added 2026-12-21 (Arjuna's anger run)
+- shivir(t, fy, {openX, openW, dim, camp}): royal war tent at night (striped indigo cloth, scalloped valance, lamps, carpet; doorway onto the camp; openW 0 = closed). divan(x,y,w,s): low royal seat, origin = seat top; a seated hero at s 0.98 sits at divan y - 230.
+- talwar(x,y,s,rot,a,hilt): straight sword, blade up at rot 0. hero(): new hands 'sword' with draw 0..1 (hand on the hilt → sword held upright beside him; scabbard at the hip). Never aim it at anyone. New bandage:true = clean cloth dressings for a wounded warrior (no blood).
+- harshWords(x,y,w,h,t,{text,tail,a,color,sc}): jagged red burst for angry words (scribble lines, or a short word like "तू"); low a + color '#7E3444' = an old quarrel remembered.
+- charanSparsh(x,y,s,t,{flip,k}): side-view man bowing with his head at someone's feet (origin = ground under the head; the standing figure's near foot ≈ x + 95*s).
+- FIXED: captions font now 'Deva, Inter': "?" fell back to a thin serif because the Devanagari subset has no "?".
+- Cast presets: Yudhishthira {epic, moustache, beard '#2A1C18', maroon dhoti, cloth '#F2E3C2', crown, bandage}; elder brother (modern) {shirt '#4E8A6A', moustache}.
+- Lesson: an 'around' arm must start with the two figures already ~300 px apart (aroundX 300 → 330), or the forearm crosses the friend's chin.
+- Lesson: a big word between two crowned figures needs x at the exact gap centre, or it touches a crown/feather.
+- Lesson: 160 Hindi words at hm_omega x1.08 with lead 0.3 / gap 0.17 / outro 0.7 = 59.5 s (voice ends 58.6 s; 169 words ran 62.8 s, 194 ran 71 s).
