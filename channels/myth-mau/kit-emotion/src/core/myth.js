@@ -933,6 +933,11 @@ export function hero(o) {
       for (let i = 0; i <= 20; i++) { const u = i / 20, an = Math.PI * (0.08 + 0.84 * u); circle(Math.cos(an) * 112, -150 + br + Math.sin(an) * 330, 12, i % 3 === 0 ? C.red : i % 3 === 1 ? C.saffron : '#F6F1E4'); } }   // vanamala
     if (SU) { for (let i = 0; i < 11; i++) { const a = lerp(0.22, 0.78, i / 10) * Math.PI; circle(Math.cos(a) * 60, -140 + br + Math.sin(a) * 60, 7, '#E8DCC4'); } }   // tulsi mala
   }
+  if (o.belly) {   // round belly (Ganesha), waistband redrawn over it
+    ell(0, 44, 170 * wf, 134, skinD); ell(0, 40, 163 * wf, 127, skin); ell(-30, -10, 60, 40, 'rgba(255,255,255,0.10)'); circle(0, 60, 7, skinD);
+    ctx.fillStyle = dhD; ctx.beginPath(); ctx.moveTo(-150 * wf, 100); ctx.quadraticCurveTo(0, 150, 150 * wf, 100); ctx.lineTo(150 * wf, 136); ctx.quadraticCurveTo(0, 186, -150 * wf, 136); ctx.fill();
+    if (janeu) { ctx.strokeStyle = C.cream; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-100 * wf, -150); ctx.quadraticCurveTo(40, 0, 130 * wf, 110); ctx.stroke(); }
+  }
   if (bandage) {   // clean cloth dressings for a wounded warrior (no blood)
     line([[-122 * wf, -20], [118 * wf, 44]], '#CFC3A8', 40); line([[-122 * wf, -20], [118 * wf, 44]], '#F6EFDD', 32); line([[-112 * wf, -8], [108 * wf, 50]], '#D8CDB2', 3);
   }
@@ -963,6 +968,7 @@ export function hero(o) {
   else if (hands === 'up') { arm([L0, [-200 * wf, -330], [-170, -590]], SL); arm([R0, [200 * wf, -330], [170, -590]], SL); }   // urdhvabahu: both arms raised in tapas
   else if (hands === 'stop') { arm([L0, [-170 * wf, 40], [-150, 170]], SL); arm([R0, [250, -60], [372, -120]], SL); ctx.fillStyle = skin; rr(344, -214, 60, 100, 26); ctx.fill(); }   // palm out: refusing
   if (bandage) { const k = -1; line([[k * 138 * wf, -62], [k * 176 * wf, -46]], '#CFC3A8', 46); line([[k * 138 * wf, -62], [k * 176 * wf, -46]], '#F6EFDD', 38); }
+  if (!o.headless) {
   // ── neck + head
   ctx.fillStyle = skinD; rr(-38, -235 + br, 76, 100, 20); ctx.fill();
   ctx.save(); ctx.translate(0, -320 + br);
@@ -1032,6 +1038,7 @@ export function hero(o) {
   else { ctx.beginPath(); ctx.moveTo(-22, 94); ctx.quadraticCurveTo(0, 104, 22, 94); ctx.quadraticCurveTo(0, 98, -22, 94); ctx.fill(); }
   if (tear > 0) { ctx.save(); ctx.globalAlpha *= tear; ctx.fillStyle = '#BFE3F2'; for (const sx of [-1, 1]) { const ty = 44 + tear * 36; ctx.beginPath(); ctx.moveTo(sx * 58, ty - 18); ctx.quadraticCurveTo(sx * 58 - 10, ty, sx * 58, ty + 6); ctx.quadraticCurveTo(sx * 58 + 10, ty, sx * 58, ty - 18); ctx.fill(); } ctx.restore(); }
   ctx.restore();
+  } else if (o.headFn) { ctx.save(); ctx.translate(0, -320 + br); o.headFn(); ctx.restore(); }
   if (hands === 'head' && prop) prop(0, -500 + br);
   if (hands === 'phone') { const skin2 = look === 'krishna' ? '#4E6FA8' : C.dskin; ctx.fillStyle = '#1A1A24'; rr(-178, -395 + br, 54, 116, 12); ctx.fill(); ctx.fillStyle = '#2C3E6A'; rr(-172, -385 + br, 42, 92, 8); ctx.fill(); circle(-140, -262 + br, 28, skin2); }
   ctx.restore();
@@ -2060,3 +2067,143 @@ export function charanSparsh(x, y, s = 1, t = 0, { flip = false, skin = '#A8724F
   line([[-150, -190 + sob], [-110, -46], [96, -34]], skinD, 62); line([[-150, -190 + sob], [-110, -46], [96, -34]], skin, 52); circle(104, -34, 27, skin); line([[-150, -130], [-104, -118]], C.gold, 12); line([[44, -62], [44, -10]], C.gold, 12);
   ctx.restore(); ctx.restore();
 }
+
+// ───────────────────────── Ganesha circles his parents (2026-12-22) ─────────────────────────
+// modak(x,y,s): sweet dumpling (pleated, pointed top). origin = base centre, s:1 ≈ 70 wide.
+export function modak(x, y, s = 1, a = 1) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#F3E6C4'; ctx.beginPath(); ctx.moveTo(-36, 0); ctx.quadraticCurveTo(-44, -40, 0, -78); ctx.quadraticCurveTo(44, -40, 36, 0); ctx.quadraticCurveTo(0, 10, -36, 0); ctx.fill();
+  ctx.strokeStyle = '#D8C49A'; ctx.lineWidth = 3; for (const k of [-22, -8, 8, 22]) { ctx.beginPath(); ctx.moveTo(k, 2); ctx.quadraticCurveTo(k * 0.7, -40, 0, -74); ctx.stroke(); }
+  ctx.restore();
+}
+// ganeshaHead(o): elephant head in front view, drawn in hero head-local space (origin = face centre, ~ hero head scale).
+// ears flap with t · trunk curls to the viewer's right (vamamukhi) · broken tusk on his right (viewer's left) · gold mukut · red tilak.
+// eyes open|closed|down|happy|up · trunkUp 0..1 lifts the curl · modak 0..1 a modak at the trunk tip.
+export function ganeshaHead({ t = 0, eyes = 'open', skin = '#E7A36C', skinD = '#C9844F', crown = true, trunkUp = 0, modakA = 0, tilakA = 1 } = {}) {
+  const flap = Math.sin(t * 2.2) * 0.07;
+  for (const sx of [-1, 1]) { ctx.save(); ctx.translate(sx * 120, -10); ctx.rotate(sx * flap);
+    ell(sx * 80, 10, 120, 150, skinD); ell(sx * 78, 8, 112, 142, skin); ell(sx * 86, 14, 76, 104, '#E9A7A4'); ell(sx * 92, 20, 50, 72, '#F0BDB8');
+    ctx.restore(); }
+  ell(0, -20, 140, 150, skin);
+  ell(-58, -118, 74, 54, skin); ell(58, -118, 74, 54, skin);   // forehead lobes
+  if (crown) {
+    ctx.fillStyle = C.gold; ctx.beginPath(); ctx.moveTo(-104, -134); ctx.lineTo(-92, -268); ctx.lineTo(-48, -236); ctx.lineTo(0, -330); ctx.lineTo(48, -236); ctx.lineTo(92, -268); ctx.lineTo(104, -134); ctx.quadraticCurveTo(0, -168, -104, -134); ctx.fill();
+    ctx.fillStyle = C.goldD; ctx.beginPath(); ctx.moveTo(-108, -128); ctx.quadraticCurveTo(0, -168, 108, -128); ctx.lineTo(108, -152); ctx.quadraticCurveTo(0, -190, -108, -152); ctx.fill();
+    circle(0, -214, 20, C.red); circle(0, -214, 9, '#FF9A8A'); circle(-62, -196, 9, C.red); circle(62, -196, 9, C.red); circle(0, -312, 9, C.red);
+    for (let i = -4; i <= 4; i++) circle(i * 24, -146 + Math.abs(i) * 2, 5, '#FFF3C4');
+  }
+  if (tilakA) { ctx.save(); ctx.globalAlpha *= tilakA; ctx.fillStyle = C.red; ctx.beginPath(); ctx.ellipse(0, -80, 10, 26, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#F6F1E4'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-30, -112); ctx.quadraticCurveTo(0, -60, 30, -112); ctx.stroke(); ctx.restore(); }
+  // eyes (small, kind)
+  ctx.strokeStyle = '#3A2418'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 88, -34); ctx.quadraticCurveTo(sx * 64, -50, sx * 36, -40); ctx.stroke(); }
+  const blink = (t % 4.1) > 3.98;
+  for (const sx of [-1, 1]) {
+    const ex = sx * 60, ey = -6;
+    if (eyes === 'closed' || (blink && eyes !== 'happy')) { ctx.strokeStyle = '#3A2418'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(ex - 20, ey); ctx.quadraticCurveTo(ex, ey + 12, ex + 20, ey); ctx.stroke(); continue; }
+    if (eyes === 'happy') { ctx.strokeStyle = '#3A2418'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(ex - 20, ey + 6); ctx.quadraticCurveTo(ex, ey - 14, ex + 20, ey + 6); ctx.stroke(); continue; }
+    const down = eyes === 'down', up = eyes === 'up';
+    ctx.save(); ctx.beginPath(); ctx.ellipse(ex, ey, 22, down ? 10 : 16, 0, 0, TAU); ctx.clip(); ell(ex, ey, 22, 16, '#FFFFFF');
+    const py = ey + (down ? 6 : up ? -5 : 1); circle(ex, py, 12, '#3A2418'); circle(ex, py, 6, '#120B08'); circle(ex + 4, py - 4, 4, '#FFFFFF'); ctx.restore();
+    ctx.strokeStyle = skinD; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(ex, ey, 23, down ? 10 : 16, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+  }
+  // tusks: his right (viewer's left) broken, his left whole
+  ctx.fillStyle = '#FBF6EA'; ctx.beginPath(); ctx.moveTo(-58, 62); ctx.quadraticCurveTo(-74, 82, -70, 104); ctx.lineTo(-48, 98); ctx.quadraticCurveTo(-44, 80, -40, 66); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(58, 62); ctx.quadraticCurveTo(84, 120, 70, 172); ctx.quadraticCurveTo(64, 120, 40, 70); ctx.fill();
+  // trunk: tapered, curling to the viewer's right
+  const P = [[0, 10], [-24, 150 - trunkUp * 30], [30, 250 - trunkUp * 90], [120, 214 - trunkUp * 120]], pt = (u) => { const m = 1 - u; return [m * m * m * P[0][0] + 3 * m * m * u * P[1][0] + 3 * m * u * u * P[2][0] + u * u * u * P[3][0], m * m * m * P[0][1] + 3 * m * m * u * P[1][1] + 3 * m * u * u * P[2][1] + u * u * u * P[3][1]]; };
+  for (const [c, add] of [[skinD, 8], [skin, 0]]) for (let i = 0; i < 24; i++) { const u0 = i / 24, u1 = (i + 1) / 24, w = lerp(74, 28, u0) + add; line([pt(u0), pt(u1)], c, w); }
+  ctx.strokeStyle = skinD; ctx.lineWidth = 4; for (const u of [0.32, 0.42, 0.52, 0.62, 0.72]) { const [px, py] = pt(u), [qx, qy] = pt(u + 0.02), ang = Math.atan2(qy - py, qx - px) + Math.PI / 2, w = lerp(74, 28, u) * 0.42; ctx.beginPath(); ctx.moveTo(px - Math.cos(ang) * w, py - Math.sin(ang) * w); ctx.quadraticCurveTo(px + Math.cos(ang - 0.5) * 2, py + 6, px + Math.cos(ang) * w, py + Math.sin(ang) * w); ctx.stroke(); }
+  const [tx, ty] = pt(1); circle(tx + 6, ty - 8, 14, skin); circle(tx + 8, ty - 10, 6, skinD);
+  if (modakA) modak(tx + 14, ty - 14, 0.62, modakA);
+  // smile beside the trunk base
+  ctx.strokeStyle = '#9E3A36'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-58, 108); ctx.quadraticCurveTo(-42, 122, -28, 110); ctx.stroke();
+}
+// ganesha(o): Shri Ganesha on the hero rig (round belly, yellow dhoti, red angavastra, elephant head). Takes hero options
+// (hands fold|hold|bless|down|give…, seated, walk, flip, s) + head options (eyes, trunkUp, modakA). Same scale as hero.
+export function ganesha(o) {
+  const skin = '#E7A36C', skinD = '#C9844F';
+  hero({ look: 'epic', dhoti: '#F2C230', dhotiD: '#D9A520', clothC: '#C8323A', big: 1.12, janeu: true, ...o, skinC: skin, skinDC: skinD, belly: true, headless: true, crown: false, moustache: false, beard: null,
+    headFn: () => ganeshaHead({ t: o.t || 0, eyes: o.eyes || 'open', skin, skinD, trunkUp: o.trunkUp ?? (o.hands === 'fold' ? 0.5 : 0), modakA: o.modakA || 0 }) });
+}
+// vel(x,y,s,rot,a): Kartikeya's spear head (leaf blade) on a shaft; origin = blade base.
+export function vel(x, y, s = 1, rot = 0, a = 1) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  glow(0, -70, 120, C.flame, 0.14, 3);
+  ctx.fillStyle = C.gold; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-54, -60, 0, -170); ctx.quadraticCurveTo(54, -60, 0, 0); ctx.fill();
+  ctx.fillStyle = '#FFE48A'; ctx.beginPath(); ctx.moveTo(0, -10); ctx.quadraticCurveTo(-24, -60, 0, -140); ctx.quadraticCurveTo(8, -70, 0, -10); ctx.fill();
+  ctx.fillStyle = C.goldD; rr(-20, -6, 40, 18, 6); ctx.fill(); circle(0, -70, 7, C.red);
+  ctx.restore();
+}
+// kartikeya(o): Kumara Kartikeya (young, crowned, red dhoti, gold angavastra, vel). Hero options. hands 'staff' holds the vel.
+export function kartikeya(o) {
+  const { x = 540, y = 900, s = 1, flip = false } = o, hs = o.hands || 'staff';
+  hero({ look: 'epic', crown: true, moustache: false, dhoti: '#C8323A', dhotiD: '#9E2430', clothC: C.gold, kundal: false, ...o, hands: hs });
+  if (hs === 'staff') vel(x + (flip ? -205 : 205) * s, y - 268 * s, s * 0.9);
+}
+// peacock(x,y,s,t,{fly,flip,rider,a}): Kartikeya's peacock (Paravani) in side view facing right. origin = body centre.
+// fly 0 = standing (legs, train on the ground) · 1 = flying (wings beating, train streaming back). rider(x,y) draws on its back.
+export function peacock(x, y, s = 1, t = 0, { fly = 0, flip = false, rider = null, a = 1 } = {}) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(flip ? -s : s, s);
+  const flapA = fly ? Math.sin(t * 7) : 0, trainDrop = lerp(120, 30, fly);
+  // train (long tail) with eyespots
+  ctx.fillStyle = '#2F7A4E'; ctx.beginPath(); ctx.moveTo(-60, -20); ctx.quadraticCurveTo(-300, -10 + trainDrop * 0.4, -560, trainDrop); ctx.lineTo(-540, trainDrop + 90); ctx.quadraticCurveTo(-280, 70 + trainDrop * 0.3, -40, 40); ctx.fill();
+  ctx.fillStyle = '#3E9A5E'; ctx.beginPath(); ctx.moveTo(-60, -6); ctx.quadraticCurveTo(-300, 10 + trainDrop * 0.4, -540, trainDrop + 30); ctx.lineTo(-520, trainDrop + 70); ctx.quadraticCurveTo(-280, 56 + trainDrop * 0.3, -40, 28); ctx.fill();
+  for (let i = 0; i < 9; i++) { const u = 0.25 + (i % 5) * 0.17, ex = lerp(-60, -540, u), ey = lerp(10, trainDrop + 45, u) + (i > 4 ? 28 : -10); ell(ex, ey, 22, 15, C.gold); ell(ex, ey, 15, 10, '#2FA08E'); ell(ex, ey, 8, 6, '#162A5A'); }
+  // far wing
+  ctx.save(); ctx.translate(10, -40); ctx.rotate(-0.4 - flapA * 0.7 * fly); ctx.fillStyle = '#8A5A34'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-120, -160, -60, -260 * Math.max(0.35, fly)); ctx.quadraticCurveTo(40, -120, 60, 0); ctx.fill(); ctx.restore();
+  // legs
+  if (fly < 0.5) { line([[-10, 60], [-20, 190]], '#B88A5A', 12); line([[30, 60], [40, 190]], '#B88A5A', 12); line([[-36, 192], [0, 192]], '#B88A5A', 8); line([[24, 192], [60, 192]], '#B88A5A', 8); }
+  // body
+  ell(0, 10, 120, 80, '#1F4E9A'); ell(10, 0, 100, 66, '#2B5DAE');
+  // neck + head
+  ctx.fillStyle = '#2B5DAE'; ctx.beginPath(); ctx.moveTo(40, -40); ctx.quadraticCurveTo(70, -140, 110, -200); ctx.lineTo(150, -190); ctx.quadraticCurveTo(110, -110, 110, -10); ctx.fill();
+  circle(130, -200, 34, '#2B5DAE'); ell(138, -204, 13, 9, '#FFFFFF'); circle(140, -204, 5, '#120B08');
+  ctx.fillStyle = '#5A4A3A'; ctx.beginPath(); ctx.moveTo(160, -206); ctx.lineTo(196, -194); ctx.lineTo(160, -188); ctx.fill();
+  for (const k of [-0.3, 0, 0.3]) { const cx = 124 + Math.sin(k) * 60, cy = -236 - Math.cos(k) * 60; line([[124, -230], [cx, cy]], '#2B5DAE', 3); circle(cx, cy, 8, '#2FA08E'); }
+  // near wing (over the body)
+  ctx.save(); ctx.translate(0, -10); ctx.rotate(fly ? -0.2 - flapA * 0.6 : 0.15); ctx.fillStyle = '#B07A4A'; ctx.beginPath(); ctx.moveTo(60, 0); ctx.quadraticCurveTo(0, -30 - fly * 120, -140, -20 - fly * 150); ctx.quadraticCurveTo(-100, 40, 40, 40); ctx.fill(); ctx.fillStyle = '#8A5A34'; for (let i = 0; i < 4; i++) { ctx.fillRect(-100 + i * 30, 6 - fly * (40 - i * 8), 18, 26); } ctx.restore();
+  ctx.restore();
+  if (rider) rider(x + (flip ? 10 : -10) * s, y - 70 * s);
+}
+// mushak(x,y,s,t,{flip,modakA}): Ganesha's little mouse, side view facing right. origin = ground under the body.
+export function mushak(x, y, s = 1, t = 0, { flip = false, modakA = 0 } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(flip ? -s : s, s);
+  ctx.strokeStyle = '#8E7E78'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-80, -30); ctx.quadraticCurveTo(-170, -10, -190, -70 + Math.sin(t * 3) * 10); ctx.stroke();
+  ell(-6, -48, 92, 56, '#7E6E6A'); ell(0, -54, 80, 46, '#9A8A84');
+  ell(80, -66, 50, 38, '#9A8A84'); ctx.fillStyle = '#9A8A84'; ctx.beginPath(); ctx.moveTo(100, -90); ctx.lineTo(160, -58 + Math.sin(t * 9) * 2); ctx.lineTo(100, -40); ctx.fill();
+  circle(162, -58 + Math.sin(t * 9) * 2, 8, '#D98A8A'); circle(56, -106, 26, '#7E6E6A'); circle(56, -106, 16, '#E8A7A4'); circle(100, -76, 7, '#120B08'); circle(102, -78, 2.5, '#FFF');
+  ell(-40, -2, 18, 8, '#E8A7A4'); ell(40, -2, 18, 8, '#E8A7A4');
+  ctx.fillStyle = C.maroon; ctx.beginPath(); ctx.moveTo(-50, -100); ctx.quadraticCurveTo(-10, -112, 30, -98); ctx.lineTo(20, -60); ctx.lineTo(-40, -62); ctx.fill(); ctx.fillStyle = C.gold; ctx.fillRect(-46, -70, 64, 8);   // small saddle cloth
+  if (modakA) modak(150, -40, 0.5, modakA);
+  ctx.restore();
+}
+// asana(x,y,s,a,color): a small square seat mat seen at a slant (maroon with gold border + tassels). origin = centre.
+export function asana(x, y, s = 1, a = 1, color = C.maroon) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  const q = (w, h, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-w + 30, -h); ctx.lineTo(w - 30, -h); ctx.lineTo(w, h); ctx.lineTo(-w, h); ctx.closePath(); ctx.fill(); };
+  ell(0, 52, 230, 26, 'rgba(0,0,0,0.25)'); q(210, 46, C.goldD); q(200, 40, C.gold); q(176, 30, color);
+  ctx.fillStyle = C.gold; for (const [k, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) circle(k * (v < 0 ? 170 : 200), v * 40, 10, C.flame);
+  ctx.strokeStyle = C.gold; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, 70, 16, 0, 0, TAU); ctx.stroke();
+  ctx.restore();
+}
+// prithvi(x,y,r,t,a): the earth as a flat round globe (blue sea, green lands turning), soft glow. origin = centre.
+export function prithvi(x, y, r, t = 0, a = 1) {
+  ctx.save(); ctx.globalAlpha *= a; glow(x, y, r * 1.8, '#9FC3FF', 0.14);
+  circle(x, y, r, '#2F63A8'); ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.clip();
+  const off = (t * 0.06 % 1) * r * 4;
+  for (const [u, v, w, h] of [[0.2, -0.3, 0.55, 0.35], [1.1, 0.2, 0.45, 0.5], [1.9, -0.45, 0.4, 0.25], [2.6, 0.35, 0.6, 0.3], [3.3, -0.1, 0.35, 0.45]]) for (const k of [0, -4]) ell(x - r * 2 + ((u + k) * r + off) % (r * 4) + (u + k < 0 ? r * 4 : 0) - r * 0.0, y + v * r, w * r, h * r, '#4E9A5E');
+  ell(x - r * 0.35, y - r * 0.4, r * 0.4, r * 0.22, 'rgba(255,255,255,0.12)');
+  ctx.restore(); ctx.strokeStyle = '#BFD7FF'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+  ctx.restore();
+}
+// orbit(cx,cy,rx,ry,k,{a,width,part}): golden pradakshina ring, k 0..1 progress (starts at the front, runs clockwise on screen).
+// part 'back' = only the half behind the figures (y < cy), 'front' = the near half; draw back before them and front after.
+export function orbit(cx, cy, rx, ry, k = 1, { a = 1, width = 10, part = 'all' } = {}) {
+  if (k <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.lineCap = 'round';
+  if (part !== 'all') { ctx.beginPath(); if (part === 'back') ctx.rect(-400, -400, W + 800, cy + 400); else ctx.rect(-400, cy, W + 800, H + 400); ctx.clip(); }
+  const a0 = Math.PI / 2, a1 = a0 + Math.min(1, k) * TAU;
+  for (const [c, w] of [['rgba(255,201,74,0.25)', width * 3], [C.flame, width]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, a0, a1); ctx.stroke(); }
+  ctx.restore();
+}
+// orbitPt(cx,cy,rx,ry,u): point on the ring at progress u (same parametrisation as orbit); back = true when behind.
+export function orbitPt(cx, cy, rx, ry, u) { const an = Math.PI / 2 + u * TAU; return { x: cx + Math.cos(an) * rx, y: cy + Math.sin(an) * ry, back: Math.sin(an) < 0, depth: Math.sin(an) }; }

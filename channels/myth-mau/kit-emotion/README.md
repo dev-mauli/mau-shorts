@@ -179,3 +179,14 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: an 'around' arm must start with the two figures already ~300 px apart (aroundX 300 → 330), or the forearm crosses the friend's chin.
 - Lesson: a big word between two crowned figures needs x at the exact gap centre, or it touches a crown/feather.
 - Lesson: 160 Hindi words at hm_omega x1.08 with lead 0.3 / gap 0.17 / outro 0.7 = 59.5 s (voice ends 58.6 s; 169 words ran 62.8 s, 194 ran 71 s).
+
+## Added 2026-12-22 (Ganesha circles his parents run)
+- ganesha(o): Shri Ganesha on the hero rig (round belly, yellow dhoti, red angavastra, janeu) with ganeshaHead(): front-view elephant head, flapping ears, gold mukut, red tilak, small kind eyes (open|closed|down|happy|up), broken tusk on his right (viewer's left), trunk curling to the viewer's right; trunkUp 0..1 (defaults to 0.5 with hands 'fold' so the trunk clears the palms), modakA puts a modak at the trunk tip. Takes hero options (hands, walk, flip, s).
+- hero(): new options belly (round belly drawn before the arms, waistband redrawn), headless + headFn (draw any head in head-local space).
+- kartikeya(o): young crowned Kumara (red dhoti, gold angavastra, no moustache) holding the vel (hands 'staff'); vel(x,y,s,rot,a) alone.
+- peacock(x,y,s,t,{fly,flip,rider}): Kartikeya's peacock, side view; fly 1 = wings beating, train streaming; rider(x,y) draws a seated figure on its back. mushak(x,y,s,t,{flip,modakA}): Ganesha's mouse with a saddle cloth. modak(x,y,s,a).
+- asana(x,y,s,a,color): square seat mat at a slant. prithvi(x,y,r,t,a): the earth as a flat turning globe. orbit(cx,cy,rx,ry,k,{part:'back'|'front'}) + orbitPt(...,u): golden pradakshina ring; draw 'back' before the figures and 'front' after, and draw a figure walking the ring before or after the centre figures by orbitPt().back.
+- Shot pattern: parents seated on asanas (Shiva y = base - 0.25*s*1000, Parvati kneeling y = base - 0.2*s*1000); a figure on the ring at y = ringY - 0.58*s*1000.
+- Lesson: Ganesha with hands 'hold' + a prop reads as crossed arms; use 'fold'. A desk lamp must not cross the standing figure (desk x ≥ figure x + 470).
+- Lesson: 'इंतज़ार करता रहा?', 'उनकी परिक्रमा की', 'जो माता-पिता की', 'फिर हाथ जोड़कर बोले', 'हमारी दुनिया बसी है', 'आज भी आप ही हैं' wrap at 128 px: keep long words in 1-2 word chunks.
+- Lesson: 149 Hindi words at hm_omega x1.08 with lead 0.3 / gap 0.16 / outro 0.7 = 58.9 s (163 words ran 64.6 s).
