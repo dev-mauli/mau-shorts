@@ -1487,3 +1487,66 @@ export function coreBars(x, y, w, h, n, v) {
   for (let i = 0; i < n; i++) { const f = clamp(v(i)), bx = x + i * (bw + g); rr(bx, y, bw, h, 12); ctx.fillStyle = D.bg2; ctx.fill(); ctx.strokeStyle = D.border; ctx.lineWidth = 3; ctx.stroke();
     const bh = (h - 10) * f; rr(bx + 5, y + h - 5 - bh, bw - 10, bh, 8); ctx.fillStyle = f > 0.85 ? D.red : f > 0.6 ? D.amber : D.cyan; ctx.fill(); }
 }
+
+// ═════════════════════════ DEV MAULI · SECRETS / GIT HISTORY (added 2026-12-22) ═════════════════════════
+/** file card (x,y = top-left): tab with a file name + mono lines [{t, c, b}]. o.stroke, o.a, o.size, o.nameColor. Returns h. */
+export function fileCard(x, y, w, name, lines, o = {}) {
+  const size = o.size ?? 44, lh = size * 1.5, head = 74, h = head + 30 + lines.length * lh + 24, a = o.a ?? 1;
+  if (a <= 0) return h;
+  ctx.save(); ctx.globalAlpha *= a;
+  card(x, y, w, h, { fill: '#151823', stroke: o.stroke ?? D.border, lw: o.lw ?? 5 });
+  // folded-corner doc glyph + name
+  ctx.strokeStyle = o.nameColor ?? D.dim; ctx.lineWidth = 4; ctx.beginPath();
+  ctx.moveTo(x + 34, y + 18); ctx.lineTo(x + 62, y + 18); ctx.lineTo(x + 74, y + 30); ctx.lineTo(x + 74, y + 58); ctx.lineTo(x + 34, y + 58); ctx.closePath(); ctx.stroke();
+  mono(name, x + 92, y + 39, 36, o.nameColor ?? D.text, 'left', 700);
+  ctx.fillStyle = D.border; ctx.fillRect(x, y + head, w, 3);
+  lines.forEach((l, i) => mono(l.t, x + 34, y + head + 30 + i * lh + lh / 2 - 8, size, l.c ?? D.text, 'left', l.b ? 700 : 400));
+  ctx.restore(); return h;
+}
+/** GitHub-like repo card (x,y = top-left): header with repo name + branch pill, file rows [{name, st: n|hl|danger|ghost|dim, key, a, dx}].
+ *  st 'danger' = pink row (leaked), 'ghost' = dashed pink outline (deleted). Returns {h, rowY(i)}. */
+export function repoCard(x, y, w, rows, o = {}) {
+  const rh = o.rowH ?? 96, head = 96, h = head + rows.length * rh + 18, a = o.a ?? 1;
+  const rowY = (i) => y + head + 9 + i * rh + rh / 2;
+  if (a <= 0) return { h, rowY };
+  ctx.save(); ctx.globalAlpha *= a;
+  card(x, y, w, h, { fill: D.card, stroke: o.stroke ?? D.border, lw: 5 });
+  // repo glyph (book) + name
+  ctx.strokeStyle = D.dim; ctx.lineWidth = 4; rr(x + 32, y + 28, 38, 44, 6); ctx.stroke(); line([[x + 42, y + 28], [x + 42, y + 72]], D.dim, 4);
+  mono(o.name ?? 'you/my-app', x + 90, y + 50, 38, D.blue, 'left', 700);
+  const br = o.branch ?? 'main', bw = monoW(br, 30, 700) + 40;
+  rr(x + w - bw - 28, y + 28, bw, 46, 23); ctx.fillStyle = D.bg2; ctx.fill(); ctx.strokeStyle = D.faint; ctx.lineWidth = 3; ctx.stroke();
+  mono(br, x + w - bw / 2 - 28, y + 52, 30, D.dim, 'center', 700);
+  ctx.fillStyle = D.border; ctx.fillRect(x, y + head, w, 3);
+  rows.forEach((r, i) => {
+    const ry = rowY(i), st = r.st || 'n', ra = r.a ?? 1; if (ra <= 0) return;
+    ctx.save(); ctx.globalAlpha *= ra; ctx.translate(r.dx || 0, 0);
+    const col = { n: D.text, hl: D.amber, danger: D.pink, ghost: D.pink, dim: D.faint, ok: D.green }[st];
+    if (st === 'hl' || st === 'danger') { rr(x + 14, ry - rh / 2 + 6, w - 28, rh - 12, 14); ctx.fillStyle = st === 'hl' ? D.amberBg : D.pinkBg; ctx.fill(); }
+    if (st === 'ghost') { ctx.setLineDash([14, 10]); rr(x + 14, ry - rh / 2 + 6, w - 28, rh - 12, 14); ctx.strokeStyle = D.pink; ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]); }
+    // file glyph
+    ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x + 40, ry - 22); ctx.lineTo(x + 62, ry - 22); ctx.lineTo(x + 72, ry - 12); ctx.lineTo(x + 72, ry + 22); ctx.lineTo(x + 40, ry + 22); ctx.closePath(); ctx.stroke();
+    mono(r.name, x + 96, ry + 2, 42, col, 'left', 700);
+    if (r.key) keyGlyph(x + w - 90, ry, 0.62, st === 'dim' ? D.faint : (r.keyColor ?? D.amber), 0, r.key);
+    if (r.note) mono(r.note, x + w - 40, ry + 2, 30, col, 'right', 700);
+    ctx.restore();
+  });
+  ctx.restore(); return { h, rowY };
+}
+/** line-art trash can; lid 0..1 opens the lid */
+export function trashCan(x, y, s = 1, color = D.pink, lid = 0, a = 1) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = color; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(-50, -40); ctx.lineTo(-40, 70); ctx.lineTo(40, 70); ctx.lineTo(50, -40); ctx.stroke();
+  for (const dx of [-18, 0, 18]) line([[dx, -20], [dx * 0.85, 50]], color, 6);
+  ctx.save(); ctx.translate(-60, -52); ctx.rotate(-lid * 0.7); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(120, 0); ctx.moveTo(45, 0); ctx.lineTo(45, -14); ctx.lineTo(75, -14); ctx.lineTo(75, 0); ctx.stroke(); ctx.restore();
+  ctx.restore();
+}
+/** rotated outlined stamp label (e.g. REVOKED / STILL HERE); sc = pop scale */
+export function stamp(x, y, text, color = D.pink, o = {}) {
+  const a = o.a ?? 1, sc = o.sc ?? 1, size = o.size ?? 64; if (a <= 0 || sc <= 0) return;
+  const w = monoW(text, size, 700) + 70, h = size * 1.7;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(o.rot ?? -0.12); ctx.scale(sc, sc);
+  rr(-w / 2, -h / 2, w, h, 16); ctx.fillStyle = o.fill ?? D.bg; ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 8; ctx.stroke();
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(o.rot ?? -0.12); ctx.scale(sc, sc); mono(text, 0, 3, size, color, 'center', 700); ctx.restore();
+}
