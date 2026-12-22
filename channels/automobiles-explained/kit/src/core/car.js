@@ -45,7 +45,7 @@ export function car(o) {
     // driver (cyan stick) + engine bay
     circle(-30, -262, 26, C.cyan); line([[-34, -236], [-60, -150], [20, -150], [60, -100]], C.cyan, 12); line([[-20, -220], [70, -205]], C.cyan, 10);
     ctx.beginPath(); ctx.arc(85, -210, 26, 0, TAU); ctx.lineWidth = 7; ctx.strokeStyle = C.cyan; ctx.stroke();
-    engineBay(250, -130, 0.9, o.t || 0, o.inject ?? 1);
+    if (o.ev) evGuts(o); else engineBay(250, -130, 0.9, o.t || 0, o.inject ?? 1);
   } else {
     body(); ctx.fillStyle = col; ctx.fill();
     ctx.save(); body(); ctx.clip(); ctx.fillStyle = sh; ctx.fillRect(-400, -112, 800, 70); ctx.restore();
@@ -2400,5 +2400,145 @@ export function nozzleHand(x, y, s, k = 0) {
   line([[-276, 160], [-300, 420]], C.skin, 96); line([[-292, 300], [-330, 1000]], C.shirt, 128);
   rr(-342, 70, 134, 110, 44); ctx.fillStyle = C.skin; ctx.fill();
   for (let i = 0; i < 4; i++) { rr(-340 + i * 33, 26 - k * 10, 30, 108, 15); ctx.fillStyle = C.skin; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.skinShade; ctx.stroke(); }
+  ctx.restore();
+}
+
+
+// ═════════════ EV CHARGING (added for "Fast Charging Won't Kill Your EV Battery") ═════════════
+export const EV = { car: '#2FA59A', carShade: '#25877E', kiosk: '#2F9E6B', kioskShade: '#24805A', body: '#EDEFF3', bodyShade: '#CBD0DA',
+  screen: '#1E2A44', cable: '#23262E', plug: '#3A404D', wall: '#F0E2C8', wallShade: '#DCCBAE' };
+/** local geometry of the x-ray EV pack: 6 cells under the floor between the wheels */
+const PACK = { x0: -168, w: 336, y: -114, h: 54, n: 6 };
+export function evCellLocal(i) { const cw = PACK.w / PACK.n; return [PACK.x0 + cw * (i + 0.5), PACK.y + PACK.h / 2]; }
+/** screen point of cell i of an x-ray EV car drawn at (x, y, s) */
+export function evCell(x, y, s, i) { const [lx, ly] = evCellLocal(i); return [x + lx * s, y + ly * s]; }
+/** inside an x-ray V.car with ev:true: floor battery pack (o.level 0..1 yellow fill, o.hl cell index or 'all', o.heat 0..1 red rim),
+ *  small motor at the front axle, orange HV cable. No engine, no exhaust. */
+function evGuts(o) {
+  const lv = clamp(o.level ?? 0.6), cw = PACK.w / PACK.n;
+  line([[150, -88], [222, -120]], '#E59A3B', 8);
+  rr(196, -168, 92, 64, 12); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.cyan; ctx.stroke();
+  circle(242, -136, 16, C.cyan);
+  rr(PACK.x0 - 10, PACK.y - 10, PACK.w + 20, PACK.h + 20, 12); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 7;
+  ctx.strokeStyle = (o.heat > 0) ? C.red : C.cyan; ctx.stroke();
+  for (let i = 0; i < PACK.n; i++) {
+    const cx = PACK.x0 + cw * i + 5, on = o.hl === 'all' || o.hl === i;
+    rr(cx, PACK.y, cw - 10, PACK.h, 8); ctx.fillStyle = C.xnavy; ctx.fill();
+    const fh = (PACK.h - 8) * lv; rr(cx + 4, PACK.y + PACK.h - 4 - fh, cw - 18, fh, 5); ctx.fillStyle = C.yellow; ctx.globalAlpha = 0.85; ctx.fill(); ctx.globalAlpha = 1;
+    rr(cx, PACK.y, cw - 10, PACK.h, 8); ctx.lineWidth = on ? 7 : 4; ctx.strokeStyle = on ? C.yellow : C.cyan; ctx.stroke();
+  }
+}
+/** charge port on the front fender of a side-view modern V.car (call after the car, same x, y, s). open 0..1. Returns the socket point. */
+export function evPort(x, y, s, open = 0) {
+  const px = x + 262 * s, py = y - 160 * s;
+  ctx.save(); ctx.translate(px, py); ctx.scale(s, s);
+  rr(-30, -26, 60, 52, 12); ctx.fillStyle = open > 0 ? '#1F232C' : EV.carShade; ctx.fill();
+  if (open > 0) { circle(0, 0, 16, '#3A404D'); circle(-6, -4, 4, '#888'); circle(6, -4, 4, '#888'); circle(0, 6, 4, '#888');
+    ctx.save(); ctx.translate(-30, 0); ctx.scale(lerp(1, -0.9, clamp(open)), 1); rr(0, -26, 60, 52, 12); ctx.fillStyle = EV.car; ctx.fill(); ctx.restore(); }
+  ctx.restore();
+  return [px, py];
+}
+/** thick charging cable from (x0, y0) to a plug pushed into (x1, y1), plug body pointing back along ang (rad, 0 = plug tail to the right) */
+export function evCable(x0, y0, x1, y1, sag = 200, ang = 0, s = 1) {
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo(x0, y0 + sag, x1 + Math.cos(ang) * 260 * s, y1 + sag * 0.6, x1 + Math.cos(ang) * 70 * s, y1 + Math.sin(ang) * 70 * s);
+  ctx.strokeStyle = EV.cable; ctx.lineWidth = 22 * s; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.save(); ctx.translate(x1, y1); ctx.rotate(ang); ctx.scale(s, s);
+  rr(4, -26, 90, 52, 16); ctx.fillStyle = EV.plug; ctx.fill(); rr(0, -18, 20, 36, 6); ctx.fillStyle = '#1F232C'; ctx.fill(); rr(30, -26, 16, 52, 4); ctx.fillStyle = EV.kiosk; ctx.fill();
+  ctx.restore();
+}
+/** DC fast charger kiosk, origin = bottom centre (~330 x 880 at s 1). o = { kw (string, big), pct 0..1 (battery bar + %), hl 0..1 yellow ring,
+ *  sub (small text under kW), flash 0..1 bolt pulse }. Returns { cable: holster/cable exit, screen: centre of screen }. */
+export function dcCharger(x, y, s, o = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-190, -40, 380, 40, 10); ctx.fillStyle = '#B9B2A4'; ctx.fill();
+  rr(-150, -860, 300, 830, 30); ctx.fillStyle = EV.body; ctx.fill(); ctx.fillStyle = EV.bodyShade; ctx.fillRect(80, -830, 70, 800);
+  rr(-150, -880, 300, 130, [30, 30, 0, 0]); ctx.fillStyle = EV.kiosk; ctx.fill(); ctx.fillStyle = EV.kioskShade; ctx.fillRect(-150, -780, 300, 30);
+  bolt(0, -815, 0.33, 1);
+  rr(-120, -700, 240, 280, 18); ctx.fillStyle = EV.screen; ctx.fill();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.yellow; ctx.font = '900 70px Inter'; ctx.fillText(o.kw ?? '120', 0, -630);
+  ctx.font = '900 34px Inter'; ctx.fillStyle = '#9FB0C8'; ctx.fillText(o.sub ?? 'kW', 0, -575);
+  if (o.pct != null) { const p = clamp(o.pct); rr(-90, -530, 160, 58, 10); ctx.lineWidth = 6; ctx.strokeStyle = C.white; ctx.stroke(); rr(72, -512, 14, 22, 4); ctx.fillStyle = C.white; ctx.fill();
+    rr(-84, -524, Math.max(8, 148 * p), 46, 6); ctx.fillStyle = p < 0.2 ? C.red : '#4E9A5D'; ctx.fill();
+    ctx.font = '900 34px Inter'; ctx.fillStyle = C.white; ctx.fillText(Math.round(p * 100) + '%', -10, -500); }
+  rr(-60, -360, 120, 200, 18); ctx.fillStyle = EV.bodyShade; ctx.fill(); rr(-36, -330, 72, 60, 12); ctx.fillStyle = EV.plug; ctx.fill();
+  if (o.hl) { ctx.save(); ctx.globalAlpha = clamp(o.hl); rr(-190, -920, 380, 940, 40); ctx.lineWidth = 14; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore(); }
+  ctx.restore();
+  return { cable: [x + 150 * s, y - 260 * s], screen: [x, y - 560 * s] };
+}
+/** big flat battery icon (~560 x 280 at s 1, origin = centre). pct 0..1. o = { col fill, text (inside, default pct%), rim (ink | red), shake } */
+export function battIcon(x, y, s, pct, o = {}) {
+  if (s <= 0) return;
+  ctx.save(); ctx.translate(x + (o.shake ? Math.sin(o.shake * 50) * 6 : 0), y); ctx.scale(s, s);
+  const rim = o.rim || C.ink;
+  rr(-270, -130, 520, 260, 36); ctx.fillStyle = C.white; ctx.fill(); ctx.lineWidth = 22; ctx.strokeStyle = rim; ctx.stroke();
+  rr(256, -50, 40, 100, 12); ctx.fillStyle = rim; ctx.fill();
+  const p = clamp(pct); if (p > 0) { rr(-244, -104, Math.max(30, 468 * p), 208, 20); ctx.fillStyle = o.col || (p < 0.2 ? C.red : C.yellow); ctx.fill(); }
+  ctx.fillStyle = C.ink; ctx.font = '900 118px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.text ?? Math.round(p * 100) + '%', -10, 8);
+  ctx.restore();
+}
+/** x-ray macro of one lithium-ion cell charging: cathode block on the left, separator, graphite layers on the right.
+ *  Yellow ions travel left → right and slide into the gaps between graphite layers. o = { clock (shot time), rate 0..1.5 speed,
+ *  n ions, jam 0..1 (ions pile up red on the graphite surface = lithium plating), hl 'graphite'|'cathode' }.
+ *  Returns { graphite, cathode, surface } screen points. */
+export function cellMacro(t, o = {}) {
+  const clock = o.clock ?? t, rate = o.rate ?? 1, n = o.n ?? 26, jam = clamp(o.jam || 0);
+  const gx0 = 660, gx1 = 1010, ly0 = 330, gap = 74, nl = 10;
+  // cathode
+  rr(60, 300, 250, 760, 26); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = o.hl === 'cathode' ? C.yellow : C.cyan; ctx.stroke();
+  for (let r = 0; r < 9; r++) for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(110 + k * 75 + (r % 2) * 36, 350 + r * 82, 20, 0, TAU); ctx.lineWidth = 5; ctx.strokeStyle = C.cyan; ctx.globalAlpha = 0.55; ctx.stroke(); ctx.globalAlpha = 1; }
+  // separator
+  ctx.save(); ctx.setLineDash([26, 22]); line([[470, 290], [470, 1070]], C.cyan, 6); ctx.restore();
+  // graphite layers
+  for (let k = 0; k < nl; k++) { const yy = ly0 + k * gap; rr(gx0, yy, gx1 - gx0, 20, 10); ctx.fillStyle = o.hl === 'graphite' ? C.yellow : C.cyan; ctx.globalAlpha = o.hl === 'graphite' ? 0.9 : 0.85; ctx.fill(); ctx.globalAlpha = 1; }
+  // ions
+  for (let i = 0; i < n; i++) {
+    const lane = Math.floor(rnd(i + 3) * (nl - 1)), gy = ly0 + lane * gap + 20 + (gap - 20) / 2, sy = 340 + rnd(i + 9) * 680;
+    const ph = ((clock * rate * 0.45 + rnd(i)) % 1 + 1) % 1, stuck = jam > 0 && rnd(i + 21) < 0.6 * jam;
+    let x, y;
+    if (stuck) { x = gx0 - 26 - rnd(i + 5) * 70 * jam; y = gy + (rnd(i + 7) - 0.5) * 40; }
+    else if (ph < 0.6) { const u = ph / 0.6; x = lerp(300, gx0 - 20, u); y = lerp(sy, gy, u * u); }
+    else { const u = (ph - 0.6) / 0.4; x = lerp(gx0 - 20, gx1 - 30, u); y = gy; }
+    circle(x, y, 17, stuck ? C.red : C.yellow); circle(x - 5, y - 5, 5, '#FFF3B8');
+  }
+  return { graphite: [835, ly0 + 2 * gap + 10], cathode: [185, 320], surface: [gx0 - 40, 680] };
+}
+/** x-ray charging-power curve card: x = battery % (0..100), y = charging power. k 0..1 = how far it is drawn (battery %),
+ *  mark80 0..1 = dashed yellow line at 80 %. Returns the current dot point. ~w x h with axes labels below. */
+export function chargeCurve(x, y, w, h, k = 1, mark80 = 0) {
+  const pw = (p) => (p < 0.06 ? lerp(0.55, 1, p / 0.06) : p <= 0.8 ? 1 - (p - 0.06) * 0.06 : lerp(0.956, 0.18, Math.pow((p - 0.8) / 0.2, 0.7)));
+  rr(x - 30, y - 30, w + 60, h + 60, 26); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.cyan; ctx.stroke();
+  line([[x + 20, y + 10], [x + 20, y + h - 10], [x + w - 10, y + h - 10]], C.cyan, 8);
+  const X = (p) => x + 20 + p * (w - 40), Y = (v) => y + h - 20 - v * (h - 70);
+  if (mark80 > 0) { ctx.save(); ctx.globalAlpha = clamp(mark80); ctx.setLineDash([22, 16]); line([[X(0.8), y + 20], [X(0.8), y + h - 10]], C.yellow, 6); ctx.restore(); }
+  const kk = clamp(k); ctx.beginPath(); for (let i = 0; i <= 120; i++) { const p = kk * i / 120; i ? ctx.lineTo(X(p), Y(pw(p))) : ctx.moveTo(X(p), Y(pw(p))); }
+  ctx.strokeStyle = C.yellow; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+  circle(X(kk), Y(pw(kk)), 20, C.yellow);
+  ctx.fillStyle = C.cyan; ctx.font = '900 38px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText('0%', X(0) + 10, y + h + 6); ctx.fillText('80%', X(0.8), y + h + 6); ctx.textAlign = 'right'; ctx.fillText('100%', X(1) + 24, y + h + 6); ctx.textAlign = 'center';
+  ctx.save(); ctx.translate(x + 4, y + h / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = 'middle'; ctx.fillText('POWER', 0, -8); ctx.restore();
+  return [X(kk), Y(pw(kk))];
+}
+/** Indian house front for home charging: cream wall, potted plant, window, porch floor at gy. */
+export function homeWall(t, gy = 1150) {
+  fillAll(C.sky);
+  ctx.fillStyle = EV.wall; ctx.fillRect(-300, 160, W + 600, gy - 160); ctx.fillStyle = EV.wallShade; ctx.fillRect(-300, 160, W + 600, 34);
+  rr(80, 330, 260, 300, 14); ctx.fillStyle = '#7F93A6'; ctx.fill(); ctx.fillStyle = EV.wall; ctx.fillRect(205, 330, 10, 300); ctx.fillRect(80, 475, 260, 10);
+  rr(160, gy - 150, 120, 150, 14); ctx.fillStyle = C.pot; ctx.fill(); circle(220, gy - 200, 80, C.leaf); circle(180, gy - 250, 50, '#4E9A5D');
+  ctx.fillStyle = '#CFC8BA'; ctx.fillRect(-300, gy, W + 600, 900); ctx.fillStyle = '#B9B2A4'; ctx.fillRect(-300, gy, W + 600, 14);
+}
+/** wall-box home charger (~200 x 300 at s 1, origin = centre). on 0..1 = green ring light. Returns cable exit. */
+export function wallBox(x, y, s, on = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-100, -150, 200, 300, 30); ctx.fillStyle = EV.body; ctx.fill(); ctx.fillStyle = EV.bodyShade; ctx.fillRect(50, -130, 50, 260);
+  ctx.beginPath(); ctx.arc(0, -40, 50, 0, TAU); ctx.lineWidth = 14; ctx.strokeStyle = on > 0 ? '#4E9A5D' : '#9AA0AA'; ctx.globalAlpha = on > 0 ? 0.5 + 0.5 * on : 1; ctx.stroke(); ctx.globalAlpha = 1;
+  bolt(0, -40, 0.18, 1);
+  ctx.restore();
+  return [x, y + 150 * s];
+}
+/** tiny side-view car icon for crowd counts (~90 x 44 at s 1, origin = bottom centre) */
+export function miniCar(x, y, s, col = EV.car) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-45, -34, 90, 22, 8); ctx.fillStyle = col; ctx.fill(); rr(-26, -50, 46, 20, 8); ctx.fill();
+  circle(-25, -10, 10, CC.tire); circle(25, -10, 10, CC.tire);
   ctx.restore();
 }

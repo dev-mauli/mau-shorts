@@ -170,3 +170,15 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: V.dispenser's nozzle:true covers its digits; when the number matters draw V.nozzle(x, y-130, 0.52, PI/2) in the holster instead.
 - Lesson: K.pill with C.ink background disappears on x-ray navy: use white background + ink text.
 - Lesson: V.yArrow in yellow vanishes on yellow fuel: pass C.white.
+
+## Added 2026-12-22 (Fast Charging Won't Kill Your EV Battery)
+- V.car({..., ev:true, level, hl, heat}) x-ray EV: no engine bay; 6-cell floor battery pack between the wheels (level = yellow fill, hl = cell index or 'all', heat = red pack rim), small front motor + orange HV cable. V.evCell(x,y,s,i) = screen point of cell i (for xtags).
+- V.EV palette (teal EV car `color: V.EV.car, shade: V.EV.carShade`, green kiosk, wall cream) · V.evPort(x,y,s,open) front-fender charge port on a modern V.car, returns socket · V.evCable(x0,y0,x1,y1,sag,ang,s) thick cable ending in a plug at the socket.
+- V.dcCharger(x,y,s,{kw,sub,pct,hl}) DC fast-charger kiosk (~330x880, origin bottom centre): screen with big kW + battery % bar; holster at (x-20s, y-300s). V.wallBox(x,y,s,on) home wall charger, returns cable exit · V.homeWall(t,gy) Indian house front (cream wall, window, potted plant, porch).
+- V.battIcon(x,y,s,pct,{col,text,rim,shake}) big flat battery icon (~560x280) with % text · V.miniCar(x,y,s,col) tiny car icon for crowd/study grids.
+- V.cellMacro(t,{clock,rate,n,jam,hl}) x-ray lithium-ion cell: cathode, dashed separator, 10 graphite layers; yellow ions travel over and slide between layers; jam = red ions pile at the graphite surface (lithium plating). Returns {graphite,cathode,surface}.
+- V.chargeCurve(x,y,w,h,k,mark80) x-ray charge-power curve (flat to 80 %, then tapers) with 0/80/100 % axis + POWER label; k = battery % drawn, mark80 = dashed yellow 80 % line. Returns the dot point.
+- Lesson: cam pushes toward x 600+ crop a charger/wall box standing at x 890-910; keep cam x 540 and zoom <= 0.06 when a prop sits at the right edge.
+- Lesson: a pill at y 1150 duplicating the caption word ("ON PURPOSE") collides with the caption after the push-in: drop it and put a check next to the top pill instead.
+- Lesson: show a tapered kW on the charger screen once the battery is past 80 %, or the picture contradicts the narration.
+- Lesson: bolts placed at y 260 near x 840 land on summerStreet's sun; keep decorations below y 450 on sunny scenes.
