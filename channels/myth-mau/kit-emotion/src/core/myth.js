@@ -941,6 +941,7 @@ export function hero(o) {
   if (bandage) {   // clean cloth dressings for a wounded warrior (no blood)
     line([[-122 * wf, -20], [118 * wf, 44]], '#CFC3A8', 40); line([[-122 * wf, -20], [118 * wf, 44]], '#F6EFDD', 32); line([[-112 * wf, -8], [108 * wf, 50]], '#D8CDB2', 3);
   }
+  if (o.mala && !MO) { for (let i = 0; i < 17; i++) { const a = lerp(0.12, 0.88, i / 16) * Math.PI; circle(Math.cos(a) * 92 * wf, -146 + br + Math.sin(a) * 150, 9, '#7A3E22'); } circle(0, 12 + br, 13, '#6A3018'); }
   // ── arms in front
   const handAt = (hx, hy) => { if (prop) prop(hx, hy); };
   if (hands === 'hold') { arm([L0, [-160 * wf, 20], [-45, 60]], SL); arm([R0, [160 * wf, 20], [45, 60]], SL); handAt(0, 40); }
@@ -994,7 +995,11 @@ export function hero(o) {
   }
   if (!MO && !K && !SU) {   // epic hair cap (+ crown) for warriors, kings, elders
     ctx.fillStyle = HC; ctx.beginPath(); ctx.moveTo(-120, 14); ctx.quadraticCurveTo(-130, -110, 0, -116); ctx.quadraticCurveTo(130, -110, 120, 14); ctx.quadraticCurveTo(80, -66, 0, -68); ctx.quadraticCurveTo(-80, -66, -120, 14); ctx.fill();
-    if (!crown) { ctx.beginPath(); ctx.moveTo(-46, -98); ctx.quadraticCurveTo(0, -200, 46, -98); ctx.fill(); }
+    if (!crown && !o.jata) { ctx.beginPath(); ctx.moveTo(-46, -98); ctx.quadraticCurveTo(0, -200, 46, -98); ctx.fill(); }
+    if (o.jata) {   // rishi's jata: rounded coiled bun on top with a rudraksha band (round, never pointed)
+      ell(0, -150, 84, 62, HC); ell(0, -176, 60, 42, HC); ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 5; for (const k of [-160, -140]) { ctx.beginPath(); ctx.ellipse(0, k, 66, 22, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
+      for (let i = 0; i < 9; i++) circle(-64 + i * 16, -112 + Math.sin(i / 8 * Math.PI) * -6, 7, '#7A3E22');
+    }
   }
   if (crown) {
     ctx.fillStyle = C.gold; ctx.beginPath(); ctx.moveTo(-110, -66); ctx.lineTo(-98, -200); ctx.quadraticCurveTo(0, -240, 98, -200); ctx.lineTo(110, -66); ctx.quadraticCurveTo(0, -96, -110, -66); ctx.fill();
@@ -1006,7 +1011,8 @@ export function hero(o) {
     ctx.beginPath(); ctx.moveTo(-56, 90); ctx.quadraticCurveTo(-26, 66, 0, 78); ctx.quadraticCurveTo(26, 66, 56, 90); ctx.quadraticCurveTo(26, 84, 0, 88); ctx.quadraticCurveTo(-26, 84, -56, 90); ctx.fill();
   } else if (moustache && !MO) { ctx.fillStyle = HC; ctx.beginPath(); ctx.moveTo(-56, 88); ctx.quadraticCurveTo(-26, 68, 0, 80); ctx.quadraticCurveTo(26, 68, 56, 88); ctx.quadraticCurveTo(26, 82, 0, 87); ctx.quadraticCurveTo(-26, 82, -56, 88); ctx.fill(); }
   if (wrinkle) { ctx.strokeStyle = skinD; ctx.lineWidth = 4; for (const k of [-58, -44]) { ctx.beginPath(); ctx.moveTo(-50, k); ctx.quadraticCurveTo(0, k - 8, 50, k); ctx.stroke(); } for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 80, 26); ctx.lineTo(sx * 94, 18); ctx.stroke(); } }
-  if (!MO && !K && !SU) { ctx.fillStyle = C.red; ctx.beginPath(); ctx.moveTo(-7, -46); ctx.lineTo(0, -18); ctx.lineTo(7, -46); ctx.fill(); }
+  if (o.tripundra) { ctx.fillStyle = C.cream; for (const k of [-62, -50, -38]) rr(-50, k, 100, 6, 3), ctx.fill(); circle(0, -50, 6, C.red); }
+  else if (!MO && !K && !SU) { ctx.fillStyle = C.red; ctx.beginPath(); ctx.moveTo(-7, -46); ctx.lineTo(0, -18); ctx.lineTo(7, -46); ctx.fill(); }
   if (kundal) for (const sx of [-1, 1]) { glow(sx * 120, 78, 60, C.flame, 0.25, 3); circle(sx * 120, 78, 24, C.gold); circle(sx * 120, 78, 12, '#FFE08A'); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; circle(sx * 120 + Math.cos(a) * 26, 78 + Math.sin(a) * 26, 5, C.gold); } }
   else if (!MO && !K && !SU) { circle(-118, 62, 9, C.gold); circle(118, 62, 9, C.gold); }
   // brows, eyes, nose, mouth
@@ -2207,3 +2213,56 @@ export function orbit(cx, cy, rx, ry, k = 1, { a = 1, width = 10, part = 'all' }
 }
 // orbitPt(cx,cy,rx,ry,u): point on the ring at progress u (same parametrisation as orbit); back = true when behind.
 export function orbitPt(cx, cy, rx, ry, u) { const an = Math.PI / 2 + u * TAU; return { x: cx + Math.cos(an) * rx, y: cy + Math.sin(an) * ry, back: Math.sin(an) < 0, depth: Math.sin(an) }; }
+
+
+// ───────────── added 2026-12-23 (Vishwamitra run) ─────────────
+// wallCalendar(x, y, s, ticks, {cross, crossK, fall, t}): a month grid on the wall; ticks = how many days have a gold tick (0..28);
+// cross 0..1 draws one big red cross over the last ticked day; fall 0..1 makes the ticks drop away (effort "scattered"). No digits.
+export function wallCalendar(x, y, s = 1, ticks = 0, { cross = 0, fall = 0, t = 0 } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#5A4A3A'; rr(-180, -230, 360, 470, 14); ctx.fill(); ctx.fillStyle = '#F7F3EA'; rr(-168, -200, 336, 430, 10); ctx.fill();
+  ctx.fillStyle = C.maroon; rr(-168, -200, 336, 70, 10); ctx.fill(); ctx.fillRect(-168, -150, 336, 20);
+  for (const k of [-90, 90]) { circle(k, -214, 14, '#3A2E2A'); line([[k, -232], [k, -196]], '#B9C2CC', 8); }
+  const cell = (i) => [-126 + (i % 7) * 42, -96 + Math.floor(i / 7) * 74];
+  ctx.strokeStyle = '#D8CDB2'; ctx.lineWidth = 2; for (let i = 0; i < 28; i++) { const [cx, cy] = cell(i); ctx.strokeRect(cx - 19, cy - 30, 38, 60); }
+  for (let i = 0; i < Math.floor(ticks); i++) {
+    const [cx, cy] = cell(i), f = clamp(fall * 1.6 - rnd(i * 3.3) * 0.6), dy = f * f * (900 + rnd(i) * 300), rot = f * (rnd(i * 5.1) - 0.5) * 6;
+    ctx.save(); ctx.globalAlpha *= 1 - f * 0.8; ctx.translate(cx + f * (rnd(i * 2.2) - 0.5) * 200, cy + dy); ctx.rotate(rot);
+    ctx.strokeStyle = C.goldD; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-11, 0); ctx.lineTo(-3, 10); ctx.lineTo(13, -12); ctx.stroke(); ctx.restore();
+  }
+  if (cross > 0) { const [cx, cy] = cell(Math.max(0, Math.floor(ticks) - 1)); ctx.save(); ctx.translate(cx, cy); ctx.scale(lerp(2.4, 1, eo(clamp(cross))), lerp(2.4, 1, eo(clamp(cross)))); ctx.strokeStyle = C.red; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-34, -40); ctx.lineTo(34, 40); ctx.moveTo(34, -40); ctx.lineTo(-34, 40); ctx.stroke(); ctx.restore(); }
+  ctx.restore();
+}
+// paper(x, y, s, rot, a): one loose notebook sheet (lines, no text) for scattering papers.
+export function paper(x, y, s = 1, rot = 0, a = 1) { ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#F7F3EA'; rr(-70, -90, 140, 180, 6); ctx.fill(); ctx.fillStyle = '#C9D3E8'; for (let i = 0; i < 6; i++) ctx.fillRect(-50, -60 + i * 24, i % 2 ? 70 : 100, 6); ctx.fillStyle = '#E6A0A0'; ctx.fillRect(-56, -90, 3, 180); ctx.restore(); }
+// tapasAura(x, y, r, t, {a, shatter, seed}): the glow of tapas around a seated rishi: gold rings + rays; shatter 0..1 breaks it into
+// shards of light that fall and fade (tapas lost in a moment). Draw BEFORE the figure.
+export function tapasAura(x, y, r, t = 0, { a = 1, shatter = 0, seed = 2 } = {}) {
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  if (shatter < 0.02) {
+    glow(x, y, r * 1.4, C.flame, 0.22, 6);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(t * 0.1); for (let i = 0; i < 36; i++) { const an = i / 36 * TAU; ctx.globalAlpha = a * 0.38; line([[Math.cos(an) * r * 0.78, Math.sin(an) * r * 0.78], [Math.cos(an) * r * (0.95 + (i % 2) * 0.12), Math.sin(an) * r * (0.95 + (i % 2) * 0.12)]], '#FFE7A0', 7); } ctx.restore();
+    ctx.globalAlpha = a * 0.6; ctx.strokeStyle = C.gold; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(x, y, r * 0.72, 0, TAU); ctx.stroke();
+  } else {
+    const k = clamp(shatter);
+    glow(x, y, r * 1.4 * (1 - k), C.flame, 0.22 * (1 - k), 5);
+    for (let i = 0; i < 26; i++) {
+      const an = i / 26 * TAU + rnd(i + seed) * 0.2, rad = r * (0.72 + rnd(i * 2 + seed) * 0.3) + k * 120 * rnd(i * 4 + seed);
+      const sx = x + Math.cos(an) * rad, sy = y + Math.sin(an) * rad + k * k * (500 + rnd(i * 7 + seed) * 600);
+      ctx.save(); ctx.globalAlpha = a * (1 - k) * 0.9; ctx.translate(sx, sy); ctx.rotate(an + k * (rnd(i) - 0.5) * 8);
+      ctx.fillStyle = i % 3 ? C.gold : '#FFE7A0'; ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(0, -8); ctx.lineTo(22, 2); ctx.lineTo(2, 9); ctx.fill(); ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+// morningPark(t, fy, {sun}): an early-morning city park: dawn sky bands, low sun, soft trees, railing, walking path. Figures' feet ~fy+120.
+export function morningPark(t, fy = 1080, { sun = 1 } = {}) {
+  ['#5A4A7A', '#8A5C82', '#C9787A', '#EBA07A', '#F4C58A', '#F8DDA6'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(-300, -300 + i * 170 + (i ? 200 : 0), W + 600, 2400); });
+  glow(760, 760, 420, '#FFE7A0', 0.22 * sun); circle(760, 770, 110, '#FFE7B0');
+  ctx.fillStyle = '#7A6A8E'; for (const [bx, bw, bh] of [[-60, 140, 260], [110, 120, 340], [260, 160, 220], [880, 130, 300], [1020, 150, 240]]) ctx.fillRect(bx, fy - 120 - bh, bw, bh);   // far buildings
+  for (const [tx, th] of [[60, 420], [300, 360], [900, 400], [1060, 330]]) tree(tx, fy - 60, th, '#4E7A5A', t);
+  ctx.fillStyle = '#6E9A6A'; ctx.fillRect(-300, fy - 80, W + 600, H);
+  ctx.strokeStyle = '#3E4A4E'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-300, fy - 150); ctx.lineTo(W + 300, fy - 150); ctx.stroke(); for (let i = -6; i < 30; i++) line([[i * 46, fy - 150], [i * 46, fy - 80]], '#3E4A4E', 5);
+  ctx.fillStyle = '#D9C3A0'; ctx.beginPath(); ctx.moveTo(-300, fy + 60); ctx.quadraticCurveTo(540, fy - 20, W + 300, fy + 60); ctx.lineTo(W + 300, fy + 260); ctx.quadraticCurveTo(540, fy + 180, -300, fy + 260); ctx.fill();
+}

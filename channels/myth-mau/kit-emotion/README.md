@@ -190,3 +190,13 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: Ganesha with hands 'hold' + a prop reads as crossed arms; use 'fold'. A desk lamp must not cross the standing figure (desk x ≥ figure x + 470).
 - Lesson: 'इंतज़ार करता रहा?', 'उनकी परिक्रमा की', 'जो माता-पिता की', 'फिर हाथ जोड़कर बोले', 'हमारी दुनिया बसी है', 'आज भी आप ही हैं' wrap at 128 px: keep long words in 1-2 word chunks.
 - Lesson: 149 Hindi words at hm_omega x1.08 with lead 0.3 / gap 0.16 / outro 0.7 = 58.9 s (163 words ran 64.6 s).
+
+## Added 2026-12-23 (Vishwamitra run)
+- hero(): new options jata (round coiled rishi bun with a rudraksha band; never pointed), mala (rudraksha mala on a bare chest), tripundra (three ash lines + red bindu instead of the red tilak). Rishi preset: {epic, jata, mala, tripundra, longHair, beard, hairC = beard colour, saffron dhoti, cloth '#F6C774'}; grey the beard across shots (lerp '#2A1C18' → '#B8B0A6') to show ages of tapas.
+- wallCalendar(x,y,s,ticks,{cross,fall,t}): month grid with gold ticks, one big red cross, ticks dropping away (no digits). paper(x,y,s,rot,a): loose notebook sheet for scattering.
+- tapasAura(x,y,r,t,{a,shatter}): glow + rays of tapas behind a seated rishi; shatter 0..1 breaks it into falling gold shards (tapas lost in a moment). Also works faintly behind a modern figure ("a Vishwamitra in all of us").
+- morningPark(t, fy): dawn city park (railing, trees, walking path); walkers' feet ~fy-440 at s 0.78 (hero y 640).
+- Cast presets: King Vishwamitra {epic, crown, moustache, beard '#2A1C18', maroon dhoti, gold cloth}; Vasishtha = sage({robe '#F6F1E4', robeD '#D8CDB2'}); Rambha = woman({crown, unmarried, saree '#C2557A', blouse gold}); a curse shown as her turning grey via ctx.filter grayscale + brightness 0.72, no harm shown.
+- Lesson: poleSky's bright pole star at cx 540 sits right on a centred figure's head (reads as a halo-star); put it at cx 860, cy 220. Draw snow() before a close figure.
+- Lesson: 'फिर टहलने निकलते', 'अपनी गलती मानी', 'आपने कितनी बार', 'फिर शुरुआत की?' wrap at 128 px: keep these to 1-2 words per chunk.
+- Lesson: 157 Hindi words at hm_omega x1.08 with lead 0.3 / gap 0.17 / outro 0.7 = 58.4 s (192 words ran 69.6 s). A line under 0.8 s ("और प्रण लिया,") shares a shot with the next line.
