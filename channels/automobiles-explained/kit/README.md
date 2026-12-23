@@ -182,3 +182,12 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: a pill at y 1150 duplicating the caption word ("ON PURPOSE") collides with the caption after the push-in: drop it and put a check next to the top pill instead.
 - Lesson: show a tapered kW on the charger screen once the battery is past 80 %, or the picture contradicts the narration.
 - Lesson: bolts placed at y 260 near x 840 land on summerStreet's sun; keep decorations below y 450 on sunny scenes.
+
+## Added 2026-12-23 (Your Car Hangs on a Tiny Pin in Park)
+- V.selector(x,y,s,{at,lit,hl,red,shake}) automatic P R N D selector, top view (~420x760): at 0..3 slides the knob (P top), lit = yellow letter, red = stuck knob. Returns {knob, letter(i)}.
+- V.pawlX(x,y,s,t,{rot,drop,load,ratchet,hl,wheel}) x-ray parking pawl: notched parking gear on the output shaft to a wheel, pawl on a spring-loaded pivot above; a notch sits at the top when rot = 0 mod PI/6, drop 1 = pawl tooth in the notch, load = red strain arrows + red gear, ratchet = pawl bouncing on spinning teeth with sparks; hl 'pawl'|'gear'|'notch'. Best at s 0.9, x 430, y 800. Returns {tip,gear,pivot,wheel,notch,arm}.
+- V.autoPedals(x,y,s,[brake,gas],hl,labels) two-pedal automatic footwell (wide BRAKE + GAS); pair with V.shoe.
+- V.inset(x,y,r,a,fn) round x-ray inset window (navy disc, cyan rim) over any scene; fn draws inside, clipped. Good for "what's happening inside" over a real-world shot.
+- Lesson: a red X over a word pill ("BRAKES") hides the word: put a small X (scale ~0.17) just right of the pill instead.
+- Lesson: an inset or tag timed on the last word of a line ("pin") shows for < 0.6 s; time it on an early word of the clause ("that", "metal").
+- Lesson: an x-ray car on a slope with road py 1150 sits in the caption zone; use py ~1010 and inset at y ~360.

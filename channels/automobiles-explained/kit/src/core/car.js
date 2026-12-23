@@ -2542,3 +2542,115 @@ export function miniCar(x, y, s, col = EV.car) {
   circle(-25, -10, 10, CC.tire); circle(25, -10, 10, CC.tire);
   ctx.restore();
 }
+
+// ═════════════ AUTOMATIC PARK (added for "Your Car Hangs on a Tiny Pin in Park") ═════════════
+/** automatic gear selector, top view (~420 x 760 at s 1, origin = centre). at = knob position 0..3 (P R N D, P at the top;
+ *  fractions slide between), lit = index of the yellow letter (-1 none), hl 0..1 yellow ring on the knob, red 0..1 tints knob red (stuck). */
+export const PRND = ['P', 'R', 'N', 'D'];
+export function selector(x, y, s, o = {}) {
+  const at = clamp(o.at ?? 0, 0, 3), lit = o.lit ?? Math.round(at), Y = (i) => -255 + i * 170;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-210, -380, 420, 760, 60); ctx.fillStyle = '#3A404D'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = '#6E7280'; ctx.stroke();
+  rr(-40, Y(0) - 40, 80, Y(3) - Y(0) + 80, 40); ctx.fillStyle = '#1F232C'; ctx.fill();
+  ctx.font = '900 86px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  PRND.forEach((g, i) => { ctx.fillStyle = i === lit ? C.yellow : '#C9CED8'; ctx.fillText(g, -128, Y(i) + 4); });
+  const ky = lerp(Y(Math.floor(at)), Y(Math.min(3, Math.floor(at) + 1)), at - Math.floor(at));
+  ctx.save(); ctx.translate(o.shake || 0, ky);
+  rr(-70 + 10, -95 + 14, 190, 190, 50); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+  rr(-70, -95, 190, 190, 50); ctx.fillStyle = o.red > 0 ? C.red : '#23262E'; ctx.fill();
+  rr(-46, -72, 70, 144, 30); ctx.fillStyle = o.red > 0 ? C.pinkDark : '#3A404D'; ctx.fill();
+  rr(40, -40, 54, 80, 18); ctx.fillStyle = '#8E939E'; ctx.fill();
+  if (o.hl > 0) { ctx.globalAlpha = clamp(o.hl); ctx.beginPath(); ctx.arc(25, 0, 140, 0, TAU); ctx.lineWidth = 12; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+  ctx.restore();
+  ctx.restore();
+  return { knob: [x + 25 * s, y + ky * s], letter: (i) => [x - 128 * s, y + Y(i) * s] };
+}
+
+/** x-ray parking pawl: notched parking gear on the output shaft (to a wheel at the right) + pawl on a pivot above it.
+ *  ~1000 x 700 at s 1 (pivot at local -330,-330; gear centre 0,0 r 230; wheel at +440). o = {
+ *  rot gear angle (rad; a notch sits at the top when rot = 0 mod PI/6), drop 0..1 pawl into the notch, load 0..1 red strain + arrows,
+ *  ratchet 0..1 pawl bounces on spinning teeth with red sparks, hl 'pawl'|'gear'|'notch', wheel (true) draws the shaft + wheel }.
+ *  Returns {tip, gear, pivot, wheel, notch} screen points. */
+export function pawlX(x, y, s, t, o = {}) {
+  const n = 12, pitch = TAU / n, R = 230, r0 = 185, half = 0.14, rot = o.rot || 0, load = clamp(o.load || 0), rat = clamp(o.ratchet || 0), hl = o.hl;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // casing outline
+  ctx.save(); ctx.setLineDash([26, 20]); rr(-470, -470, 760, 760, 60); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(79,209,232,0.55)'; ctx.stroke(); ctx.restore();
+  // shaft + wheel
+  if (o.wheel !== false) {
+    rr(-60, -32, 560, 64, 16); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.cyan; ctx.stroke();
+    ctx.beginPath(); ctx.arc(520, 0, 150, 0, TAU); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 12; ctx.strokeStyle = C.cyan; ctx.stroke();
+    ctx.beginPath(); ctx.arc(520, 0, 92, 0, TAU); ctx.lineWidth = 7; ctx.stroke();
+    for (let k = 0; k < 5; k++) { const a = rot + k * TAU / 5; line([[520, 0], [520 + Math.cos(a) * 92, Math.sin(a) * 92]], C.cyan, 8); }
+    circle(520, 0, 22, C.cyan);
+  }
+  // gear with notches
+  ctx.beginPath();
+  for (let k = 0; k < n; k++) {
+    const c = -Math.PI / 2 + rot + k * pitch;
+    ctx.arc(0, 0, R, c + half, c + pitch - half);
+    ctx.arc(0, 0, r0, c + pitch - half + 0.02, c + pitch + half - 0.02);
+  }
+  ctx.closePath(); ctx.fillStyle = C.xnavy; ctx.fill();
+  if (load > 0) { ctx.save(); ctx.globalAlpha = 0.5 * load; ctx.fillStyle = C.red; ctx.fill(); ctx.restore(); }
+  ctx.lineWidth = hl === 'gear' ? 13 : 9; ctx.strokeStyle = hl === 'gear' ? C.yellow : C.cyan; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, 110, 0, TAU); ctx.lineWidth = 6; ctx.strokeStyle = C.cyan; ctx.stroke();
+  for (let k = 0; k < 6; k++) { const a = rot + k * TAU / 6; circle(Math.cos(a) * 75, Math.sin(a) * 75, 12, C.cyan); }
+  circle(0, 0, 34, C.cyan);
+  // pawl: pivot (-330,-330), arm along +x, tooth hanging at x 330
+  const bounce = rat > 0 ? Math.abs(Math.sin(t * 26)) * rat : 0;
+  const th = lerp(-0.15, 0.12, clamp(o.drop || 0)) - bounce * 0.2 + (rat > 0 ? 0.06 * rat : 0);
+  const pc = hl === 'pawl' ? C.yellow : (load > 0.5 || rat > 0.5) ? C.red : C.cyan;
+  ctx.save(); ctx.translate(-330, -330); ctx.rotate(th);
+  if (o.shake) ctx.translate(o.shake, 0);
+  ctx.beginPath(); ctx.moveTo(-40, -36); ctx.lineTo(362, -36); ctx.lineTo(362, 30); ctx.lineTo(362, 100); ctx.lineTo(318, 100); ctx.lineTo(318, 30); ctx.lineTo(-40, 30); ctx.closePath();
+  ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = pc; ctx.stroke();
+  if (hl === 'pawl') { ctx.globalAlpha = 0.35; ctx.fillStyle = C.yellow; ctx.fill(); ctx.globalAlpha = 1; }
+  ctx.restore();
+  circle(-330, -330, 30, C.xnavy); ctx.beginPath(); ctx.arc(-330, -330, 30, 0, TAU); ctx.lineWidth = 8; ctx.strokeStyle = C.cyan; ctx.stroke(); circle(-330, -330, 10, C.cyan);
+  // return spring from the casing to the arm
+  ctx.strokeStyle = C.cyan; ctx.lineWidth = 6; ctx.beginPath();
+  const ax = -330 + 160 * Math.cos(th) + 36 * Math.sin(th), ay = -330 + 160 * Math.sin(th) - 36 * Math.cos(th);
+  for (let i = 0; i <= 10; i++) { const yy = lerp(-470, ay, i / 10); ctx.lineTo(ax + (i % 2 ? -16 : 16) * (i > 0 && i < 10 ? 1 : 0), yy); } ctx.stroke();
+  if (hl === 'notch') { ctx.beginPath(); ctx.arc(0, -R + 10, 70, 0, TAU); ctx.lineWidth = 10; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+  // strain: red arrows along the rim, pushing the notch against the pawl
+  if (load > 0) { ctx.save(); ctx.globalAlpha = load;
+    for (const a0 of [0.35, 0.9]) { const a = -Math.PI / 2 + a0 + Math.sin(t * 9) * 0.03, rr2 = R + 70;
+      ctx.save(); ctx.translate(Math.cos(a) * rr2, Math.sin(a) * rr2); ctx.rotate(a - Math.PI / 2);
+      ctx.beginPath(); ctx.moveTo(-60, -14); ctx.lineTo(10, -14); ctx.lineTo(10, -40); ctx.lineTo(60, 0); ctx.lineTo(10, 40); ctx.lineTo(10, 14); ctx.lineTo(-60, 14); ctx.closePath(); ctx.fillStyle = C.red; ctx.fill(); ctx.restore(); }
+    ctx.restore(); }
+  // sparks when ratcheting
+  if (rat > 0) { ctx.save(); for (let i = 0; i < 10; i++) { const ph = (t * 2.4 + rnd(i)) % 1; ctx.globalAlpha = rat * (1 - ph);
+    circle(-10 + (rnd(i + 3) - 0.3) * 220 * ph, -R - 10 - ph * 120 * rnd(i + 5), 7 + rnd(i) * 5, rnd(i + 1) > 0.5 ? C.yellow : C.red); } ctx.restore(); }
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  const tipL = [-330 + 340 * Math.cos(th) - 100 * Math.sin(th), -330 + 340 * Math.sin(th) + 100 * Math.cos(th)];
+  return { tip: P(tipL[0], tipL[1]), gear: P(160, 160), pivot: P(-330, -330), wheel: P(520, -150), notch: P(0, -R), arm: P(-150, -360) };
+}
+
+/** automatic footwell pedals, front view (two pedals: wide BRAKE left, GAS right). press = [brake, gas], hl = 0|1, labels */
+export function autoPedals(x, y, s, press = [0, 0], hl = -1, labels = true) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const P = [[-150, 300, 140, 'BRAKE'], [190, 120, 230, 'GAS']];
+  P.forEach(([px, w, h, lab], i) => {
+    const p = clamp(press[i] || 0), py = p * 140, sq = 1 - p * 0.1;
+    line([[px, -420], [px, py - 40]], '#6E7280', 26);
+    ctx.save(); ctx.translate(px, py); ctx.scale(sq, sq);
+    rr(-w / 2, -60, w, h, 22); ctx.fillStyle = '#3A404D'; ctx.fill();
+    if (hl === i) { ctx.lineWidth = 12; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+    for (let k = 0; k < Math.floor(h / 34) - 1; k++) { rr(-w / 2 + 22, -36 + k * 32, w - 44, 12, 6); ctx.fillStyle = '#23262E'; ctx.fill(); }
+    ctx.restore();
+    if (labels) { ctx.font = '900 46px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = hl === i ? C.yellow : C.white; ctx.fillText(lab, px, 330); }
+  });
+  ctx.restore();
+}
+
+/** round x-ray inset window (navy disc, cyan rim) at (x, y) radius r; fn() draws inside it, clipped. a = alpha/scale-in */
+export function inset(x, y, r, a, fn) {
+  if (a <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(a, a); ctx.translate(-x, -y);
+  circle(x + 10, y + 14, r + 14, 'rgba(0,0,0,0.3)'); circle(x, y, r + 14, C.ink);
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.clip(); fillAll(C.navy); fn(); ctx.restore();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.lineWidth = 10; ctx.strokeStyle = C.cyan; ctx.stroke();
+  ctx.restore();
+}

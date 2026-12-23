@@ -14,3 +14,4 @@
 - 2026-12-20 | Why the rear seatbelt matters as much as the front one | Driving tips & safety | Your Back Seatbelt Saves the Driver Too #shorts | https://www.youtube.com/shorts/AEMAm0VdQvw | tags 7, hashtags 6
 - 2026-12-21 | Why you shouldn't top up fuel after the pump clicks off | Maintenance | Never Fill Past the First Click #shorts | https://www.youtube.com/shorts/PSKX4SnSH8w | tags 5, hashtags 7
 - 2026-12-22 | Does fast charging damage an EV battery? | EV & hybrid | Fast Charging Won't Kill Your EV Battery #shorts | https://www.youtube.com/shorts/qqUMxB8_Mo0 | tags 6, hashtags 5
+- 2026-12-23 | What 'P' in an automatic really does (the parking pawl) | How car parts work | Your Car Hangs on a Tiny Pin in Park #shorts | https://www.youtube.com/shorts/bLGfd8zSrnU | tags 7, hashtags 6
