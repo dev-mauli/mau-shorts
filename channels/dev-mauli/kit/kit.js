@@ -1550,3 +1550,77 @@ export function stamp(x, y, text, color = D.pink, o = {}) {
   ctx.restore();
   ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(o.rot ?? -0.12); ctx.scale(sc, sc); mono(text, 0, 3, size, color, 'center', 700); ctx.restore();
 }
+
+// ═════════════════════════ DEV MAULI · AI / CONTEXT WINDOW (added 2026-12-23) ═════════════════════════
+/** token chip centred at x,y: mono text in a rounded chip tinted by color. o: size, a, s (scale), ghost (dashed, dim). Returns width */
+export function tokChip(x, y, text, color = D.cyan, o = {}) {
+  const a = o.a ?? 1, size = o.size ?? 44, s = o.s ?? 1, w = monoW(text, size, 700) + 34, h = size * 1.7;
+  if (a <= 0 || s <= 0) return w;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  if (o.ghost) ctx.setLineDash([12, 10]);
+  rr(-w / 2, -h / 2, w, h, 14); ctx.fillStyle = o.ghost ? D.bg2 : color + '26'; ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();
+  ctx.setLineDash([]); mono(text, 0, 2, size, o.ghost ? D.faint : color, 'center', 700); ctx.restore();
+  return w;
+}
+/** widths of a row of token chips (for layout) */
+export const tokW = (text, size = 44) => monoW(text, size, 700) + 34;
+/** one chat message as a row of plain token blocks (x,y top-left, w max width, h height). seed picks the block widths + row length.
+ *  o: len (0..1 of w, default random), color (stroke), fill, a */
+export function tokRow(x, y, w, h, seed, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  const end = x + w * (o.len ?? (0.55 + rnd(seed * 7 + 1) * 0.45)), gap = 8; let cx = x, i = 0;
+  while (cx < end - 24) {
+    let bw = 44 + rnd(seed * 31 + i * 3) * 86; if (cx + bw > end) bw = end - cx;
+    rr(cx, y, bw, h, Math.min(10, h / 3)); ctx.fillStyle = o.fill ?? '#20252f'; ctx.fill(); ctx.strokeStyle = o.color ?? D.border; ctx.lineWidth = 3; ctx.stroke();
+    cx += bw + gap; i++;
+  }
+  ctx.restore();
+}
+/** context-window frame: x,y top-left, w,h. o: color (border), label (tab text above the top-left), show (chars of label typed),
+ *  gauge (0..1 fill, drawn as a vertical bar right of the box; red at >= 0.98), gaugeLabel, a, lw */
+export function ctxBox(x, y, w, h, o = {}) {
+  const a = o.a ?? 1, col = o.color ?? D.cyan; if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  rr(x, y, w, h, 26); ctx.fillStyle = '#121620'; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = o.lw ?? 6; ctx.stroke();
+  if (o.label) {
+    const txt = o.label.slice(0, o.show ?? o.label.length), tw = monoW(o.label, 40, 700) + 50;
+    if (txt.length) { rr(x + 26, y - 64, tw, 64, [16, 16, 0, 0]); ctx.fillStyle = col; ctx.fill(); mono(txt, x + 51, y - 30, 40, D.bg, 'left', 700); }
+  }
+  if (o.gauge != null) {
+    const gx = x + w + 28, gw = 34, f = clamp(o.gauge), full = f >= 0.98;
+    rr(gx, y, gw, h, 17); ctx.fillStyle = D.bg2; ctx.fill(); ctx.strokeStyle = D.border; ctx.lineWidth = 3; ctx.stroke();
+    if (f > 0) { rr(gx + 5, y + h - 5 - (h - 10) * f, gw - 10, (h - 10) * f, 12); ctx.fillStyle = full ? D.red : col; ctx.fill(); }
+  }
+  ctx.restore();
+}
+/** chart of accuracy by position: x,y top-left of the plot area, w,h. vals 0..1 per position. o: p (draw-in 0..1), color(i) per point,
+ *  a, yLabel, xFirst, xLast labels. Returns {px(i), py(i)} */
+export function posCurve(x, y, w, h, vals, o = {}) {
+  const a = o.a ?? 1, n = vals.length, px = (i) => x + (i / (n - 1)) * w, py = (i) => y + h - vals[i] * h;
+  if (a <= 0) return { px, py };
+  ctx.save(); ctx.globalAlpha *= a;
+  line([[x, y - 20], [x, y + h + 10], [x + w + 20, y + h + 10]], D.faint, 4);
+  if (o.yLabel) { ctx.save(); ctx.translate(x - 40, y + h / 2); ctx.rotate(-Math.PI / 2); mono(o.yLabel, 0, 0, 34, D.dim, 'center', 700); ctx.restore(); }
+  const p = o.p ?? 1, upto = p * (n - 1);
+  ctx.strokeStyle = D.cyan; ctx.lineWidth = 7; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  for (let i = 0; i < n - 1 && i < upto; i++) {
+    const f = clamp(upto - i); ctx.strokeStyle = o.color ? o.color(i + 0.5) : D.cyan;
+    ctx.beginPath(); ctx.moveTo(px(i), py(i)); ctx.lineTo(lerp(px(i), px(i + 1), f), lerp(py(i), py(i + 1), f)); ctx.stroke();
+  }
+  for (let i = 0; i < n; i++) if (i <= upto + 0.01) { const c = o.color ? o.color(i) : D.cyan; circle(px(i), py(i), 11, D.bg); ctx.beginPath(); ctx.arc(px(i), py(i), 11, 0, TAU); ctx.strokeStyle = c; ctx.lineWidth = 5; ctx.stroke(); }
+  ctx.restore();
+  return { px, py };
+}
+/** small document tile (centre x,y; s scale; 1 = 110x140). o: state 'n' | 'answer' (amber + key) | 'dim', a, num (label under) */
+export function docTile(x, y, s = 1, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return; const st = o.state ?? 'n', w = 110 * s, h = 140 * s;
+  const col = st === 'answer' ? D.amber : st === 'dim' ? D.faint : D.dim;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y);
+  ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(w / 2 - 28 * s, -h / 2); ctx.lineTo(w / 2, -h / 2 + 28 * s); ctx.lineTo(w / 2, h / 2); ctx.lineTo(-w / 2, h / 2); ctx.closePath();
+  ctx.fillStyle = st === 'answer' ? D.amberBg : D.card; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.stroke();
+  if (st === 'answer') keyGlyph(0, 6 * s, 0.9 * s, D.amber, 0, 1);
+  else for (let k = 0; k < 4; k++) line([[-w / 2 + 18 * s, -h / 2 + (40 + k * 24) * s], [w / 2 - (18 + (k % 2) * 22) * s, -h / 2 + (40 + k * 24) * s]], D.faint, 4 * s);
+  ctx.restore();
+  if (o.num != null) mono(String(o.num), x, y + h / 2 + 30 * s, 30 * s, st === 'answer' ? D.amber : D.dim, 'center', 700, a);
+}
