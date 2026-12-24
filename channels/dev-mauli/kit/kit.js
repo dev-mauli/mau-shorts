@@ -415,7 +415,7 @@ export function pointer(x, y, label, color, a = 1, size = 46) {
 }
 
 // tiny Java/C-ish highlighter: keywords, numbers, comments
-const KW = new Set(['FROM', 'RUN', 'COPY', 'WORKDIR', 'AS', 'GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float', 'LIKE', 'volatile', 'ref', 'POST', 'await', 'async', 'function', 'try', 'catch', 'in', 'print', 'JOIN', 'INNER', 'of']);
+const KW = new Set(['FROM', 'RUN', 'COPY', 'WORKDIR', 'AS', 'GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float', 'LIKE', 'volatile', 'ref', 'POST', 'await', 'async', 'function', 'try', 'catch', 'in', 'print', 'JOIN', 'INNER', 'of', 'NOT', 'EXISTS', 'IS', 'NULL', 'IN']);
 function tokens(s) { return s.match(/\/\/.*$|--(?=\s|$).*$|"[^"]*"|'[^']*'|\d[\d_,]*|[A-Za-z_]\w*|\s+|./g) || []; }
 /** code card: lines (<= 6, short), hl = highlighted line index, hlColor, title. size = font px (>= 40 keeps it phone-readable) */
 export function codeCard(x, y, w, lines, o = {}) {
@@ -1623,4 +1623,40 @@ export function docTile(x, y, s = 1, o = {}) {
   else for (let k = 0; k < 4; k++) line([[-w / 2 + 18 * s, -h / 2 + (40 + k * 24) * s], [w / 2 - (18 + (k % 2) * 22) * s, -h / 2 + (40 + k * 24) * s]], D.faint, 4 * s);
   ctx.restore();
   if (o.num != null) mono(String(o.num), x, y + h / 2 + 30 * s, 30 * s, st === 'answer' ? D.amber : D.dim, 'center', 700, a);
+}
+
+// ═════════════════════════ DEV MAULI · SQL NULL / THREE-VALUED LOGIC (added 2026-12-24) ═════════════════════════
+/** truth value chip centred at x,y: 'TRUE' green · 'FALSE' pink · 'UNKNOWN' amber · 'NULL' dim dashed.
+ *  o: size, a, s (scale), x (draw a red-ish strike X over it, 0..1), w (fixed width). Returns width */
+export function truthChip(x, y, val, o = {}) {
+  const a = o.a ?? 1, s = o.s ?? 1, size = o.size ?? 48; if (a <= 0 || s <= 0) return 0;
+  const map = { TRUE: [D.greenBg, D.green], FALSE: [D.pinkBg, D.pink], UNKNOWN: [D.amberBg, D.amber], NULL: [D.bg2, D.dim] };
+  const [f, c] = map[val] || [D.card, D.text];
+  const w = o.w ?? monoW(val, size, 700) + 64, h = size * 1.8;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  if (val === 'NULL') ctx.setLineDash([14, 10]);
+  rr(-w / 2, -h / 2, w, h, 18); ctx.fillStyle = f; ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 5; ctx.stroke(); ctx.setLineDash([]);
+  mono(val, 0, 3, size, c, 'center', 700);
+  if (o.x) { ctx.globalAlpha *= clamp(o.x); line([[-w / 2 - 10, -h / 2 - 6], [w / 2 + 10, h / 2 + 6]], D.red, 12); line([[w / 2 + 10, -h / 2 - 6], [-w / 2 - 10, h / 2 + 6]], D.red, 12); }
+  ctx.restore(); return w;
+}
+/** NULL value box: dashed outline square with a faint '?' and NULL label under it. x,y centre, size = side */
+export function nullBox(x, y, size = 220, o = {}) {
+  const a = o.a ?? 1, s = o.s ?? 1, c = o.color ?? D.dim; if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y + (o.dy ?? 0)); ctx.scale(s, s);
+  rr(-size / 2, -size / 2, size, size, size * 0.12); ctx.fillStyle = D.bg2; ctx.fill();
+  ctx.setLineDash([18, 12]); ctx.lineDashOffset = -(o.t ?? 0) * 30; ctx.strokeStyle = c; ctx.lineWidth = 6; ctx.stroke(); ctx.setLineDash([]);
+  mono(o.mark ?? '?', 0, 6, size * 0.5, o.markColor ?? D.faint, 'center', 700, o.markA ?? 1);
+  if (o.label !== false) mono(o.label ?? 'NULL', 0, size / 2 + 50, 44, c, 'center', 700);
+  ctx.restore();
+}
+/** WHERE gate: a vertical card on x with a mono title; rows enter from the left. open = green door strip. x,y = centre */
+export function whereGate(x, y, h = 520, o = {}) {
+  const a = o.a ?? 1, w = o.w ?? 190; if (a <= 0) return;
+  card(x - w / 2, y - h / 2, w, h, { a, stroke: o.stroke ?? D.cyan, lw: 5 });
+  ctx.save(); ctx.globalAlpha *= a;
+  mono(o.label ?? 'WHERE', x, y - h / 2 - 44, 46, D.kw, 'center', 700);
+  ctx.fillStyle = D.green; ctx.fillRect(x - 6, y - h / 2 + 30, 12, h - 60); ctx.globalAlpha *= 0.25; ctx.fillRect(x - w / 2 + 16, y - h / 2 + 30, w - 32, h - 60);
+  ctx.restore();
+  mono('only', x, y + h / 2 + 40, 34, D.dim, 'center', 400, a); mono('TRUE', x, y + h / 2 + 82, 40, D.green, 'center', 700, a);
 }
