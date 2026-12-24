@@ -191,3 +191,15 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: a red X over a word pill ("BRAKES") hides the word: put a small X (scale ~0.17) just right of the pill instead.
 - Lesson: an inset or tag timed on the last word of a line ("pin") shows for < 0.6 s; time it on an early word of the clause ("that", "metal").
 - Lesson: an x-ray car on a slope with road py 1150 sits in the caption zone; use py ~1010 and inset at y ~360.
+
+## Added 2026-12-24 (Red Dashboard Light Means Stop Now)
+- V.LAMP palette (red, amber, green, blue, off, tile, rim) · V.lampTile(x,y,s,col,on,icon,hl) generic 360x260 dashboard lamp tile (same look as absLamp), icon(col) draws at the origin, hl = yellow ring.
+- V.oilLamp / V.tempLamp(x,y,s,on,hl) red oil-pressure (oil can) and coolant-temperature (thermometer in waves) lamps · V.iconOil / V.iconTemp / V.engineIcon(col) the bare symbols.
+- V.cluster(t,{speed,rpm,on:{low,high,engine,oil,temp},hl}) full-frame instrument cluster: speedo + rev counter + a strip of 5 lamps at y 1040; returns lamp centres.
+- V.trafficLight(x,y,s,{r,a,g}) traffic signal (~240x700, pole below) · V.lampLegend(x,y,s,k,hl) INFO / CHECK SOON / STOP SAFELY colour card (k = rows shown).
+- V.filmMacro now takes o.col / o.hi (e.g. V.CC.oil, V.CC.oilHi) for an oil film instead of yellow fuel.
+- Lesson: cluster with cam pushed to x 730 cuts the speedo off on the left; use cam [600, 900-960], zoom <= 0.1.
+- Lesson: the cluster rev needle at rpm 0.25-0.3 lies on the "2" label: use 0.37.
+- Lesson: coolingX at s 0.95 clips its engine at the left edge after the punch-in; use s 0.84.
+- Lesson: a traffic light that lights all three lamps reads wrong; light one at a time.
+- Lesson: manualBook next to V.ignition at x 360 s 0.95 needs x >= 820, y 840 or it covers START.

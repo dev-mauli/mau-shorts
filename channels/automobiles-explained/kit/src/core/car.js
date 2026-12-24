@@ -1833,8 +1833,8 @@ export function filmMacro(t, o = {}) {
   for (let k = 0; k < 7; k++) line([[k * 170 - 40, botY + 60], [k * 170 + 60, botY + 260]], 'rgba(79,209,232,0.35)', 6);
   // film between
   const gapTop = topY + 26, gapBot = botY - 26, mid = (gapTop + gapBot) / 2, fh = (gapBot - gapTop + 52) * film;
-  if (film > 0) { ctx.fillStyle = C.yellow; ctx.fillRect(-300, mid - fh / 2, W + 600, fh);
-    for (let k = 0; k < 8; k++) { const q = (t * 0.25 + k / 8) % 1; ctx.save(); ctx.globalAlpha = 0.85; ctx.fillStyle = '#FFF3B0'; rr(lerp(-200, W + 100, q), mid - fh * 0.15, 120, fh * 0.12 + 2, 6); ctx.fill(); ctx.restore(); } }
+  if (film > 0) { ctx.fillStyle = o.col || C.yellow; ctx.fillRect(-300, mid - fh / 2, W + 600, fh);
+    for (let k = 0; k < 8; k++) { const q = (t * 0.25 + k / 8) % 1; ctx.save(); ctx.globalAlpha = 0.85; ctx.fillStyle = o.hi || '#FFF3B0'; rr(lerp(-200, W + 100, q), mid - fh * 0.15, 120, fh * 0.12 + 2, 6); ctx.fill(); ctx.restore(); } }
   if (pet > 0) { ctx.save(); ctx.globalAlpha = pet; for (let k = 0; k < 14; k++) { const q = (t * 0.55 + rnd(k)) % 1, yy = lerp(gapTop + 10, gapBot - 10, rnd(k + 4));
       ctx.fillStyle = '#EAF4F8'; rr(lerp(-300, W + 200, q), yy - 7, 140, 14, 7); ctx.fill(); } ctx.restore(); }
   // top block (slides)
@@ -2652,5 +2652,100 @@ export function inset(x, y, r, a, fn) {
   circle(x + 10, y + 14, r + 14, 'rgba(0,0,0,0.3)'); circle(x, y, r + 14, C.ink);
   ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.clip(); fillAll(C.navy); fn(); ctx.restore();
   ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.lineWidth = 10; ctx.strokeStyle = C.cyan; ctx.stroke();
+  ctx.restore();
+}
+
+
+// ═════════════ WARNING LIGHTS (added for "Red Dashboard Light Means Stop Now") ═════════════
+export const LAMP = { red: C.red, amber: AMBER, green: '#4E9A5D', blue: C.shirt, off: '#4A505C', tile: '#1F232C', rim: '#3A404D' };
+/** generic dashboard lamp tile (~360x260 at s 1, same look as absLamp/engineLamp): col when lit, icon(col) draws at the origin.
+ *  hl 0..1 = yellow ring around the tile */
+export function lampTile(x, y, s, col, on, icon, hl = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); const lit = on > 0.5, c = lit ? col : LAMP.off;
+  if (hl > 0) { ctx.save(); ctx.globalAlpha = clamp(hl); rr(-204, -154, 408, 308, 56); ctx.lineWidth = 18; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore(); }
+  rr(-180, -130, 360, 260, 40); ctx.fillStyle = LAMP.tile; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = lit ? col : LAMP.rim; ctx.stroke();
+  if (lit) { ctx.save(); ctx.globalAlpha = 0.2; rr(-160, -110, 320, 220, 32); ctx.fillStyle = col; ctx.fill(); ctx.restore(); }
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; icon(c);
+  ctx.restore();
+}
+/** oil-can icon (red oil-pressure lamp symbol), ~260 wide, drawn at the origin */
+export function iconOil(col) {
+  ctx.fillStyle = col; ctx.strokeStyle = col;
+  ctx.beginPath(); ctx.moveTo(-96, -16); ctx.lineTo(40, -16); ctx.lineTo(118, -52); ctx.lineTo(126, -40); ctx.lineTo(60, 54); ctx.lineTo(-96, 54); ctx.closePath(); ctx.fill();
+  rr(-62, -42, 52, 22, 6); ctx.fill(); rr(-48, -54, 24, 14, 4); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-96, -6); ctx.lineTo(-138, -30); ctx.lineTo(-138, 18); ctx.lineTo(-96, 40); ctx.lineWidth = 14; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(126, -10); ctx.quadraticCurveTo(140, 12, 126, 22); ctx.quadraticCurveTo(112, 12, 126, -10); ctx.fill();
+  ctx.fillStyle = LAMP.tile; rr(-80, 4, 120, 10, 5); ctx.fill();
+}
+/** coolant-temperature icon (thermometer dipped in waves), drawn at the origin */
+export function iconTemp(col) {
+  ctx.strokeStyle = col; ctx.fillStyle = col;
+  rr(-15, -100, 30, 130, 15); ctx.lineWidth = 12; ctx.stroke(); circle(0, 34, 30, col); rr(-6, -60, 12, 80, 6); ctx.fill();
+  for (let k = 0; k < 3; k++) line([[24, -80 + k * 30], [58, -80 + k * 30]], col, 11);
+  for (const yy of [82, 108]) { ctx.beginPath(); ctx.moveTo(-110, yy); for (let k = 1; k <= 8; k++) ctx.quadraticCurveTo(-110 + (k - 0.5) * 27.5, yy + (k % 2 ? -14 : 14), -110 + k * 27.5, yy); ctx.lineWidth = 11; ctx.stroke(); }
+}
+/** red oil-pressure lamp tile */
+export function oilLamp(x, y, s, on = 0, hl = 0) { lampTile(x, y, s, LAMP.red, on, iconOil, hl); }
+/** red coolant-temperature lamp tile */
+export function tempLamp(x, y, s, on = 0, hl = 0) { lampTile(x, y, s, LAMP.red, on, (c) => { ctx.translate(0, -10); iconTemp(c); }, hl); }
+/** traffic signal (~240 x 700 at s 1, origin = housing centre). lit = { r, a, g } 0..1. Pole goes down from the housing. */
+export function trafficLight(x, y, s, lit = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#3A404D'; ctx.fillRect(-22, 330, 44, 900);
+  rr(-130, -350, 260, 700, 60); ctx.fillStyle = '#23262E'; ctx.fill(); rr(-130, -350, 40, 700, [60, 0, 0, 60]); ctx.fillStyle = '#1A1C22'; ctx.fill();
+  const L = [['r', C.red, '#4A2228', -215], ['a', AMBER, '#4A3A20', 0], ['g', LAMP.green, '#203A28', 215]];
+  for (const [k, on, off, yy] of L) { const v = clamp(lit[k] || 0);
+    rr(-112, yy - 112, 224, 40, [20, 20, 0, 0]); ctx.fillStyle = '#1A1C22'; ctx.fill();
+    circle(0, yy, 88, off);
+    if (v > 0) { ctx.save(); ctx.globalAlpha = 0.28 * v; circle(0, yy, 150, on); ctx.globalAlpha = v; circle(0, yy, 88, on); circle(-26, yy - 26, 22, 'rgba(255,255,255,0.45)'); ctx.restore(); } }
+  ctx.restore();
+}
+/** round instrument dial for the cluster: v 0..1 needle, n = tick count, label under the centre */
+function clDial(x, y, r, v, label, nums) {
+  circle(x, y, r + 14, '#3A404D'); circle(x, y, r, '#151820');
+  const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25;
+  for (let k = 0; k <= 12; k++) { const a = lerp(a0, a1, k / 12), r0 = k % 2 ? r * 0.82 : r * 0.74; line([[x + Math.cos(a) * r0, y + Math.sin(a) * r0], [x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9]], C.white, k % 2 ? 5 : 9); }
+  ctx.fillStyle = '#B8BCC6'; ctx.font = `900 ${Math.round(r * 0.15)}px Inter`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  nums.forEach((n, i) => { const a = lerp(a0, a1, i / (nums.length - 1)); ctx.fillText(n, x + Math.cos(a) * r * 0.56, y + Math.sin(a) * r * 0.56); });
+  ctx.fillStyle = '#6E7280'; ctx.font = `900 ${Math.round(r * 0.13)}px Inter`; ctx.fillText(label, x, y + r * 0.5);
+  const a = lerp(a0, a1, clamp(v)); line([[x - Math.cos(a) * r * 0.12, y - Math.sin(a) * r * 0.12], [x + Math.cos(a) * r * 0.86, y + Math.sin(a) * r * 0.86]], C.white, 12);
+  circle(x, y, r * 0.11, '#3A404D');
+}
+/** full-frame instrument cluster seen by the driver: speedo (left) + rev counter (right) in a dark housing, and a strip of five
+ *  warning lamps below. o = { speed 0..1, rpm 0..1, on: { low, high, engine, oil, temp } 0..1, hl: lamp key (yellow ring), dim 0..1 }.
+ *  Returns lamp centres { low, high, engine, oil, temp } (screen). Keep the strip (y ~1010) above the caption zone. */
+export function cluster(t, o = {}) {
+  fillAll('#2A2F3A');
+  rr(30, 330, 1020, 860, 110); ctx.fillStyle = '#1F232C'; ctx.fill(); rr(30, 330, 1020, 50, [110, 110, 0, 0]); ctx.fillStyle = '#3A404D'; ctx.fill();
+  clDial(300, 680, 220, o.speed ?? 0.35, 'km/h', ['0', '40', '80', '120', '160', '200']);
+  clDial(780, 680, 220, o.rpm ?? 0.25, 'x1000 rpm', ['0', '2', '4', '6', '8']);
+  const on = o.on || {}, sc = 0.4, yy = 1040, X = { low: 160, high: 350, engine: 540, oil: 730, temp: 920 };
+  rr(60, 960, 960, 160, 40); ctx.fillStyle = '#16181E'; ctx.fill();
+  beamIcon(X.low, yy, 0.44, 'low', on.low || 0, o.hl === 'low' ? 1 : 0);
+  beamIcon(X.high, yy, 0.44, 'high', on.high || 0, o.hl === 'high' ? 1 : 0);
+  lampTile(X.engine, yy, sc, AMBER, on.engine || 0, (c) => { ctx.save(); ctx.scale(0.95, 0.95); engineIcon(c); ctx.restore(); }, o.hl === 'engine' ? 1 : 0);
+  oilLamp(X.oil, yy, sc, on.oil || 0, o.hl === 'oil' ? 1 : 0);
+  tempLamp(X.temp, yy, sc, on.temp || 0, o.hl === 'temp' ? 1 : 0);
+  const R = {}; for (const k in X) R[k] = [X[k], yy]; return R;
+}
+/** check-engine outline icon at the origin (same shape as engineLamp) */
+export function engineIcon(col) {
+  ctx.lineWidth = 14; ctx.strokeStyle = col; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath(); [[-80, -44], [-30, -44], [40, -44], [72, -12], [96, -12], [96, -30], [122, -30], [122, 62], [96, 62], [96, 44], [72, 44], [48, 72], [-42, 72], [-80, 36]].forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.stroke();
+  line([[-6, -44], [-6, -80]], col, 14); line([[-46, -84], [34, -84]], col, 14); line([[-84, 0], [-118, 0]], col, 14); line([[-120, -36], [-120, 36]], col, 14);
+}
+/** three-row colour legend card (~900 x 640, origin = centre): green INFO / amber CHECK SOON / red STOP. k = rows shown (0..3), hl = row index ring */
+export function lampLegend(x, y, s, k = 3, hl = -1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-450, -330, 900, 660, 50); ctx.fillStyle = '#1F232C'; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = LAMP.rim; ctx.stroke();
+  const rows = [[LAMP.green, 'INFO', (c) => { ctx.save(); ctx.scale(0.8, 0.8); ctx.translate(-60, 0); ctx.beginPath(); ctx.moveTo(10, -70); ctx.quadraticCurveTo(120, -70, 120, 0); ctx.quadraticCurveTo(120, 70, 10, 70); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); for (let i = 0; i < 4; i++) line([[-14, -54 + i * 36], [-104, -32 + i * 36]], c, 16); ctx.restore(); }],
+    [AMBER, 'CHECK SOON', (c) => { ctx.save(); ctx.scale(0.75, 0.75); engineIcon(c); ctx.restore(); }],
+    [C.red, 'STOP SAFELY', (c) => { ctx.save(); ctx.scale(0.8, 0.8); iconOil(c); ctx.restore(); }]];
+  rows.forEach(([col, word, ic], i) => { const a = clamp(k - i); if (a <= 0) return; const yy = -205 + i * 205;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(-260, yy);
+    rr(-130, -80, 260, 160, 30); ctx.fillStyle = '#151820'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = col; ctx.stroke(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ic(col);
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = col; ctx.font = '900 70px Inter'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(word, -90, yy + 4); ctx.restore();
+    if (hl === i) { rr(-430, yy - 95, 860, 190, 40); ctx.lineWidth = 14; ctx.strokeStyle = C.yellow; ctx.stroke(); } });
   ctx.restore();
 }
