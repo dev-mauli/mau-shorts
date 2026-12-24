@@ -2266,3 +2266,88 @@ export function morningPark(t, fy = 1080, { sun = 1 } = {}) {
   ctx.strokeStyle = '#3E4A4E'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-300, fy - 150); ctx.lineTo(W + 300, fy - 150); ctx.stroke(); for (let i = -6; i < 30; i++) line([[i * 46, fy - 150], [i * 46, fy - 80]], '#3E4A4E', 5);
   ctx.fillStyle = '#D9C3A0'; ctx.beginPath(); ctx.moveTo(-300, fy + 60); ctx.quadraticCurveTo(540, fy - 20, W + 300, fy + 60); ctx.lineTo(W + 300, fy + 260); ctx.quadraticCurveTo(540, fy + 180, -300, fy + 260); ctx.fill();
 }
+
+// ── Added 2026-12-24 (Draupadi's akshaya patra run) ─────────────────────────────
+// akshayaPatra: the sun-given copper vessel (Vana Parva). origin = base centre; s 1 ≈ 300 px wide, 190 px tall.
+// full 0..1 heaps rice + saag above the rim (with steam); grain 0..1 shows ONE rice grain + a saag bit on the rim (glint);
+// sun = gold sun emblem on the belly; glowA soft golden aura; tilt radians.
+export function akshayaPatra(x, y, s = 1, t = 0, { full = 0, grain = 0, sun = 1, glowA = 0, tilt = 0, a = 1 } = {}) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(s, s);
+  if (glowA) glow(0, -110, 330, C.flame, glowA);
+  ell(0, 6, 140, 22, 'rgba(0,0,0,0.22)');
+  ctx.fillStyle = '#8E4A2A'; ctx.beginPath(); ctx.moveTo(-118, -150); ctx.quadraticCurveTo(-190, -60, -110, -4); ctx.quadraticCurveTo(0, 18, 110, -4); ctx.quadraticCurveTo(190, -60, 118, -150); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#B5653A'; ctx.beginPath(); ctx.moveTo(-108, -150); ctx.quadraticCurveTo(-170, -64, -100, -14); ctx.quadraticCurveTo(-10, 4, 60, -10); ctx.quadraticCurveTo(140, -60, 100, -150); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#D9874F'; ctx.beginPath(); ctx.ellipse(-80, -92, 22, 44, 0.25, 0, TAU); ctx.fill();
+  ctx.fillStyle = C.gold; ctx.fillRect(-150, -66, 300, 10); ctx.fillStyle = C.goldD; ctx.fillRect(-150, -56, 300, 4);
+  if (sun) { ctx.save(); ctx.globalAlpha *= sun; ctx.translate(30, -104); ctx.fillStyle = C.gold; for (let i = 0; i < 12; i++) { ctx.rotate(TAU / 12); ctx.beginPath(); ctx.moveTo(-6, -22); ctx.lineTo(0, -36); ctx.lineTo(6, -22); ctx.fill(); } circle(0, 0, 22, C.gold); circle(0, 0, 13, C.saffron); ctx.restore(); }
+  // rim + mouth
+  ell(0, -152, 128, 26, C.goldD); ell(0, -156, 122, 22, C.gold); ell(0, -154, 102, 15, '#4A2414');
+  if (full > 0) {
+    ctx.save(); ctx.globalAlpha *= clamp(full * 1.5); const hgt = 70 * full;
+    ctx.fillStyle = '#F6EBD2'; ctx.beginPath(); ctx.moveTo(-104, -156); ctx.quadraticCurveTo(-70, -156 - hgt * 1.2, 0, -156 - hgt * 1.3); ctx.quadraticCurveTo(70, -156 - hgt * 1.2, 104, -156); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#FFF8E8'; ell(-30, -156 - hgt * 0.95, 34, 10 * full + 2, '#FFF8E8');
+    for (const [gx, gy] of [[-60, 0.45], [40, 0.7], [70, 0.35], [-20, 0.85]]) ell(gx, -156 - hgt * gy, 16, 7, '#5E8A3E');
+    ctx.restore();
+    steam(0, -170 - 70 * full, t, full);
+  }
+  if (grain > 0) {
+    ctx.save(); ctx.globalAlpha *= grain;
+    glow(74, -162, 60, '#FFF3C4', 0.5);
+    ctx.save(); ctx.translate(70, -162); ctx.rotate(0.4); ell(0, 0, 9, 4.5, '#FFFDF4'); ctx.restore();
+    ctx.save(); ctx.translate(88, -158); ctx.rotate(-0.3); ell(0, 0, 9, 5, '#4E8A3A'); ctx.restore();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+// pateela: modern steel cooking pot. origin = base centre (s 1 ≈ 220 px wide). lid 0 on … 1 lifted off and tilted;
+// inside shows empty (scrape marks) when lifted; dal 0..1 fills it with yellow dal.
+export function pateela(x, y, s = 1, { lid = 0, dal = 0, scrape = 0 } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#8E98A4'; rr(-112, -150, 224, 150, 16); ctx.fill();
+  ctx.fillStyle = '#B9C2CC'; rr(-112, -150, 176, 150, 16); ctx.fill();
+  ctx.fillStyle = '#DCE2E8'; ctx.fillRect(-90, -136, 16, 120);
+  line([[-112, -120], [-140, -126]], '#6E7884', 12); line([[112, -120], [140, -126]], '#6E7884', 12);
+  ell(0, -150, 114, 24, '#C9D0D8'); ell(0, -150, 102, 19, '#3E4652');
+  if (dal > 0) ell(0, -150 + 6 * (1 - dal), 100 * (0.8 + 0.2 * dal), 17 * (0.8 + 0.2 * dal), '#E9B949');
+  if (scrape) { ctx.save(); ctx.globalAlpha *= scrape; for (let i = 0; i < 3; i++) line([[-60 + i * 40, -150], [-30 + i * 40, -144]], '#6E7884', 3); ctx.restore(); }
+  if (lid < 1) { ctx.save(); ctx.translate(lerp(0, 150, lid), lerp(-152, -300, lid)); ctx.rotate(lid * 0.5); ell(0, 0, 118, 22, '#A6B0BC'); ell(0, -4, 112, 18, '#C9D0D8'); circle(0, -14, 14, '#6E7884'); ctx.restore(); }
+  ctx.restore();
+}
+// rishiLine: many small saffron-robed disciples walking in a line (ten thousand implied). Points from (x0,y0,s0) far to
+// (x1,y1,s1) near; n figures; walk phase t; leave 0..1 slides them along toward the far end (going to bathe / leaving).
+export function rishiLine(x0, y0, s0, x1, y1, s1, n, t, { walk = 1, leave = 0, a = 1, dir = 1 } = {}) {
+  ctx.save(); ctx.globalAlpha *= a;
+  for (let i = n - 1; i >= 0; i--) {
+    let u = i / (n - 1) - leave * 1.2; if (u < -0.05) continue; u = Math.max(0, u);
+    const x = lerp(x0, x1, u) + Math.sin(i * 2.3) * 22, y = lerp(y0, y1, u), s = lerp(s0, s1, u);
+    const bob = Math.abs(Math.sin(t * 5 * walk + i)) * 6 * s * walk;
+    ctx.save(); ctx.translate(x, y - bob); ctx.scale(s * dir, s);
+    ctx.fillStyle = C.saffronD; ctx.beginPath(); ctx.moveTo(-60, -260); ctx.lineTo(-90, 0); ctx.lineTo(90, 0); ctx.lineTo(60, -260); ctx.fill();
+    ctx.fillStyle = C.saffron; ctx.beginPath(); ctx.moveTo(-58, -262); ctx.quadraticCurveTo(0, -280, 58, -262); ctx.lineTo(70, 0); ctx.lineTo(-20, 0); ctx.fill();
+    ctx.fillStyle = C.dskinD; rr(-16, -300, 32, 44, 10); ctx.fill();
+    circle(0, -330, 44, C.dskin); circle(0, -376, 26, '#2A1C18'); ell(0, -352, 46, 16, '#2A1C18');
+    line([[-4, -318], [4, -318]], '#F6F1E4', 3);
+    line([[66, -250], [78, 10]], '#7A4A26', 8);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+// lightRipple: golden rings of contentment spreading from (x,y); k 0..1 progress; n rings.
+export function lightRipple(x, y, k, { n = 4, r = 900, a = 0.6, color = '#FFE7A0', sy = 1 } = {}) {
+  ctx.save(); ctx.strokeStyle = color;
+  for (let i = 0; i < n; i++) { const p = k * 1.3 - i * 0.18; if (p <= 0 || p >= 1) continue; ctx.globalAlpha = a * (1 - p); ctx.lineWidth = 14 * (1 - p) + 3; ctx.beginPath(); ctx.ellipse(x, y, r * p, r * p * sy, 0, 0, TAU); ctx.stroke(); }
+  ctx.restore();
+}
+// kitchenModern: a modern Indian kitchen at evening (tiles, counter, shelf with steel dabbas, window, hanging lamp).
+// counter top at cy; draw figures after it and call kitchenCounter(cy) to put the counter in front of them.
+export function kitchenModern(t, { cy = 1080, lamp = true, win = true } = {}) {
+  ctx.fillStyle = '#3A2E4A'; ctx.fillRect(-300, -300, W + 600, H + 600);
+  ctx.fillStyle = '#433556'; for (let r = 0; r < 6; r++) for (let c = 0; c < 9; c++) if ((r + c) % 2) ctx.fillRect(-60 + c * 140, cy - 440 + r * 70, 140, 70);
+  if (win) windowNight(80, 230, 300, 360, t);
+  ctx.fillStyle = '#5A4A6A'; ctx.fillRect(600, 330, 420, 22);
+  ['#B9C2CC', '#C8734A', '#B9C2CC', '#E9B949'].forEach((c, i) => { ctx.fillStyle = c; rr(630 + i * 95, 250, 66, 80, 10); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(630 + i * 95 + 46, 250, 20, 80); });
+  if (lamp) lampHang(540, 140, t);
+}
+export function kitchenCounter(cy = 1080) {
+  ctx.fillStyle = '#5E4A3A'; ctx.fillRect(-300, cy, W + 600, H); ctx.fillStyle = '#7A5E48'; ctx.fillRect(-300, cy - 14, W + 600, 26);
+}

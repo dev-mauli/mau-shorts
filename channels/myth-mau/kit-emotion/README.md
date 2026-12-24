@@ -200,3 +200,11 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: poleSky's bright pole star at cx 540 sits right on a centred figure's head (reads as a halo-star); put it at cx 860, cy 220. Draw snow() before a close figure.
 - Lesson: 'फिर टहलने निकलते', 'अपनी गलती मानी', 'आपने कितनी बार', 'फिर शुरुआत की?' wrap at 128 px: keep these to 1-2 words per chunk.
 - Lesson: 157 Hindi words at hm_omega x1.08 with lead 0.3 / gap 0.17 / outro 0.7 = 58.4 s (192 words ran 69.6 s). A line under 0.8 s ("और प्रण लिया,") shares a shot with the next line.
+
+## Added 2026-12-24 (Draupadi's akshaya patra run)
+- akshayaPatra(x,y,s,t,{full,grain,sun,glowA,tilt,a}): the sun-given copper vessel (gold rim + band, sun emblem); full 0..1 heaps rice + saag with steam; grain 0..1 = ONE rice grain + saag bit glinting on the rim (close-up at s 3.2: grain at x+74*s, y-162*s). Works as woman hands 'diya' prop (s ~0.62) or hero hands 'hold' prop (draw at hy + 130, s ~0.72).
+- pateela(x,y,s,{lid,dal,scrape}): modern steel cooking pot (lid lifts off; empty inside with scrape marks, or dal). kitchenModern(t,{cy,lamp,win}) + kitchenCounter(cy): modern kitchen backdrop; draw figures between them so the counter sits in front.
+- rishiLine(x0,y0,s0,x1,y1,s1,n,t,{walk,leave,a}): a long line of small saffron-robed disciples from far to near (crowds like "ten thousand"); leave 0..1 drains them toward the far end. lightRipple(x,y,k,{n,r,a,color,sy}): golden rings of contentment spreading out (sy < 1 flattens them over water).
+- Cast presets: Draupadi in vanvas = woman({maroon saree, saffron blouse}, no crown); Durvasa = hero({epic, jata, mala, tripundra, longHair, white beard + hairC, wrinkle 0.55, saffron dhoti, cloth '#F6C774', staff}) shown calm, never angry; sages bathing = sage() at s ~0.42 with waterFront over them.
+- Lesson: 'जो उनके खाने तक', 'उनके खाने के बाद', 'भगवान को दावत नहीं' wrap at 128 px: keep these to 2 words per chunk. 'बोलीं' and 'पहुँचे' render fine in 'Deva'.
+- Lesson: 163 Hindi words at hf_alpha x1.08 with lead 0.3 / gap 0.15 / outro 0.6 = 59.3 s (170 ran 61.3 s, 243 ran 83.8 s). hf_alpha is ~0.36 s/word: aim for ~160 words.
