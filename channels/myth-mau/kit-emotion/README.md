@@ -208,3 +208,14 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Cast presets: Draupadi in vanvas = woman({maroon saree, saffron blouse}, no crown); Durvasa = hero({epic, jata, mala, tripundra, longHair, white beard + hairC, wrinkle 0.55, saffron dhoti, cloth '#F6C774', staff}) shown calm, never angry; sages bathing = sage() at s ~0.42 with waterFront over them.
 - Lesson: 'जो उनके खाने तक', 'उनके खाने के बाद', 'भगवान को दावत नहीं' wrap at 128 px: keep these to 2 words per chunk. 'बोलीं' and 'पहुँचे' render fine in 'Deva'.
 - Lesson: 163 Hindi words at hf_alpha x1.08 with lead 0.3 / gap 0.15 / outro 0.6 = 59.3 s (170 ran 61.3 s, 243 ran 83.8 s). hf_alpha is ~0.36 s/word: aim for ~160 words.
+
+## Added 2026-12-25 (Hanuman speaks softly to Sita run)
+- hanuman(o): Shri Hanuman on the hero rig (saffron-orange vanara, red dhoti, yellow angavastra, janeu, thick tail curling up behind on the viewer's right with a round loop + tuft; tail:false hides it). hanumanHead(): round head (no pointed top), light heart-shaped face + rounded muzzle, small kind eyes (open|down|closed|happy|up|cam), mouth soft|smile|open|sad, gold mukut, kundal, white U + red urdhva tilak. Takes hero options (hands 'gada' | 'fold' | 'chin' | 'open' | 'down', seated, flip).
+- hero(): new hands 'chin' (thinking: right hand under the chin, left forearm across the lap).
+- lankaNight(t, fy, {towers, moon}): Ashoka vatika at night with far golden Lanka towers. branchCanopy(x,y,s,t,{front}): big branch + leaf clusters + ashoka flowers for a sitter (draw front:false before and front:true after the figure; seated hanuman y = branch y - 0.22*s*1000).
+- soundRipple(x,y,t,{a,color,dir,n,r}): soft arcs of gentle speech (golden) or loud speech (color '#FF8A5A', faster t). rakshasiGuard(x,y,s,t,{a,flip,spear}): faceless dark guard with spear. ravanaShadow(x,y,s,a): ten-crowned-head shadow with a dim red glow (suspicion/fear, no face, no weapon).
+- Shot pattern for an imagined "what if": the same set with a cool blue overlay (alpha 0.28) + dark vignette.
+- Lesson: a thin smooth tail beside a standing figure reads as a bow: keep it thick (≥ 50 px at s 1) and finish with a clear loop + tuft.
+- Lesson: ravanaShadow on the night sky is invisible without the red glow behind it; put the heads above the tree line (y ≈ 300, s 0.9).
+- Lesson: frightened woman = eyes 'open' + mouth 'sad' (sad brows); mouth 'stern' reads as angry.
+- Lesson: 155 Hindi words at hm_omega x1.08 with lead 0.3 / gap 0.15 / outro 0.5 = 58.9 s (176 words ran 66.3 s).
