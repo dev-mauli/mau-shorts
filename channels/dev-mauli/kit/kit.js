@@ -1660,3 +1660,66 @@ export function whereGate(x, y, h = 520, o = {}) {
   ctx.restore();
   mono('only', x, y + h / 2 + 40, 34, D.dim, 'center', 400, a); mono('TRUE', x, y + h / 2 + 82, 40, D.green, 'center', 700, a);
 }
+
+// ═════════════════════════ DEV MAULI · PASSWORDS / HASHING (added 2026-12-25) ═════════════════════════
+/** login form card. x,y top-left, w. o: user (text), dots (n password dots), typed (plain text shown instead of dots),
+ *  forgotHl 0..1 (amber 'Forgot password?' link glow), press 0..1 (Sign in button), a. Returns { h, forgot: [x, y], pw: [x, y] } */
+export function loginCard(x, y, w, o = {}) {
+  const a = o.a ?? 1, h = 640; if (a <= 0) return { h, forgot: [x + w / 2, y + 590], pw: [x + w / 2, y + 330] };
+  card(x, y, w, h, { a, fill: '#151823' });
+  ctx.save(); ctx.globalAlpha *= a;
+  padlock(x + w / 2, y + 92, 0.42, D.cyan);
+  mono('Sign in', x + w / 2, y + 150, 46, D.text, 'center', 700);
+  const fx = x + 50, fw = w - 100;
+  mono('email', fx, y + 212, 28, D.dim, 'left');
+  rr(fx, y + 232, fw, 78, 14); ctx.fillStyle = D.bg2; ctx.fill(); ctx.strokeStyle = D.border; ctx.lineWidth = 4; ctx.stroke();
+  mono(o.user ?? 'ana@mail.dev', fx + 26, y + 272, 34, D.text, 'left');
+  mono('password', fx, y + 340, 28, D.dim, 'left');
+  rr(fx, y + 360, fw, 78, 14); ctx.fillStyle = D.bg2; ctx.fill(); ctx.strokeStyle = o.pwStroke ?? D.border; ctx.lineWidth = 4; ctx.stroke();
+  if (o.typed != null) mono(o.typed, fx + 26, y + 400, 36, D.amber, 'left', 700);
+  else for (let i = 0; i < (o.dots ?? 7); i++) circle(fx + 40 + i * 34, y + 400, 10, D.text);
+  const pr = o.press ?? 0; rr(fx, y + 466 + pr * 6, fw, 80, 16); ctx.fillStyle = pr > 0.5 ? D.cyan : '#1d3440'; ctx.fill();
+  mono('Sign in', x + w / 2, y + 507 + pr * 6, 36, pr > 0.5 ? D.bg : D.cyan, 'center', 700);
+  const fh = o.forgotHl ?? 0;
+  if (fh > 0) { ctx.save(); ctx.globalAlpha *= fh; rr(x + w / 2 - 190, y + 568, 380, 50, 12); ctx.fillStyle = D.amber + '30'; ctx.fill(); ctx.strokeStyle = D.amber; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); }
+  mono('Forgot password?', x + w / 2, y + 594, 32, fh > 0.5 ? D.amber : D.blue, 'center', 700);
+  ctx.restore();
+  return { h, forgot: [x + w / 2, y + 594], pw: [x + w / 2, y + 400] };
+}
+/** hex digest block: str split into rows of `per` chars, chars revealed 0..1 (p), colour; x = centre, y = top. Returns h */
+export function hexBlock(x, y, str, o = {}) {
+  const per = o.per ?? 16, size = o.size ?? 52, lh = size * 1.3, a = o.a ?? 1, n = Math.floor(str.length * (o.p ?? 1));
+  const rows = []; for (let i = 0; i < str.length; i += per) rows.push(str.slice(i, i + per));
+  if (a > 0) rows.forEach((r, k) => { const shown = r.slice(0, Math.max(0, n - k * per)); const w = monoW(r, size, 700);
+    mono(shown, x - w / 2, y + k * lh + lh / 2, size, o.color ?? D.cyan, 'left', 700, a); });
+  return rows.length * lh;
+}
+/** line-art envelope (email). x,y centre, s scale, open 0..1 lifts the flap */
+export function envelope(x, y, s = 1, color = D.text, a = 1, open = 0) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = color; ctx.lineWidth = 7; ctx.lineJoin = 'round';
+  rr(-110, -70, 220, 140, 12); ctx.fillStyle = D.bg2; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-110, -64); ctx.lineTo(0, lerp(10, -150, open)); ctx.lineTo(110, -64); ctx.stroke();
+  ctx.restore();
+}
+/** email card (inbox message): from, subject, body lines [{t, c, b}], hl = body line index boxed in pink. x,y top-left */
+export function mailCard(x, y, w, o = {}) {
+  const a = o.a ?? 1, lines = o.lines ?? [], h = 230 + lines.length * 66; if (a <= 0) return h;
+  card(x, y, w, h, { a, fill: '#151823' });
+  ctx.save(); ctx.globalAlpha *= a;
+  envelope(x + 80, y + 78, 0.38, D.cyan);
+  mono(o.from ?? 'no-reply@shop.example', x + 140, y + 62, 30, D.dim, 'left');
+  mono(o.subject ?? 'Your password', x + 140, y + 106, 40, D.text, 'left', 700);
+  ctx.fillStyle = D.border; ctx.fillRect(x, y + 150, w, 3);
+  lines.forEach((l, i) => { const ly = y + 200 + i * 66;
+    if (i === o.hl && (o.hlA ?? 1) > 0) { ctx.save(); ctx.globalAlpha *= o.hlA ?? 1; rr(x + 24, ly - 30, w - 48, 60, 12); ctx.fillStyle = D.pink + '26'; ctx.fill(); ctx.strokeStyle = D.pink; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); }
+    mono(l.t, x + 44, ly + 2, l.size ?? 38, l.c ?? D.text, 'left', l.b ? 700 : 400); });
+  ctx.restore(); return h;
+}
+/** memory grid that fills while a memory-hard hash runs: cols x rows blocks, p 0..1 filled (row by row), colour */
+export function memGrid(x, y, cols, rows, size, gap, p, color = D.amber, a = 1) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; const n = cols * rows, f = Math.floor(n * p);
+  for (let i = 0; i < n; i++) { const c = i % cols, r = Math.floor(i / cols);
+    rr(x + c * (size + gap), y + r * (size + gap), size, size, size * 0.2); ctx.fillStyle = i < f ? color : D.bg2; ctx.fill();
+    if (i >= f) { ctx.strokeStyle = D.faint; ctx.lineWidth = 2; ctx.stroke(); } }
+  ctx.restore();
+}
