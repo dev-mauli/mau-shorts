@@ -35,6 +35,7 @@ export function car(o) {
   ctx.save(); ctx.translate(o.x, o.y); ctx.scale(o.flip ? -s : s, s);
   ell(0, -4, 400, 22, 'rgba(26,26,30,0.18)');
   ctx.save(); ctx.translate(0, o.bob || 0);
+  if (o.pitch) { ctx.translate(0, -52); ctx.rotate(o.pitch); ctx.translate(0, 52); }
   const body = old ? bodyOld : bodyModern;
   if (xr) {
     body(); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = C.cyan; ctx.lineJoin = 'round'; ctx.stroke();
@@ -76,10 +77,23 @@ export function car(o) {
       ctx.restore();
     }
   }
+  if (o.glow > 0 && !xr) { ctx.save(); ctx.globalAlpha = 0.5 * clamp(o.glow); circle(-384, -145, 50, C.red); ctx.globalAlpha = 0.9 * clamp(o.glow); circle(-384, -145, 22, '#FF6B6B'); ctx.restore(); }
   ctx.restore();
+  if (o.springs) carSprings(o);
   wheel(-240, o.rot || 0, xr); wheel(240, o.rot || 0, xr);
   ctx.restore();
 }
+/** body point (local) after bob + pitch, for springs between the pitched body and the wheels */
+function bodyPt(o, px, py) { const p = o.pitch || 0, dy = py + 52, c = Math.cos(p), sn = Math.sin(p); return [px * c - dy * sn, -52 + px * sn + dy * c + (o.bob || 0)]; }
+function carSprings(o) {
+  const sp = o.springs, hl = sp.hl || '';
+  for (const [wx, key] of [[240, 'front'], [-240, 'rear']]) {
+    const top = bodyPt(o, wx, -205), bot = [wx, -100];
+    const col = hl === key || hl === 'both' ? C.yellow : (sp.red === key ? C.red : C.cyan);
+    coil(bot[0], bot[1], top[0], top[1], 62, 5, col, 9);
+  }
+}
+
 /** exhaust puffs behind a car at (x, y) (tailpipe in screen px), t = film time, a = strength 0..1, dark = coughing smoke */
 export function exhaust(x, y, t, a = 1, dark = false, s = 1) {
   if (a <= 0) return;
@@ -2748,4 +2762,105 @@ export function lampLegend(x, y, s, k = 3, hl = -1) {
     ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = col; ctx.font = '900 70px Inter'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(word, -90, yy + 4); ctx.restore();
     if (hl === i) { rr(-430, yy - 95, 860, 190, 40); ctx.lineWidth = 14; ctx.strokeStyle = C.yellow; ctx.stroke(); } });
   ctx.restore();
+}
+
+
+// ═════════════ SPEED BREAKERS & SUSPENSION (added for "Stop Braking Into Speed Breakers") ═════════════
+/** coil spring from (x0,y0) to (x1,y1): w = coil width, n = turns, col, lw = line width */
+export function coil(x0, y0, x1, y1, w, n, col = C.cyan, lw = 9) {
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+  const pts = [[x0, y0]], m = n * 2;
+  for (let k = 0; k <= m; k++) { const u = 0.06 + 0.88 * k / m, side = k === 0 || k === m ? 0 : (k % 2 ? 1 : -1);
+    pts.push([x0 + dx * u + nx * side * w / 2, y0 + dy * u + ny * side * w / 2]); }
+  pts.push([x1, y1]); line(pts, col, lw);
+}
+export const SB = { w: 380, h: 62, dark: '#3A404D', yellow: C.yellow, white: '#F4F1EA' };
+/** hump height (px) of a speed breaker centred at bx with scale s, at screen x */
+export function bumpZ(x, bx, s = 1) { const w = SB.w * s, u = (x - bx) / w; return Math.abs(u) >= 0.5 ? 0 : SB.h * s * Math.pow(Math.cos(Math.PI * u), 2); }
+/** side-view speed breaker on the ground line gy (where V.car wheels touch: car y + 24*s), striped yellow / dark */
+export function speedBump(bx, gy, s = 1, hl = 0) {
+  const w = SB.w * s;
+  ctx.save(); ctx.beginPath(); ctx.moveTo(bx - w / 2, gy);
+  for (let k = 0; k <= 40; k++) { const x = bx - w / 2 + w * k / 40; ctx.lineTo(x, gy - bumpZ(x, bx, s)); }
+  ctx.closePath(); ctx.fillStyle = SB.dark; ctx.fill(); ctx.clip();
+  ctx.fillStyle = SB.yellow; for (let k = -4; k < 5; k++) { const x = bx + k * 80 * s; ctx.beginPath(); ctx.moveTo(x, gy + 10); ctx.lineTo(x + 40 * s, gy + 10); ctx.lineTo(x + 70 * s, gy - 90 * s); ctx.lineTo(x + 30 * s, gy - 90 * s); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  if (hl > 0) { ctx.save(); ctx.globalAlpha = clamp(hl); ctx.beginPath(); for (let k = 0; k <= 40; k++) { const x = bx - w / 2 - 14 + (w + 28) * k / 40; const z = bumpZ(clamp(x, bx - w / 2 + 1, bx + w / 2 - 1), bx, s); k ? ctx.lineTo(x, gy - z - 14) : ctx.moveTo(x, gy - 14); } ctx.lineWidth = 10; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore(); }
+}
+/** V.car riding over a speed breaker at bx on ground line gy. o = V.car options + { x, gy, s, bx, jolt (px up-kick) }.
+ *  The car tilts with the wheel heights; o.pitch adds nose dive on top. Returns {front, rear} wheel contact points. */
+export function carOnBump(o) {
+  const s = o.s || 1, zf = bumpZ(o.x + 240 * s, o.bx, s), zr = bumpZ(o.x - 240 * s, o.bx, s);
+  const a = Math.atan2(zf - zr, 480 * s), lift = (zf + zr) / 2 + (o.jolt || 0);
+  ctx.save(); ctx.translate(o.x, o.gy - 24 * s - lift); ctx.rotate(-a);
+  car({ ...o, x: 0, y: 0 }); ctx.restore();
+  return { front: [o.x + 240 * s, o.gy - zf], rear: [o.x - 240 * s, o.gy - zr] };
+}
+/** scrape sparks spraying back-left from (x, y) */
+export function sparks(x, y, t, a = 1, s = 1) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha = clamp(a); ctx.lineCap = 'round';
+  for (let i = 0; i < 14; i++) { const ph = (t * 3.2 + rnd(i)) % 1, an = Math.PI + 0.15 - rnd(i + 7) * 0.9, r0 = 10 + ph * 220 * s, r1 = r0 + 40 * s;
+    ctx.strokeStyle = i % 3 ? C.yellow : C.white; ctx.lineWidth = 7 * s * (1 - ph * 0.6);
+    ctx.beginPath(); ctx.moveTo(x + Math.cos(an) * r0, y + Math.sin(an) * r0 * 0.6); ctx.lineTo(x + Math.cos(an) * r1, y + Math.sin(an) * r1 * 0.6); ctx.stroke(); }
+  ctx.restore();
+}
+/** top-down speed breaker band across a V.roadTop road at y */
+export function bumpTop(y, x0 = 170, x1 = 910, h = 70) {
+  rr(x0, y - h / 2, x1 - x0, h, 12); ctx.fillStyle = SB.dark; ctx.fill();
+  ctx.save(); rr(x0, y - h / 2, x1 - x0, h, 12); ctx.clip(); ctx.fillStyle = SB.yellow;
+  for (let x = x0 - 40; x < x1 + 40; x += 90) { ctx.beginPath(); ctx.moveTo(x, y + h / 2); ctx.lineTo(x + 45, y + h / 2); ctx.lineTo(x + 85, y - h / 2); ctx.lineTo(x + 40, y - h / 2); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+/** x-ray quarter-car close-up: body rail on top, coil spring around a shock absorber, wheel on the road.
+ *  The body is fixed in frame; the road moves. o = { pre (0..1 travel already used, e.g. nose dive), bx (hump centre x,
+ *  local px, scrolls), bump (hump height as a fraction of full travel), spin (wheel angle), hl 'spring'|'shock'|'both'|'body',
+ *  travel 0..1 (show the travel bracket), slam (extra red flash) }. Travel = 190 px at s 1. Spans ~x -360..360, y -460..520.
+ *  Returns {spring, shock, stop, wheel, body, gap:[x,y0,y1], comp, bottom} in screen px. */
+export function suspX(x, y, s, t, o = {}) {
+  const TR = 190, pre = clamp(o.pre || 0), bh = o.bump || 0, bx = o.bx ?? 9999, hl = o.hl || '';
+  const prof = (lx) => { const u = (lx - bx) / 520; return Math.abs(u) >= 0.5 ? 0 : Math.pow(Math.cos(Math.PI * u), 2); };
+  let comp = pre + bh * prof(0); const bottom = Math.max(0, comp - 1); comp = Math.min(1, comp);
+  const kick = -bottom * TR * 0.6 + (o.slam ? Math.sin(t * 60) * 6 * o.slam : 0);
+  ctx.save(); ctx.translate(x, y + kick); ctx.scale(s, s);
+  const lift = comp * TR, wy = 260 - lift, seat = wy - 110, cylTop = seat - 260, stopY = -300;
+  const roadY = (lx) => 450 - pre * TR - bh * TR * prof(lx);
+  // road
+  ctx.beginPath(); ctx.moveTo(-700, 900); for (let k = 0; k <= 70; k++) { const lx = -700 + 1400 * k / 70; ctx.lineTo(lx, roadY(lx) + (k === 35 ? 0 : 0)); } ctx.lineTo(700, 900); ctx.closePath();
+  ctx.fillStyle = 'rgba(79,209,232,0.10)'; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = C.cyan; ctx.stroke();
+  if (bh > 0) { ctx.save(); ctx.beginPath(); for (let k = 0; k <= 40; k++) { const lx = bx - 260 + 520 * k / 40; ctx.lineTo(lx, roadY(lx)); } ctx.lineTo(bx + 260, 450 - pre * TR + 2); ctx.lineTo(bx - 260, 450 - pre * TR + 2); ctx.closePath(); ctx.clip();
+    ctx.fillStyle = C.yellow; ctx.globalAlpha = 0.85; for (let k = -4; k < 5; k++) { const sx = bx + k * 110; ctx.beginPath(); ctx.moveTo(sx, 460); ctx.lineTo(sx + 55, 460); ctx.lineTo(sx + 95, 200); ctx.lineTo(sx + 40, 200); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+  // body rail + top mount + bump stop
+  const bodyCol = hl === 'body' ? C.yellow : C.cyan;
+  rr(-360, -470, 720, 90, 26); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = bodyCol; ctx.stroke();
+  ctx.save(); rr(-360, -470, 720, 90, 26); ctx.clip(); ctx.globalAlpha = 0.18; ctx.fillStyle = bodyCol; ctx.fillRect(-360, -470, 720, 90); ctx.restore();
+  rr(-90, -385, 180, 36, 12); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.cyan; ctx.stroke();
+  const red = bottom > 0.01 || o.slam > 0;
+  rr(-34, -350, 68, 50, 14); ctx.fillStyle = red ? C.red : C.xnavy; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = red ? C.red : C.cyan; ctx.stroke();
+  // lower arm
+  line([[-330, 205], [0, wy]], C.cyan, 22); circle(-330, 205, 22, C.cyan); circle(-330, 205, 9, C.xnavy);
+  line([[-330, 205], [-330, -380]], 'rgba(79,209,232,0.35)', 10);
+  // shock absorber: rod from mount, cylinder from the hub seat
+  const shockCol = hl === 'shock' || hl === 'both' ? C.yellow : C.cyan;
+  line([[0, -349], [0, cylTop + 40]], shockCol, 16);
+  rr(-32, cylTop, 64, seat - cylTop, 14); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = shockCol; ctx.stroke();
+  // spring
+  const springCol = hl === 'spring' || hl === 'both' ? C.yellow : (red ? C.red : C.cyan);
+  rr(-95, seat - 14, 190, 24, 10); ctx.fillStyle = C.cyan; ctx.fill();
+  coil(0, seat - 6, 0, -352, 170, 6, springCol, 13);
+  // wheel
+  ctx.beginPath(); ctx.arc(0, wy, 190, 0, TAU); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 12; ctx.strokeStyle = C.cyan; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, wy, 112, 0, TAU); ctx.lineWidth = 8; ctx.stroke();
+  for (let k = 0; k < 5; k++) { const a = (o.spin || 0) + k * TAU / 5; line([[Math.cos(a) * 30, wy + Math.sin(a) * 30], [Math.cos(a) * 108, wy + Math.sin(a) * 108]], C.cyan, 9); }
+  circle(0, wy, 34, C.cyan); circle(0, wy, 14, C.xnavy);
+  // travel bracket: from the cylinder top to the bump stop
+  if (o.travel > 0) { const g = cylTop - stopY, col = g < 90 ? C.red : C.yellow; ctx.save(); ctx.globalAlpha = clamp(o.travel);
+    if (g > 8) { line([[150, stopY], [150, cylTop]], col, 12); line([[118, stopY], [182, stopY]], col, 12); line([[118, cylTop], [182, cylTop]], col, 12);
+      line([[40, stopY + 4], [118, stopY + 4]], 'rgba(255,255,255,0.5)', 4); line([[40, cylTop], [118, cylTop]], 'rgba(255,255,255,0.5)', 4); }
+    ctx.restore(); }
+  if (bottom > 0.01 || o.slam > 0) { const a = clamp(Math.max(bottom * 4, o.slam || 0)); ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = C.red; ctx.lineWidth = 12; ctx.lineCap = 'round';
+    for (const an of [-2.6, -2.1, -1.0, -0.5]) { ctx.beginPath(); ctx.moveTo(Math.cos(an) * 80, -330 + Math.sin(an) * 40); ctx.lineTo(Math.cos(an) * 170, -330 + Math.sin(an) * 90); ctx.stroke(); } ctx.restore(); }
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + kick + ly * s];
+  return { spring: P(85, (seat - 352) / 2), shock: P(0, cylTop + 60), stop: P(0, -325), wheel: P(0, wy), body: P(0, -425),
+    gap: [x + 150 * s, y + kick + stopY * s, y + kick + cylTop * s], comp, bottom };
 }

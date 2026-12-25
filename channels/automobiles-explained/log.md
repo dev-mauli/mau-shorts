@@ -16,3 +16,4 @@
 - 2026-12-22 | Does fast charging damage an EV battery? | EV & hybrid | Fast Charging Won't Kill Your EV Battery #shorts | https://www.youtube.com/shorts/qqUMxB8_Mo0 | tags 6, hashtags 5
 - 2026-12-23 | What 'P' in an automatic really does (the parking pawl) | How car parts work | Your Car Hangs on a Tiny Pin in Park #shorts | https://www.youtube.com/shorts/bLGfd8zSrnU | tags 7, hashtags 6
 - 2026-12-24 | Red vs amber dashboard warning lights: which mean stop now? | Car tech & features | Red Dashboard Light Means Stop Now #shorts | https://www.youtube.com/shorts/Q3eQ5UhYSTA | tags 5, hashtags 7
+- 2026-12-25 | Speed breakers: why you should ease off the brake just before the bump | Driving tips & safety | Stop Braking Into Speed Breakers #shorts | https://www.youtube.com/shorts/4M0rs-yr7kI | tags 6, hashtags 5

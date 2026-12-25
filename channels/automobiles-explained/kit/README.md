@@ -203,3 +203,15 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: coolingX at s 0.95 clips its engine at the left edge after the punch-in; use s 0.84.
 - Lesson: a traffic light that lights all three lamps reads wrong; light one at a time.
 - Lesson: manualBook next to V.ignition at x 360 s 0.95 needs x >= 820, y 840 or it covers START.
+
+## Added 2026-12-25 (Stop Braking Into Speed Breakers)
+- V.car({..., pitch, glow, springs}) pitch = body nose-dive angle in rad (+ = front down; wheels stay put), glow = brake-light glow that follows the pitched body, springs = {hl:'front'|'rear'|'both', red} x-ray coil springs from each wheel up to the (pitched) body.
+- V.coil(x0,y0,x1,y1,w,n,col,lw) generic coil spring between two points.
+- V.speedBump(bx,gy,s,hl) side-view striped speed breaker on the wheel ground line (gy = car y + 24*s) · V.bumpZ(x,bx,s) its height · V.carOnBump(o) a V.car riding over it (tilts with the wheel heights, o.jolt kicks it up, o.pitch adds nose dive) · V.bumpTop(y) top-down striped breaker for V.roadTop.
+- V.suspX(x,y,s,t,{pre,bx,bump,spin,hl,travel,slam}) x-ray quarter-car: body rail, top mount + bump stop, coil spring round a shock absorber, lower arm, wheel on a road that moves (body fixed in frame). pre = travel already used (braking dive), a hump at bx scrolls under the wheel; pre + bump > 1 bottoms out (red, kick). travel = bracket (yellow, red when short). hl 'spring'|'shock'|'both'|'body'. Best s 0.85 at x 600, y 740. Returns {spring,shock,stop,wheel,body,gap,comp,bottom}.
+- V.sparks(x,y,t,a,s) scrape sparks spraying back-left.
+- Lesson: suspX labels go on the LEFT (x 230-280); "SHOCK ABSORBER" needs size 36 at x 275 or it runs off the left edge.
+- Lesson: K.shockLines / K.burst drawn over a car body read as grey scratches on the door: use bigText ("THUD!") + a jolt instead.
+- Lesson: V.yArrow draws from x to x+len; on a 0.08 push-in keep x+len <= 800 or the head is cut off.
+- Lesson: K.ARM.point puts the hand at the face (reads as scratching): use K.ARM.wave + finger for "here's the trick".
+- Lesson: approaching-bump shots with bx 760 cut the car's rear off at the left; use bx 860 and keep the car's x >= 400.
