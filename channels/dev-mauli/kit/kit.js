@@ -1723,3 +1723,67 @@ export function memGrid(x, y, cols, rows, size, gap, p, color = D.amber, a = 1) 
     if (i >= f) { ctx.strokeStyle = D.faint; ctx.lineWidth = 2; ctx.stroke(); } }
   ctx.restore();
 }
+
+// ═════════════════════════ DEV MAULI · CONSISTENT HASHING / HASH RING (added 2026-12-26) ═════════════════════════
+/** point on a ring: f = fraction clockwise from 12 o'clock (0..1) */
+export const ringXY = (cx, cy, r, f) => [cx + Math.cos(-Math.PI / 2 + f * TAU) * r, cy + Math.sin(-Math.PI / 2 + f * TAU) * r];
+/** thick arc on a ring from f0 to f1 (clockwise fractions; f1 may exceed 1 to wrap) */
+export function ringArc(cx, cy, r, f0, f1, color = D.cyan, w = 18, a = 1) {
+  if (a <= 0 || f1 <= f0) return; ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'butt';
+  ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2 + f0 * TAU, -Math.PI / 2 + f1 * TAU); ctx.stroke(); ctx.restore();
+}
+/** hash ring track: faint circle drawn clockwise from the top (p 0..1), with small "0" / "max" mark at the top.
+ *  o.arcs = [{f0, f1, color, a, w}] owner arcs drawn over the track. o.t animates a slow dash on the track. */
+export function hashRing(cx, cy, r, o = {}) {
+  const a = o.a ?? 1, p = o.p ?? 1; if (a <= 0 || p <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = D.faint; ctx.lineWidth = 6; ctx.setLineDash([2, 16]); ctx.lineCap = 'round';
+  ctx.lineDashOffset = -(o.t ?? 0) * 20; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + p * TAU); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = D.border; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, r - 22, -Math.PI / 2, -Math.PI / 2 + p * TAU); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, r + 22, -Math.PI / 2, -Math.PI / 2 + p * TAU); ctx.stroke();
+  ctx.restore();
+  (o.arcs || []).forEach((g) => ringArc(cx, cy, r, g.f0, Math.min(g.f1, g.f0 + (g.f1 - g.f0) * clamp(g.p ?? 1)), g.color, g.w ?? 16, a * (g.a ?? 1)));
+  if (o.mark !== false && p > 0.98) { line([[cx, cy - r - 34], [cx, cy - r + 34]], D.dim, 4); }
+}
+/** clockwise travel arrow along the ring from f0 to f1 (p draws it), arrow head at the end */
+export function ringWalk(cx, cy, r, f0, f1, color = D.amber, p = 1, a = 1) {
+  if (p <= 0 || a <= 0) return; const fe = f0 + (f1 - f0) * clamp(p);
+  ctx.save(); ctx.globalAlpha *= a; ctx.setLineDash([16, 12]); ctx.strokeStyle = color; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2 + f0 * TAU, -Math.PI / 2 + fe * TAU); ctx.stroke(); ctx.restore();
+  const [x, y] = ringXY(cx, cy, r, fe), ang = -Math.PI / 2 + fe * TAU + Math.PI / 2;
+  arrowHead(x, y, ang, color, 30, a);
+}
+/** server node sitting on a ring: rounded card with 3 rack lines. o.color stroke, o.glow (amber fill), o.label + label pos lx/ly */
+export function ringNode(x, y, label, o = {}) {
+  const a = o.a ?? 1, s = o.s ?? 1, col = o.color ?? D.text; if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  rr(-46, -46, 92, 92, 18); ctx.fillStyle = o.fill ?? '#151a27'; ctx.fill();
+  if (o.glow) { ctx.save(); ctx.globalAlpha *= o.glow; rr(-46, -46, 92, 92, 18); ctx.fillStyle = col + '44'; ctx.fill(); ctx.restore(); }
+  rr(-46, -46, 92, 92, 18); ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.stroke();
+  for (let k = 0; k < 3; k++) { circle(-24, -22 + k * 22, 5, col); ctx.fillStyle = col; ctx.globalAlpha *= 0.7; ctx.fillRect(-10, -25 + k * 22, 38, 6); ctx.globalAlpha /= 0.7; }
+  ctx.restore();
+  if (label) mono(label, o.lx ?? x, o.ly ?? y + 80 * s, o.size ?? 40, o.labelColor ?? col, 'center', 700, a);
+}
+/** key dot on the ring (small filled circle with a dark rim); o.ring = outer halo 0..1 */
+export function keyDot(x, y, o = {}) {
+  const a = o.a ?? 1, r = o.r ?? 15; if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  if (o.ring) { ctx.beginPath(); ctx.arc(x, y, r + 14 + 10 * o.ring, 0, TAU); ctx.strokeStyle = o.color ?? D.text; ctx.globalAlpha *= 0.6 * o.ring; ctx.lineWidth = 4; ctx.stroke(); ctx.globalAlpha /= 0.6 * o.ring; }
+  circle(x, y, r + 5, D.bg); circle(x, y, r, o.color ?? D.text); ctx.restore();
+  if (o.label) mono(o.label, o.lx ?? x, o.ly ?? y - r - 34, o.size ?? 36, o.color ?? D.text, 'center', 700, a);
+}
+/** load-share bars: rows [{label, frac (0..1 share), color}] stacked from top-left x,y; o.max = frac that fills the bar, o.fair = dashed marker frac + label */
+export function shareBars(x, y, w, rows, o = {}) {
+  const a = o.a ?? 1, h = o.h ?? 56, gap = o.gap ?? 34, lw = o.labelW ?? 110, mx = o.max ?? 0.5, bw = w - lw - 150;
+  ctx.save(); ctx.globalAlpha *= a;
+  rows.forEach((r, i) => {
+    const yy = y + i * (h + gap), f = clamp(r.frac / mx);
+    mono(r.label, x, yy + h / 2, 40, r.labelColor ?? D.dim, 'left', 700);
+    card(x + lw, yy, bw, h, { r: h / 2, top: false, fill: D.bg2 });
+    if (f > 0) bar(x + lw + 6, yy + 6, Math.max(h - 12, (bw - 12) * f), h - 12, r.color ?? D.cyan);
+    mono(Math.round(r.frac * 100) + '%', x + w, yy + h / 2, 44, r.color ?? D.cyan, 'right', 700);
+  });
+  if (o.fair != null) { const fx = x + lw + 6 + (bw - 12) * clamp(o.fair / mx), y2 = y + rows.length * (h + gap) - gap;
+    ctx.save(); ctx.setLineDash([10, 10]); line([[fx, y - 26], [fx, y2 + 18]], D.green, 4); ctx.restore();
+    if (o.fairLabel) mono(o.fairLabel, fx, y - 50, 32, D.green, 'center', 700); }
+  ctx.restore();
+}
