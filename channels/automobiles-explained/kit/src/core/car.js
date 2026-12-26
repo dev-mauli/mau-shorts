@@ -1530,8 +1530,8 @@ export function placard(x, y, s, hl = 0, front = '33', rear = '33') {
   ctx.restore();
 }
 /** close-up of a tyre sidewall: dark rubber arc filling the frame with embossed text bent along it.
- *  The arc centre is far below (x, y + R); text sits on radius R. hl 0..1 yellow ring around the MAX text. */
-export function sidewall(x, y, s, text = 'MAX PRESS 300 kPa (44 PSI)', hl = 0) {
+ *  The arc centre is far below (x, y + R); text sits on radius R. hl 0..1 yellow ring around the MAX text. lit = light grey text (readable on a phone). */
+export function sidewall(x, y, s, text = 'MAX PRESS 300 kPa (44 PSI)', hl = 0, lit = false) {
   const R = 900 * s;
   fillAll('#E4DCCB');
   ctx.save(); ctx.translate(x, y + R);
@@ -1543,7 +1543,7 @@ export function sidewall(x, y, s, text = 'MAX PRESS 300 kPa (44 PSI)', hl = 0) {
   let tot = 0; const ws = [...text].map((ch) => { const w = ctx.measureText(ch).width + 4 * s; tot += w; return w; });
   let a = -Math.PI / 2 - tot / R / 2;
   [...text].forEach((ch, i) => { const aa = a + ws[i] / 2 / R; ctx.save(); ctx.rotate(aa + Math.PI / 2); ctx.translate(0, -R);
-    ctx.fillStyle = '#15171C'; ctx.fillText(ch, 3 * s, 4 * s); ctx.fillStyle = '#4A4F58'; ctx.fillText(ch, 0, 0); ctx.restore(); a += ws[i] / R; });
+    ctx.fillStyle = '#15171C'; ctx.fillText(ch, 3 * s, 4 * s); ctx.fillStyle = lit ? '#B4BAC4' : '#4A4F58'; ctx.fillText(ch, 0, 0); ctx.restore(); a += ws[i] / R; });
   if (hl > 0) { ctx.save(); ctx.globalAlpha = clamp(hl); ctx.beginPath(); ctx.arc(0, 0, R + 70 * s, -Math.PI / 2 - tot / R / 2 - 0.03, -Math.PI / 2 + tot / R / 2 + 0.03);
     ctx.arc(0, 0, R - 70 * s, -Math.PI / 2 + tot / R / 2 + 0.03, -Math.PI / 2 - tot / R / 2 - 0.03, true); ctx.closePath(); ctx.lineWidth = 12 * s; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore(); }
   ctx.restore();
@@ -2863,4 +2863,69 @@ export function suspX(x, y, s, t, o = {}) {
   const P = (lx, ly) => [x + lx * s, y + kick + ly * s];
   return { spring: P(85, (seat - 352) / 2), shock: P(0, cylTop + 60), stop: P(0, -325), wheel: P(0, wy), body: P(0, -425),
     gap: [x + 150 * s, y + kick + stopY * s, y + kick + cylTop * s], comp, bottom };
+}
+
+// ═════════════ TYRE CROSS-SECTION (added for "Don't Fill Your Tyres to This Number") ═════════════
+/** x-ray front cross-section of a tyre on its rim, standing on the road (draw on K.xray). Origin = centre of the contact
+ *  patch on the road line. ~560 x 470 at s 1 (rim top y -430, road y 0). o = { b 0..1 bulge (over-inflation: the tread
+ *  crowns and only the centre touches), air 0..1 yellow pressure arrows pushing out, hl 'contact'|'tread'|'side',
+ *  wear 0..1 red worn band in the tread centre, bracket true = contact-width bracket under the road (yellow, red when b > 0.5),
+ *  off = road dash scroll }. Returns { contact, tread, side, inside, rim, w } (w = contact half-width in screen px). */
+export function tyreSection(x, y, s, t, o = {}) {
+  const b = clamp(o.b || 0), cw = 235 * (1 - 0.72 * b), cy = -70 * b;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  // road
+  ctx.fillStyle = 'rgba(79,209,232,0.10)'; ctx.fillRect(-520, 0, 1040, 120);
+  line([[-520, 0], [520, 0]], C.cyan, 8);
+  ctx.save(); ctx.globalAlpha = 0.5; for (let k = -3; k < 5; k++) { const xx = ((k * 220 - (o.off || 0)) % 1100 + 1100) % 1100 - 520; line([[xx, 40], [xx + 110, 40]], C.cyan, 6); } ctx.restore();
+  // tyre outline: rim flanges -> sidewalls -> tread
+  const sw = 275 + 25 * b;
+  const path = () => { ctx.beginPath(); ctx.moveTo(-205, -330);
+    ctx.bezierCurveTo(-sw, -320, -sw - 10, -150, -238 + 8 * b, -40 + cy);
+    ctx.quadraticCurveTo(-232, cy, -200, cy + 2 * (1 - b));
+    ctx.quadraticCurveTo(0, -cy, 200, cy + 2 * (1 - b));
+    ctx.quadraticCurveTo(232, cy, 238 - 8 * b, -40 + cy);
+    ctx.bezierCurveTo(sw + 10, -150, sw, -320, 205, -330); ctx.closePath(); };
+  ctx.save(); ctx.beginPath(); ctx.rect(-600, -600, 1200, 600); ctx.clip();
+  path(); ctx.fillStyle = C.xnavy; ctx.fill();
+  ctx.save(); path(); ctx.clip(); ctx.fillStyle = 'rgba(79,209,232,0.16)'; ctx.fillRect(-400, -440, 800, 440);
+  // tread band (thicker rubber at the bottom) with grooves
+  ctx.fillStyle = o.hl === 'tread' ? 'rgba(255,212,59,0.45)' : 'rgba(79,209,232,0.28)';
+  ctx.beginPath(); ctx.moveTo(-300, cy - 60); ctx.quadraticCurveTo(0, -cy - 60 - 0 * b, 300, cy - 60); ctx.lineTo(300, 10); ctx.lineTo(-300, 10); ctx.closePath(); ctx.fill();
+  for (const gx of [-130, -45, 45, 130]) { const gy = cy + (1 - (gx / 200) ** 2) * (-2 * cy) * 0.5 - 0; line([[gx, gy - 8 - (-cy) * (1 - (gx / 200) ** 2) * 0.0], [gx, gy - 44]], C.xnavy, 14); }
+  if (o.wear > 0) { ctx.save(); ctx.globalAlpha = clamp(o.wear); ctx.fillStyle = C.red; ctx.beginPath(); ctx.ellipse(0, 0, 95, 46, 0, Math.PI, TAU); ctx.fill(); ctx.restore(); }
+  ctx.restore();
+  path(); ctx.lineWidth = 9; ctx.lineJoin = 'round'; ctx.strokeStyle = o.hl === 'side' ? C.yellow : C.cyan; ctx.stroke();
+  ctx.restore();
+  // rim (channel) + axle
+  ctx.beginPath(); ctx.moveTo(-240, -345); ctx.lineTo(-205, -330); ctx.lineTo(-195, -400); ctx.lineTo(-80, -400); ctx.lineTo(-70, -360); ctx.lineTo(70, -360); ctx.lineTo(80, -400); ctx.lineTo(195, -400); ctx.lineTo(205, -330); ctx.lineTo(240, -345);
+  ctx.lineWidth = 12; ctx.strokeStyle = '#C9CED8'; ctx.lineJoin = 'round'; ctx.stroke();
+  line([[0, -400], [0, -520]], '#C9CED8', 14);
+  // air pressure arrows inside
+  const air = clamp(o.air || 0);
+  if (air > 0) { ctx.save(); ctx.globalAlpha = air;
+    const pulse = 1 + 0.12 * Math.sin(t * 6);
+    for (const [ax, ay, ang] of [[-150, -200, Math.PI], [150, -200, 0], [0, -110, Math.PI / 2], [-110, -110, Math.PI * 0.75], [110, -110, Math.PI * 0.25]]) {
+      ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang); ctx.scale(pulse * (0.8 + 0.4 * b), pulse * (0.8 + 0.4 * b));
+      line([[-34, 0], [22, 0]], C.yellow, 12); ctx.beginPath(); ctx.moveTo(44, 0); ctx.lineTo(14, -22); ctx.lineTo(14, 22); ctx.closePath(); ctx.fillStyle = C.yellow; ctx.fill(); ctx.restore(); }
+    ctx.restore(); }
+  // contact patch on the road
+  const red = b > 0.5;
+  line([[-cw, 0], [cw, 0]], o.hl === 'contact' || o.bracket ? (red ? C.red : C.yellow) : C.cyan, o.hl === 'contact' ? 16 : 10);
+  if (o.bracket) { const col = red ? C.red : C.yellow;
+    line([[-cw, 70], [cw, 70]], col, 10); line([[-cw, 48], [-cw, 92]], col, 10); line([[cw, 48], [cw, 92]], col, 10); }
+  ctx.restore();
+  return { contact: [x, y], tread: [x, y - 40 * s], side: [x - (sw + 5) * s, y - 200 * s], inside: [x, y - 220 * s], rim: [x + 200 * s, y - 400 * s], w: cw * s };
+}
+/** tread seen from above: a strip of tyre with grooves; wear 0..1 rubs the CENTRE flat (red), edgeWear 0..1 rubs the shoulders. ~520 x 820 at s 1 */
+export function treadTop(x, y, s, wear = 0, edgeWear = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-260, -410, 520, 820, 60); ctx.fillStyle = CC.tire; ctx.fill();
+  rr(-260, -410, 60, 820, [60, 0, 0, 60]); ctx.fillStyle = '#15171C'; ctx.fill();
+  for (let r = 0; r < 9; r++) { const yy = -380 + r * 92;
+    for (const bx of [-215, -105, 5, 115]) { rr(bx, yy, 100, 70, 14); ctx.fillStyle = '#34383F'; ctx.fill(); } }
+  for (const gx of [-115, -5, 105]) { ctx.fillStyle = '#0E1014'; ctx.fillRect(gx, -410, 12, 820); }
+  if (wear > 0) { ctx.save(); ctx.globalAlpha = clamp(wear); rr(-120, -410, 240, 820, 30); ctx.fillStyle = '#4A4F58'; ctx.fill();
+    ctx.globalAlpha = clamp(wear) * 0.55; rr(-120, -410, 240, 820, 30); ctx.fillStyle = C.red; ctx.fill(); ctx.restore(); }
+  ctx.restore();
 }

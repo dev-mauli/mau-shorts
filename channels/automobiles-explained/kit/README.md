@@ -215,3 +215,12 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: V.yArrow draws from x to x+len; on a 0.08 push-in keep x+len <= 800 or the head is cut off.
 - Lesson: K.ARM.point puts the hand at the face (reads as scratching): use K.ARM.wave + finger for "here's the trick".
 - Lesson: approaching-bump shots with bx 760 cut the car's rear off at the left; use bx 860 and keep the car's x >= 400.
+
+## Added 2026-12-26 (Don't Fill Your Tyres to This Number)
+- V.tyreSection(x,y,s,t,{b,air,hl,wear,bracket,off}) x-ray front cross-section of a tyre on its rim standing on the road (origin = contact centre on the road line, rim top y -430*s): b 0..1 = over-inflation bulge (tread crowns, contact shrinks to ~28 %), air = yellow pressure arrows, bracket = contact-width bracket under the road (yellow, red when b > 0.5), hl 'contact'|'tread'|'side', wear = red worn centre. Best s 1.25 at x 540, y 1000-1060. Returns {contact,tread,side,inside,rim,w}.
+- V.treadTop(x,y,s,wear,edgeWear) tread strip seen from above (~520x820): wear rubs the centre flat (red-grey band) for over-inflation wear.
+- V.sidewall now takes lit (6th arg): light grey embossed text, readable on a phone (the old dark text vanished in the contact sheet).
+- Lesson: an xtag pointing at the tyreSection contact edge from above crosses the whole tyre; put the pill below the road on the right (x 820, y ~1058) instead.
+- Lesson: a big number over the sidewall duplicates the caption right under it ("51 PSI" twice): use a small pill above the arc and push the camera into the text.
+- Lesson: V.weight's label overflows at 6+ letters ('WEIGHT'); use 'KG' or another short word.
+- Lesson: a "SHOWN EXAGGERATED" note (cyan, 34 px) keeps exaggerated x-ray deformations honest.
