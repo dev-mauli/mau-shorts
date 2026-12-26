@@ -2467,3 +2467,98 @@ export function ravanaShadow(x, y, s = 1, a = 0.7) {
   for (const [hx, hy, k] of heads) { circle(hx, hy, 95 * k, '#07050C'); ctx.beginPath(); ctx.moveTo(hx - 80 * k, hy - 60 * k); ctx.lineTo(hx - 70 * k, hy - 170 * k); ctx.lineTo(hx, hy - 230 * k); ctx.lineTo(hx + 70 * k, hy - 170 * k); ctx.lineTo(hx + 80 * k, hy - 60 * k); ctx.fill(); }
   ctx.restore();
 }
+
+// ───────────────────────── Kunti / Karna run (2026-12-26) ─────────────────────────
+// babyKarna(x,y,s,t,{eyes,glowA,kavach,kundal,wrap}): swaddled newborn, front view; origin = bundle centre. s:1 ≈ 300 wide, head top ≈ -160.
+// kavach 0..1 shows Karna's natural golden scale mail at the chest; kundal 0..1 his golden sun earrings (both with soft glints).
+export function babyKarna(x, y, s = 1, t = 0, { eyes = 'closed', glowA = 0.25, kavach = 1, kundal = 1, wrap = C.cream, wrapD = C.creamD, mouth = 'soft' } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (glowA) glow(0, -40, 330, C.flame, glowA);
+  ell(0, -78, 104, 100, wrapD); ell(0, -80, 96, 92, wrap);   // hood behind the head
+  ell(0, 44, 152, 122, wrapD); ell(0, 36, 142, 112, wrap);   // bundle
+  ctx.strokeStyle = wrapD; ctx.lineWidth = 9; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-128, 30); ctx.quadraticCurveTo(-10, 110, 128, 10); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-60, 120); ctx.quadraticCurveTo(10, 80, 70, 128); ctx.stroke();
+  if (kavach > 0) {   // golden scale mail on the chest, just under the chin
+    ctx.save(); ctx.globalAlpha *= kavach;
+    glow(0, -2, 150, C.flame, 0.18);
+    ctx.fillStyle = C.goldD; ctx.beginPath(); ctx.moveTo(-84, -18); ctx.quadraticCurveTo(0, -40, 84, -18); ctx.lineTo(70, 38); ctx.quadraticCurveTo(0, 62, -70, 38); ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.clip();
+    for (let r = 0; r < 4; r++) for (let c = -5; c <= 5; c++) { const sx = c * 18 + (r % 2 ? 9 : 0), sy = -24 + r * 17; ctx.fillStyle = r % 2 ? C.gold : '#F2CC62'; ctx.beginPath(); ctx.arc(sx, sy, 10, 0, Math.PI); ctx.fill(); }
+    ctx.restore();
+    circle(0, 10, 15, C.flame); circle(0, 10, 8, C.flameCore);
+    glint(-40 + ((t * 0.6) % 1) * 80, -6, 14, 0.8);
+    ctx.restore();
+  }
+  // head
+  ell(-86, -70, 16, 22, C.dskinD); ell(86, -70, 16, 22, C.dskinD);   // ears
+  ell(0, -76, 80, 76, C.dskin);
+  ctx.fillStyle = C.dhair; ctx.beginPath(); ctx.moveTo(-58, -128); ctx.quadraticCurveTo(0, -168, 58, -128); ctx.quadraticCurveTo(20, -140, 4, -116); ctx.quadraticCurveTo(-20, -142, -58, -128); ctx.fill();
+  ell(-40, -46, 16, 10, '#E58F7A'); ell(40, -46, 16, 10, '#E58F7A');
+  for (const sx of [-1, 1]) {
+    const ex = sx * 30, ey = -72;
+    if (eyes === 'closed') { ctx.strokeStyle = C.dhair; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(ex - 14, ey); ctx.quadraticCurveTo(ex, ey + 9, ex + 14, ey); ctx.stroke(); }
+    else { ell(ex, ey, 13, 12, '#FFFFFF'); circle(ex, ey + 1, 9, '#2A1810'); circle(ex + 3, ey - 3, 3, '#FFFFFF'); }
+  }
+  ctx.strokeStyle = C.dskinD; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-4, -56); ctx.quadraticCurveTo(-7, -44, 2, -42); ctx.stroke();
+  ctx.fillStyle = '#B5443F'; ctx.beginPath();
+  if (mouth === 'smile') { ctx.moveTo(-16, -30); ctx.quadraticCurveTo(0, -16, 16, -30); ctx.quadraticCurveTo(0, -24, -16, -30); } else { ctx.moveTo(-10, -28); ctx.quadraticCurveTo(0, -22, 10, -28); ctx.quadraticCurveTo(0, -26, -10, -28); }
+  ctx.fill();
+  if (kundal > 0) {   // golden earrings
+    ctx.save(); ctx.globalAlpha *= kundal;
+    for (const sx of [-1, 1]) { glow(sx * 90, -42, 60, C.flame, 0.3); ctx.strokeStyle = C.gold; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(sx * 90, -38, 15, 0, TAU); ctx.stroke(); circle(sx * 90, -38, 6, C.flame); }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// pitari(x,y,s,t,{bed,baby,babyY,wax,glowA,a}): Kunti's wicker basket-box, seen slightly from above; origin = bottom centre. s:1 ≈ 420 wide, 190 tall.
+// bed 0..1 soft sheet + pillow inside · baby 0..1 the baby lying in it (babyY lifts him above, for lowering) · wax 0..1 waxed sheen + a sweeping glint.
+export function pitari(x, y, s = 1, t = 0, { bed = 1, baby = 0, babyY = 0, wax = 1, glowA = 0, a = 1 } = {}) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  if (glowA) glow(0, -150, 360, C.flame, glowA);
+  const topY = -190, rx = 210, ry = 58;
+  ell(0, topY, rx, ry, '#7A4E2A'); ell(0, topY + 6, rx - 18, ry - 14, '#4A2E18');   // rim + dark inside
+  if (bed > 0) { ctx.save(); ctx.globalAlpha *= bed; ell(0, topY + 8 + (1 - bed) * -40, rx - 26, ry - 20, C.cream); ell(-110, topY + 2 + (1 - bed) * -40, 62, 26, '#FFF6E2'); ctx.strokeStyle = C.creamD; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-60, topY + 20); ctx.quadraticCurveTo(40, topY + 34, 150, topY + 12); ctx.stroke(); ctx.restore(); }
+  if (baby > 0) { ctx.save(); ctx.globalAlpha *= baby; ctx.translate(-10, topY - 8 - babyY); ctx.rotate(-Math.PI / 2); babyKarna(0, 0, 0.5, t, { glowA: 0.3 }); ctx.restore(); }
+  // front wall (woven body)
+  ctx.save(); ctx.beginPath(); ctx.moveTo(-rx, topY); ctx.lineTo(-rx + 26, 0); ctx.quadraticCurveTo(0, 30, rx - 26, 0); ctx.lineTo(rx, topY); ctx.quadraticCurveTo(0, topY + ry * 1.1, -rx, topY); ctx.closePath();
+  ctx.fillStyle = '#A8723E'; ctx.fill(); ctx.clip();
+  for (let r = 0; r < 7; r++) { const yy = topY + 20 + r * 28; ctx.fillStyle = r % 2 ? '#94612F' : '#B88248'; ctx.fillRect(-rx, yy, rx * 2, 14); }
+  ctx.strokeStyle = '#7A4E2A'; ctx.lineWidth = 6; for (let i = -9; i <= 9; i++) { ctx.beginPath(); ctx.moveTo(i * 24, topY); ctx.lineTo(i * 22, 30); ctx.stroke(); }
+  if (wax > 0) { ctx.globalAlpha = 0.22 * wax * a; ctx.fillStyle = '#FFF3D0'; ctx.fillRect(-rx, topY, rx * 2, 60); ctx.globalAlpha = 0.5 * wax * a; const gx = -rx + ((t * 0.45) % 1.4) * rx * 2; ctx.fillStyle = '#FFFBEA'; ctx.beginPath(); ctx.moveTo(gx, topY); ctx.lineTo(gx + 40, topY); ctx.lineTo(gx - 20, 30); ctx.lineTo(gx - 60, 30); ctx.fill(); }
+  ctx.restore();
+  ctx.strokeStyle = '#6A4022'; ctx.lineWidth = 16; ctx.beginPath(); ctx.ellipse(0, topY, rx, ry, 0, 0.05 * Math.PI, 0.95 * Math.PI); ctx.stroke();   // front rim
+  ctx.strokeStyle = C.maroon; ctx.lineWidth = 10; ctx.beginPath(); ctx.ellipse(0, topY + 8, rx - 4, ry, 0, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();   // rich cloth band
+  ctx.restore();
+}
+
+// bus(x,y,s,t,{move,lit,rider}): modern intercity bus in side view facing right; origin = ground under the middle. s:1 ≈ 940 long, 420 tall.
+// move = distance travelled (wheels turn) · rider(wx,wy) draws a passenger inside the 3rd window (clipped; window centre in bus-local px).
+export function bus(x, y, s = 1, t = 0, { move = 0, lit = 1, rider = null, color = '#C8473A', colorD = '#9E3328' } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const L = -470, R = 470, top = -420, bot = -70;
+  if (lit) glow(R + 40, -150, 220, '#FFE7A0', 0.25 * lit);   // headlight beam
+  ctx.fillStyle = colorD; rr(L, top + 8, R - L, bot - top, 40); ctx.fill();
+  ctx.fillStyle = color; rr(L, top, R - L - 6, bot - top - 14, 40); ctx.fill();
+  ctx.fillStyle = C.cream; ctx.fillRect(L + 10, -170, R - L - 30, 26); ctx.fillStyle = C.gold; ctx.fillRect(L + 10, -140, R - L - 30, 10);
+  const wins = [-380, -250, -120, 10, 140, 270];
+  wins.forEach((wx, i) => {
+    ctx.save(); rr(wx, -370, 110, 150, 14); ctx.fillStyle = lit ? '#F2D79A' : '#2A3050'; ctx.fill(); ctx.clip();
+    if (i === 2 && rider) rider(wx + 55, -295);
+    ctx.globalAlpha = 0.18; ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.moveTo(wx + 10, -370); ctx.lineTo(wx + 50, -370); ctx.lineTo(wx, -260); ctx.fill();
+    ctx.restore();
+  });
+  ctx.fillStyle = '#2A3050'; rr(390, -380, 64, 210, 16); ctx.fill();   // windscreen
+  circle(458, -120, 18, lit ? '#FFF3C4' : '#8E8E8E'); ctx.fillStyle = '#3A2A2A'; rr(L + 20, -230, 70, 140, 8); ctx.fill();   // light + door
+  for (const wx of [-300, 300]) { circle(wx, -70, 72, '#1A1A24'); circle(wx, -70, 36, '#8E98A4'); ctx.save(); ctx.translate(wx, -70); ctx.rotate(move / 72); for (let k = 0; k < 5; k++) { ctx.rotate(TAU / 5); line([[0, 0], [0, -32]], '#5A6270', 6); } ctx.restore(); }
+  ctx.restore();
+}
+
+// busStand(t, fy): city bus stand at night (cityNight skyline, platform, shelter roof on two posts, street lamp). Figures stand with feet ~fy.
+export function busStand(t, fy = 1180) {
+  cityNight(t, fy - 120);
+  ctx.fillStyle = '#2E3358'; ctx.fillRect(-300, fy - 120, W + 600, 130); ctx.fillStyle = '#5A5E80'; ctx.fillRect(-300, fy, W + 600, 30); ctx.fillStyle = '#3A3E60'; ctx.fillRect(-300, fy + 30, W + 600, H);
+  for (let i = 0; i < 10; i++) { ctx.fillStyle = '#C9C2A0'; ctx.fillRect(-80 + i * 140, fy - 56, 70, 10); }   // lane marks
+  line([[60, fy], [60, 360]], '#8E98A4', 14); glow(60, 380, 260, '#FFE7A0', 0.22); ctx.fillStyle = '#B9C2CC'; rr(20, 350, 120, 30, 12); ctx.fill();   // lamp
+}

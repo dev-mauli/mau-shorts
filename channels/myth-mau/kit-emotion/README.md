@@ -219,3 +219,13 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: ravanaShadow on the night sky is invisible without the red glow behind it; put the heads above the tree line (y ≈ 300, s 0.9).
 - Lesson: frightened woman = eyes 'open' + mouth 'sad' (sad brows); mouth 'stern' reads as angry.
 - Lesson: 155 Hindi words at hm_omega x1.08 with lead 0.3 / gap 0.15 / outro 0.5 = 58.9 s (176 words ran 66.3 s).
+
+## Added 2026-12-26 (Kunti sets baby Karna afloat run)
+- babyKarna(x,y,s,t,{eyes,glowA,kavach,kundal,wrap,mouth}): swaddled newborn, front view (origin = bundle centre); kavach 0..1 = golden scale mail at the chest with sun boss + sweeping glint, kundal 0..1 = golden sun earrings. As a held baby: woman({hands:'diya', prop:(hx,hy)=>babyKarna(hx, hy-70, 0.62)}).
+- pitari(x,y,s,t,{bed,baby,babyY,wax,glowA,a}): wax-coated wicker basket-box with a maroon cloth band (origin = bottom centre); bed 0..1 sheet + pillow, baby 0..1 lying inside (babyY lifts him for a lowering shot), wax 0..1 sheen + sweeping glint. Floats well on yamunaDusk({sun:0}) with lightRipple({color '#8FD3FF', sy 0.28}).
+- bus(x,y,s,t,{move,lit,rider,color}): modern intercity bus side view facing right (origin = ground under the middle); rider(wx,wy) draws a passenger clipped in the 3rd window (hero s 0.36 at wy+160). busStand(t,fy): city bus stand at night (skyline, road, platform, street lamp).
+- Cast presets: young Kunti = woman({unmarried, crown, saree '#8E2F5A', sareeD '#6E2246', blouse gold}); her old nurse (dhai) = woman({modern, unmarried, saree '#6E5A48', blouse '#A08060', wrinkle 0.6}); Radha = woman({modern, saree '#2F6B4F', blouse saffron}); Adhiratha = hero({epic, grey hairC + beard, moustache, wrinkle 0.5, off-white dhoti, saffron cloth}); grown Karna = hero({epic, kavach, kundal, longHair, moustache, maroon dhoti, gold cloth}).
+- Waving goodbye = woman({hands:'touch', touch:[270 + sin(lt*9)*40, -330]}). Surya without a figure = sunHot + mandala; at night put it away from the moon (x ~330) and never above a figure's head.
+- Lesson: waterFront() over a small floating basket reads as a blue column; skip it and use lightRipple rings instead.
+- Lesson: kneeling with kneelLap: y = floor - 0.2*s*1000 - 95*s so the lap sits on the floor (s 0.9 on floor 1180 → y 915).
+- Lesson: 158 Hindi words at hf_alpha x1.08 with lead 0.3 / gap 0.15 / outro 0.6 = 58.9 s (169 words ran 63.5 s).
