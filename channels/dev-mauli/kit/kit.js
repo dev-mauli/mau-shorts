@@ -1787,3 +1787,43 @@ export function shareBars(x, y, w, rows, o = {}) {
     if (o.fairLabel) mono(o.fairLabel, fx, y - 50, 32, D.green, 'center', 700); }
   ctx.restore();
 }
+
+// ═════════════════════════ DEV MAULI · NUMBERS / JSON PRECISION (added 2026-12-27) ═════════════════════════
+/** card of mono rows made of coloured segments. x,y top-left. rows: [[{t, c, box, a, b}]] (box = colour of a rounded box
+ *  around that segment, b = bold). o: size, title (window dots + title strip), a, stroke, pad, center.
+ *  Returns { h, rowY(i), segs[i][j] = {x1, x2} } (monospace, so digits in rows starting with equal-width text line up). */
+export function segCard(x, y, w, rows, o = {}) {
+  const size = o.size ?? 48, lh = size * 1.5, head = o.title != null ? 70 : 0, pad = o.pad ?? 34, a = o.a ?? 1;
+  const h = head + pad * 2 + rows.length * lh, rowY = (i) => y + head + pad + i * lh + lh / 2, segs = [];
+  if (a <= 0) return { h, rowY, segs };
+  card(x, y, w, h, { a, fill: '#151823', stroke: o.stroke ?? D.border, lw: o.lw ?? 4 });
+  ctx.save(); ctx.globalAlpha *= a;
+  if (o.title != null) { [D.pink, D.amber, D.green].forEach((c, i) => circle(x + 40 + i * 32, y + 36, 9, c));
+    mono(o.title, x + w / 2, y + 37, 30, D.dim); ctx.fillStyle = D.border; ctx.fillRect(x, y + head, w, 3); }
+  rows.forEach((row, i) => {
+    const ry = rowY(i), full = row.map((s) => s.t).join('');
+    let cx = o.center ? x + w / 2 - monoW(full, size, 700) / 2 : x + pad + 10; const out = [];
+    row.forEach((s) => {
+      const sw = monoW(s.t, size, 700), sa = s.a ?? 1;
+      if (s.box && sa > 0) { ctx.save(); ctx.globalAlpha *= sa * (s.boxA ?? 1); rr(cx - 2, ry - lh / 2 + 6, sw + 4, lh - 12, 10);
+        ctx.fillStyle = s.box + '2e'; ctx.fill(); ctx.strokeStyle = s.box; ctx.lineWidth = 5; if (s.dash) ctx.setLineDash([12, 9]); ctx.stroke(); ctx.restore(); }
+      if (sa > 0) mono(s.t, cx, ry + 2, size, s.c ?? D.text, 'left', s.b === false ? 400 : 700, sa);
+      out.push({ x1: cx, x2: cx + sw }); cx += sw; });
+    segs.push(out);
+  });
+  ctx.restore();
+  return { h, rowY, segs };
+}
+/** IEEE 754 double laid out as n bit cells in one row from x (left) at centre y. o: w (total width), h, n (64), p (0..1 reveal
+ *  left to right), color(i) (default sign pink / exponent cyan / fraction amber), alpha(i), a. Returns { X(i) left edge, cw, x2 } */
+export function doubleBits(x, y, o = {}) {
+  const n = o.n ?? 64, gap = o.gap ?? 2, w = o.w ?? 1000, h = o.h ?? 84, cw = (w - (n - 1) * gap) / n, a = o.a ?? 1;
+  const X = (i) => x + i * (cw + gap), col = o.color ?? ((i) => (i === 0 ? D.pink : i <= 11 ? D.cyan : D.amber));
+  const shown = Math.round((o.p ?? 1) * n);
+  ctx.save(); ctx.globalAlpha *= a;
+  for (let i = 0; i < shown; i++) { const c = col(i), ca = o.alpha ? o.alpha(i) : 1; if (ca <= 0) continue;
+    ctx.save(); ctx.globalAlpha *= ca; rr(X(i), y - h / 2, cw, h, Math.min(5, cw / 3));
+    ctx.fillStyle = c + (o.fill ? o.fill(i) : '40'); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
+  ctx.restore();
+  return { X, cw, x2: X(n - 1) + cw };
+}
