@@ -2929,3 +2929,204 @@ export function treadTop(x, y, s, wear = 0, edgeWear = 0) {
     ctx.globalAlpha = clamp(wear) * 0.55; rr(-120, -410, 240, 820, 30); ctx.fillStyle = C.red; ctx.fill(); ctx.restore(); }
   ctx.restore();
 }
+
+
+// ═════════════ GEAR LEVER & SHIFT FORK (added for "Stop Resting Your Hand on the Gear Lever") ═════════════
+export const GL = { boot: '#1F232C', bootFold: '#2A2F3A', stick: '#8E939E', stickHi: '#C9CED8', knob: '#23262E', knobHi: '#3A404D', mark: '#8E939E',
+  dash: '#2A2F3A', dashTop: '#3A404D', console: '#23262E', seat: '#3A404D', seatShade: '#2F3542' };
+/** manual gear stick seen from behind the driver (~300 x 640 at s 1). origin = base of the leather boot.
+ *  o = { lean (rad, pivots at the base), hl 0..1 yellow ring round the knob, red 0..1 knob ring red, wob (px knob shake) }.
+ *  Returns the knob centre { x, y } in screen coords. */
+export function gearStick(x, y, s, o = {}) {
+  const lean = o.lean || 0, L = 430;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  // boot (gaiter)
+  ctx.beginPath(); ctx.moveTo(-150, 0); ctx.quadraticCurveTo(-120, -90, -40 + Math.sin(lean) * 60, -150); ctx.lineTo(40 + Math.sin(lean) * 60, -150); ctx.quadraticCurveTo(120, -90, 150, 0); ctx.closePath();
+  ctx.fillStyle = GL.boot; ctx.fill();
+  for (let k = 0; k < 3; k++) { const yy = -30 - k * 40, w = 120 - k * 28; line([[-w + Math.sin(lean) * k * 20, yy], [w + Math.sin(lean) * k * 20, yy - 6]], GL.bootFold, 10); }
+  rr(-170, -6, 340, 26, 12); ctx.fillStyle = '#3A404D'; ctx.fill();
+  // stick
+  ctx.save(); ctx.translate(0, -40); ctx.rotate(lean);
+  rr(-17, -L, 34, L - 100, 17); ctx.fillStyle = GL.stick; ctx.fill(); rr(-17, -L, 12, L - 100, [17, 0, 0, 17]); ctx.fillStyle = GL.stickHi; ctx.fill();
+  const kx = (o.wob || 0), ky = -L;
+  ctx.restore();
+  const kp = [Math.sin(lean) * L + (o.wob || 0), -40 - Math.cos(lean) * L];
+  // knob
+  if (o.hl > 0) { ctx.save(); ctx.globalAlpha = clamp(o.hl); ctx.beginPath(); ctx.arc(kp[0], kp[1], 128, 0, TAU); ctx.lineWidth = 16; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore(); }
+  if (o.red > 0) { ctx.save(); ctx.globalAlpha = clamp(o.red); ctx.beginPath(); ctx.arc(kp[0], kp[1], 128, 0, TAU); ctx.lineWidth = 16; ctx.strokeStyle = C.red; ctx.stroke(); ctx.restore(); }
+  ell(kp[0] + 8, kp[1] + 14, 100, 92, 'rgba(0,0,0,0.3)');
+  ell(kp[0], kp[1], 100, 92, GL.knob); ell(kp[0] - 26, kp[1] - 30, 44, 30, GL.knobHi, -0.4);
+  // H pattern engraved on top
+  ctx.save(); ctx.translate(kp[0], kp[1] + 4); ctx.strokeStyle = GL.mark; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); for (const gx of [-36, 0, 36]) { ctx.moveTo(gx, -32); ctx.lineTo(gx, 32); } ctx.moveTo(-36, 0); ctx.lineTo(36, 0); ctx.stroke();
+  ctx.restore();
+  ctx.restore();
+  return { x: x + kp[0] * s, y: y + kp[1] * s };
+}
+/** driver's LEFT hand resting on top of a gear knob (India = right-hand drive, arm comes in from the lower right).
+ *  (kx, ky) = knob centre (gearStick's return), k 0..1 = how far the hand has come down onto the knob (0 = off-frame up-right),
+ *  press 0..1 squashes the palm a little (weight). */
+export function restHand(kx, ky, s, k = 1, press = 0) {
+  if (k <= 0) return;
+  const off = (1 - clamp(k)) * 520;
+  ctx.save(); ctx.translate(kx + off * 0.9, ky - off * 0.35); ctx.scale(s, s);
+  // forearm + sleeve to the lower right
+  line([[70, 10], [520, 360]], C.skinShade, 120); line([[60, -4], [500, 340]], C.skin, 116);
+  line([[300, 180], [760, 560]], C.shirt, 170); line([[330, 150], [790, 530]], C.shirtShade, 60);
+  // palm over the knob
+  const sq = 1 - press * 0.08;
+  ctx.save(); ctx.scale(1, sq);
+  ell(10, -48, 126, 84, C.skin); ell(30, -20, 110, 52, C.skinShade);
+  ell(10, -60, 112, 66, C.skin);
+  // fingers draped down the far (left) side
+  for (let i = 0; i < 4; i++) { const fx = -120 + i * 14, fy = -70 + i * 30; ctx.save(); ctx.translate(fx, fy); ctx.rotate(0.35 + i * 0.12);
+    rr(-24, -20, 48, 104 - i * 10, 24); ctx.fillStyle = C.skin; ctx.fill(); rr(-24, 50 - i * 10, 48, 34, 20); ctx.fillStyle = C.skinShade; ctx.globalAlpha = 0.5; ctx.fill(); ctx.globalAlpha = 1; ctx.restore(); }
+  // thumb on the near side
+  ctx.save(); ctx.translate(40, 20); ctx.rotate(-0.5); rr(-22, -10, 44, 96, 22); ctx.fillStyle = C.skinShade; ctx.fill(); ctx.restore();
+  ell(-10, -84, 70, 22, '#F3D2BE');
+  ctx.restore();
+  ctx.restore();
+}
+/** cabin seen from behind the driver (right-hand drive): windscreen with the road scrolling (speed px/s, 0 = parked),
+ *  dashboard, steering wheel on the right (wheel rot), right hand on the wheel, centre console. Returns { stick: [x, y] } base. */
+export function cabin(t, o = {}) {
+  const sp = o.speed ?? 300, wr = o.wheel || 0;
+  fillAll(GL.dash);
+  // windscreen
+  ctx.save(); ctx.beginPath(); ctx.moveTo(-40, 520); ctx.lineTo(80, 120); ctx.lineTo(1000, 120); ctx.lineTo(1120, 520); ctx.closePath(); ctx.clip();
+  ctx.fillStyle = C.sky; ctx.fillRect(-300, 0, W + 600, 600);
+  ctx.fillStyle = '#DDE3C8'; ctx.fillRect(-300, 360, W + 600, 60); ctx.fillStyle = '#CFDCE3'; ctx.fillRect(120, 300, 130, 80); ctx.fillRect(760, 280, 160, 100);
+  ctx.beginPath(); ctx.moveTo(380, 410); ctx.lineTo(700, 410); ctx.lineTo(1100, 560); ctx.lineTo(-20, 560); ctx.closePath(); ctx.fillStyle = CC.road; ctx.fill();
+  ctx.fillStyle = CC.roadLine; for (let k = 0; k < 5; k++) { const q = ((k / 5 + t * sp / 1500) % 1), yy = 410 + q * q * 150, w = 6 + q * 18; rr(540 - w / 2, yy, w, 6 + q * 22, 3); ctx.fill(); }
+  ctx.restore();
+  line([[80, 120], [-40, 520]], '#1F232C', 40); line([[1000, 120], [1120, 520]], '#1F232C', 40); ctx.fillStyle = '#1F232C'; ctx.fillRect(-300, 80, W + 600, 50);
+  rr(470, 132, 140, 40, 12); ctx.fillStyle = '#3A404D'; ctx.fill();
+  // dashboard
+  ctx.beginPath(); ctx.moveTo(-300, 500); ctx.quadraticCurveTo(540, 440, 1380, 500); ctx.lineTo(1380, 760); ctx.lineTo(-300, 760); ctx.closePath(); ctx.fillStyle = GL.dashTop; ctx.fill();
+  rr(-300, 640, W + 600, 130, 0); ctx.fillStyle = GL.dash; ctx.fill();
+  rr(330, 600, 260, 120, 20); ctx.fillStyle = '#1F232C'; ctx.fill(); for (let k = 0; k < 3; k++) { rr(352 + k * 80, 624, 56, 72, 12); ctx.fillStyle = '#3A404D'; ctx.fill(); }
+  // centre console + seats
+  ctx.beginPath(); ctx.moveTo(260, 760); ctx.lineTo(560, 760); ctx.lineTo(640, 1920); ctx.lineTo(160, 1920); ctx.closePath(); ctx.fillStyle = GL.console; ctx.fill();
+  rr(-300, 1240, 420, 900, 80); ctx.fillStyle = GL.seat; ctx.fill(); rr(700, 1180, 700, 900, 90); ctx.fillStyle = GL.seat; ctx.fill(); rr(700, 1180, 80, 900, [90, 0, 0, 90]); ctx.fillStyle = GL.seatShade; ctx.fill();
+  // steering wheel + right hand
+  steerWheel(820, 820, 1.05, wr);
+  if (o.rightHand !== false) { const a = wr - 0.15, hx = 820 + Math.cos(a) * 189, hy = 820 + Math.sin(a) * 189;
+    line([[hx + 40, hy + 60], [hx + 260, hy + 560]], C.shirt, 150); ell(hx, hy, 58, 74, C.skin); ell(hx + 10, hy + 24, 50, 40, C.skinShade); }
+  return { stick: [410, 1120] };
+}
+/** x-ray cutaway of a manual gearbox selector (origin = centre of the sliding collar on the shaft; ~1120 x 1130 at s 1).
+ *  From the top: gear knob + lever through the cabin floor (pivot ball) → shift rail → selector fork whose pad sits in the
+ *  groove of the collar (synchro sleeve) → collar between two gears on the spinning shaft.
+ *  o = { spin: shaft clock (rad-ish, scroll), slide -1..1 (collar shifts left/right gear, lever leans the opposite way),
+ *        press 0..1 (hand weight: red arrow on the knob, pad pushed against the spinning groove wall: red rub glow + flecks),
+ *        wear 0..1 (pad + groove wall eaten, red), hl 'lever'|'fork'|'groove'|'collar'|'shaft'|'gears', engage 0..1 dog teeth yellow }
+ *  Returns screen points { knob, pivot, rail, fork, pad, groove, collar, shaft, gearL, gearR }. */
+export function shiftX(x, y, s, t, o = {}) {
+  const sl = clamp(o.slide || 0, -1, 1), dx = sl * 78, press = clamp(o.press || 0), wear = clamp(o.wear || 0), hl = o.hl || '', sp = o.spin ?? t * 3;
+  const H1 = (on) => (on ? C.yellow : C.cyan);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const stripes = (x0, y0, w, h, phase, col, a = 0.5) => { ctx.save(); rr(x0, y0, w, h, 10); ctx.clip(); ctx.globalAlpha = a; ctx.fillStyle = col;
+    for (let k = -1; k < 8; k++) { const yy = y0 + ((k * (h / 6) + phase * 60) % h + h) % h - h / 6; ctx.fillRect(x0, yy, w, h / 14); } ctx.restore(); };
+  const box = (bx, by, bw, bh, r, on, lw = 8) => { rr(bx, by, bw, bh, r); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = on ? lw + 4 : lw; ctx.strokeStyle = H1(on); ctx.stroke(); };
+  // housing + floor
+  rr(-560, -300, 1120, 600, 40); ctx.lineWidth = 8; ctx.strokeStyle = C.cyan; ctx.globalAlpha = 0.55; ctx.stroke(); ctx.globalAlpha = 1;
+  line([[-560, -360], [560, -360]], C.cyan, 6);
+  ctx.save(); ctx.globalAlpha = 0.35; for (let k = 0; k < 12; k++) line([[-540 + k * 95, -360], [-510 + k * 95, -390]], C.cyan, 4); ctx.restore();
+  // shaft (spins: stripes)
+  box(-540, -30, 1080, 60, 14, hl === 'shaft', 7); stripes(-540, -30, 1080, 60, sp, C.cyan, 0.35);
+  // gears left / right (teeth up and down), dog-teeth facing the collar
+  const gear = (gx, side) => { const on = hl === 'gears'; ctx.save(); ctx.translate(gx, 0);
+    box(-85, -200, 170, 400, 24, on); stripes(-85, -200, 170, 400, sp * 0.8, C.cyan, 0.3);
+    ctx.fillStyle = on ? C.yellow : C.cyan; for (let k = 0; k < 5; k++) { ctx.fillRect(-75 + k * 34, -222, 20, 24); ctx.fillRect(-75 + k * 34, 198, 20, 24); }
+    const eg = clamp(o.engage || 0) * (Math.sign(sl) === -side ? 1 : 0); ctx.fillStyle = eg > 0.5 ? C.yellow : C.cyan;
+    for (const yy of [-110, -50, 40, 100]) ctx.fillRect(side > 0 ? -105 : 85, yy - 12, 20, 24);
+    ctx.restore(); };
+  gear(-250, 1); gear(250, -1);
+  // collar (sleeve) with a groove at the top + bottom
+  const cx = dx, gw = 46, gd = 46, cw = 160, ch = 120;
+  const colOn = hl === 'collar';
+  ctx.save(); ctx.translate(cx, 0);
+  ctx.beginPath(); ctx.moveTo(-cw / 2, -ch); ctx.lineTo(-gw / 2, -ch); ctx.lineTo(-gw / 2, -ch + gd); ctx.lineTo(gw / 2, -ch + gd); ctx.lineTo(gw / 2, -ch); ctx.lineTo(cw / 2, -ch);
+  ctx.lineTo(cw / 2, ch); ctx.lineTo(gw / 2, ch); ctx.lineTo(gw / 2, ch - gd); ctx.lineTo(-gw / 2, ch - gd); ctx.lineTo(-gw / 2, ch); ctx.lineTo(-cw / 2, ch); ctx.closePath();
+  ctx.fillStyle = C.xnavy; ctx.fill(); ctx.save(); ctx.clip(); ctx.globalAlpha = 0.45; ctx.fillStyle = C.cyan; for (let k = -1; k < 8; k++) { const yy = -ch + ((k * 40 + sp * 60) % 240 + 240) % 240 - 40; ctx.fillRect(-cw / 2, yy, cw, 14); } ctx.restore();
+  ctx.lineWidth = colOn ? 12 : 8; ctx.strokeStyle = H1(colOn); ctx.stroke();
+  // dog teeth on the collar ends
+  ctx.fillStyle = clamp(o.engage || 0) > 0.5 ? C.yellow : C.cyan; for (const yy of [-80, -20, 30, 90]) { ctx.fillRect(-cw / 2 - 18, yy - 10, 18, 20); ctx.fillRect(cw / 2, yy - 10, 18, 20); }
+  // groove highlight / wear on its right wall
+  if (hl === 'groove') { rr(-gw / 2 - 14, -ch - 14, gw + 28, gd + 28, 10); ctx.lineWidth = 10; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+  if (wear > 0) { ctx.save(); ctx.globalAlpha = wear; ctx.fillStyle = C.red; ctx.fillRect(gw / 2 - 4, -ch, 10 + wear * 10, gd); ctx.restore(); }
+  ctx.restore();
+  // rail + fork + pad
+  const lean = -sl * 0.2, pivY = -360, Lu = 460, Ld = 90;
+  const railY = -260, railX = Math.sin(-lean) * Ld + dx * 0;
+  const fx = dx;
+  box(-500 + dx, railY - 20, 1000, 40, 14, hl === 'rail', 6);
+  const fOn = hl === 'fork';
+  const padShift = press * 9; // pad pushed into the right wall
+  ctx.beginPath(); ctx.moveTo(fx - 36, railY - 30); ctx.lineTo(fx + 36, railY - 30); ctx.lineTo(fx + 30, -ch - 20); ctx.lineTo(fx - 30, -ch - 20); ctx.closePath();
+  ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = fOn ? 12 : 8; ctx.strokeStyle = H1(fOn); ctx.stroke();
+  // fork prongs hugging the collar (outline, behind)
+  ctx.save(); ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(fx, 0, ch + 30, -Math.PI * 0.78, -Math.PI * 0.22); ctx.lineWidth = 10; ctx.strokeStyle = H1(fOn); ctx.stroke(); ctx.restore();
+  const pw = (gw - 14) * (1 - wear * 0.45), ph = gd + 4;
+  const pdx = fx + padShift - wear * 6;
+  rr(pdx - pw / 2, -ch - 20, pw, ph + 10, 6); ctx.fillStyle = wear > 0.2 ? C.red : (fOn ? C.yellow : C.cyan); ctx.fill();
+  // rub glow + flecks
+  if (press > 0) { const gx = fx + gw / 2, gy = -ch + gd / 2; ctx.save(); ctx.globalAlpha = press * (0.55 + 0.25 * Math.sin(t * 30)); circle(gx, gy, 34, C.red); ctx.restore();
+    ctx.save(); for (let i = 0; i < 14; i++) { const q = (t * 1.6 + rnd(i)) % 1; ctx.globalAlpha = press * (1 - q);
+      circle(gx + 10 + q * (40 + rnd(i + 3) * 140), gy - 10 - q * (60 + rnd(i + 5) * 120) + q * q * 120, 5 + rnd(i + 1) * 5, rnd(i + 2) > 0.5 ? C.yellow : C.red); } ctx.restore(); }
+  // lever: pivot ball in the floor, knob up top
+  const lOn = hl === 'lever';
+  const top = [Math.sin(lean) * Lu, pivY - Math.cos(lean) * Lu], bot = [-Math.sin(lean) * Ld + dx * 0.0, pivY + Math.cos(lean) * Ld];
+  line([top, [bot[0] + dx * 0.0, bot[1]]], H1(lOn), 26); line([[bot[0], bot[1]], [fx, railY]], H1(lOn), 14);
+  circle(0, pivY, 42, C.xnavy); ctx.beginPath(); ctx.arc(0, pivY, 42, 0, TAU); ctx.lineWidth = 8; ctx.strokeStyle = H1(lOn); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(top[0], top[1], 84, 74, 0, 0, TAU); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = lOn ? 12 : 9; ctx.strokeStyle = H1(lOn); ctx.stroke();
+  if (press > 0) { ctx.save(); ctx.globalAlpha = press; ctx.translate(top[0], top[1] - 150 - 10 * Math.sin(t * 6)); ctx.beginPath();
+    ctx.moveTo(-26, -90); ctx.lineTo(26, -90); ctx.lineTo(26, -10); ctx.lineTo(60, -10); ctx.lineTo(0, 50); ctx.lineTo(-60, -10); ctx.lineTo(-26, -10); ctx.closePath(); ctx.fillStyle = C.red; ctx.fill(); ctx.restore(); }
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  return { knob: P(top[0], top[1]), pivot: P(0, pivY), rail: P(fx + 300, railY), fork: P(fx, (railY - ch) / 2 - 10), pad: P(pdx, -ch + gd / 2),
+    groove: P(cx, -ch + gd / 2), collar: P(cx, ch - 30), shaft: P(420, 0), gearL: P(-250, 200), gearR: P(250, 200) };
+}
+/** x-ray macro of the fork pad inside the collar groove (fills the frame). The groove walls slide past (the collar spinning),
+ *  press pushes the pad onto the right wall: red rub glow + flecks; wear 0..1 eats the pad (red) and cuts a notch in the wall.
+ *  Returns { pad, wall } screen points. */
+export function forkMacro(t, o = {}) {
+  const press = clamp(o.press ?? 1), wear = clamp(o.wear || 0), sp = o.spin ?? t;
+  fillAll(C.navy);
+  const gx0 = 300, gx1 = 780, gyTop = 760, gyBot = 1180;
+  // collar body (two walls + floor), surface lines scroll down = spinning
+  const wall = (x0, w) => { rr(x0, gyTop - 40, w, 1000, 20); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = C.cyan; ctx.stroke();
+    ctx.save(); rr(x0, gyTop - 40, w, 1000, 20); ctx.clip(); ctx.globalAlpha = 0.4; ctx.fillStyle = C.cyan; for (let k = -1; k < 12; k++) { const yy = gyTop - 40 + ((k * 110 + sp * 520) % 1210 + 1210) % 1210 - 110; ctx.fillRect(x0, yy, w, 30); } ctx.restore(); };
+  wall(-300, gx0 + 300); wall(gx1, W + 300 - gx1);
+  rr(gx0, gyBot, gx1 - gx0, 800, 0); ctx.fillStyle = C.xnavy; ctx.fill(); line([[gx0, gyBot], [gx1, gyBot]], C.cyan, 10);
+  // wear notch on the right wall
+  if (wear > 0) { ctx.save(); ctx.beginPath(); ctx.moveTo(gx1, 830); ctx.lineTo(gx1 + 70 * wear, 880); ctx.lineTo(gx1 + 70 * wear, 1060); ctx.lineTo(gx1, 1110); ctx.closePath(); ctx.fillStyle = C.navy; ctx.fill();
+    ctx.lineWidth = 10; ctx.strokeStyle = C.red; ctx.stroke(); ctx.restore(); }
+  // fork arm from above + pad
+  const pr = press * 30 + wear * 60, padW = 300 * (1 - wear * 0.35);
+  const px1 = gx1 - 6 + wear * 60, px0 = px1 - padW, amx = px1 - 150;
+  rr(amx - 110, 160, 220, 690, 30); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = C.cyan; ctx.stroke();
+  rr(px0, 820, padW, 300, 24); ctx.fillStyle = wear > 0.15 ? C.red : C.cyan; ctx.globalAlpha = 0.9; ctx.fill(); ctx.globalAlpha = 1;
+  if (wear > 0) { ctx.save(); ctx.globalAlpha = 1 - wear * 0.5; rr(px0, 820, padW * (1 - wear), 300, 24); ctx.fillStyle = C.cyan; ctx.fill(); ctx.restore(); }
+  // contact glow + flecks
+  if (press > 0) { ctx.save(); ctx.globalAlpha = press * (0.5 + 0.3 * Math.sin(t * 28)); rr(px1 - 30, 830, 80, 280, 30); ctx.fillStyle = C.red; ctx.fill(); ctx.restore();
+    ctx.save(); for (let i = 0; i < 26; i++) { const q = (t * 1.3 + rnd(i)) % 1; ctx.globalAlpha = press * (1 - q);
+      circle(px1 - 20 - q * (60 + rnd(i + 4) * 260), 1100 + q * (40 + rnd(i + 2) * 60) - (rnd(i + 7)) * 260, 7 + rnd(i + 1) * 7, rnd(i + 3) > 0.5 ? C.yellow : C.red); } ctx.restore();
+    ctx.save(); ctx.strokeStyle = C.white; ctx.lineWidth = 8; ctx.globalAlpha = press * 0.8;
+    for (let k = 0; k < 3; k++) { const yy = ((t * 700 + k * 120) % 360) + 800; ctx.beginPath(); ctx.moveTo(gx1 + 40, yy); ctx.lineTo(gx1 + 40, yy + 60); ctx.stroke(); } ctx.restore(); }
+  return { pad: [px0 + padW / 2, 960], wall: [gx1 + 40, 960], fork: [amx, 400] };
+}
+/** steering wheel (driver's view) with both hands on it at about quarter to three; rot turns wheel + hands. hl = yellow rings on the hands */
+export function wheelHands(x, y, s, rot = 0, hl = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  for (const sd of [-1, 1]) { const a = rot + (sd < 0 ? Math.PI + 0.25 : -0.25), hx = Math.cos(a) * 180, hy = Math.sin(a) * 180;
+    line([[hx + sd * 30, hy + 60], [hx + sd * 200, hy + 640]], C.shirt, 150); line([[hx + sd * 70, hy + 80], [hx + sd * 230, hy + 640]], C.shirtShade, 46); }
+  ctx.restore();
+  steerWheel(x, y, s, rot);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  for (const sd of [-1, 1]) { const a = rot + (sd < 0 ? Math.PI + 0.25 : -0.25), hx = Math.cos(a) * 180, hy = Math.sin(a) * 180;
+    ell(hx, hy, 62, 78, C.skin, a); ell(hx + sd * 8, hy + 22, 52, 40, C.skinShade, a);
+    for (let k = 0; k < 3; k++) line([[hx - 30 * sd, hy - 30 + k * 26], [hx + 4 * sd, hy - 30 + k * 26]], C.skinShade, 6);
+    if (hl > 0) { ctx.save(); ctx.globalAlpha = clamp(hl); ctx.beginPath(); ctx.arc(hx, hy, 110, 0, TAU); ctx.lineWidth = 14; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore(); } }
+  ctx.restore();
+}

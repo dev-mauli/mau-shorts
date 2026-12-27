@@ -224,3 +224,15 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: a big number over the sidewall duplicates the caption right under it ("51 PSI" twice): use a small pill above the arc and push the camera into the text.
 - Lesson: V.weight's label overflows at 6+ letters ('WEIGHT'); use 'KG' or another short word.
 - Lesson: a "SHOWN EXAGGERATED" note (cyan, 34 px) keeps exaggerated x-ray deformations honest.
+
+## Added 2026-12-27 (Stop Resting Your Hand on the Gear Lever)
+- V.GL interior palette · V.cabin(t,{speed,wheel,rightHand}) cabin seen from behind a right-hand-drive driver: windscreen with scrolling road, dash, steering wheel on the right, centre console; returns {stick} = gear-stick base point. Pass rightHand:false (the right hand sits at the frame edge and reads as a blob after the push-in).
+- V.gearStick(x,y,s,{lean,hl,red,wob}) manual gear stick + boot + knob with H pattern (origin = boot base), returns knob centre · V.restHand(kx,ky,s,k,press) driver's LEFT hand resting on the knob, arm from the lower right; k 0..1 brings it in, press squashes it.
+- V.shiftX(x,y,s,t,{spin,slide,engage,press,wear,hl}) x-ray selector cutaway: knob + lever through the floor pivot → shift rail → selector fork whose pad sits in the groove of the sliding collar between two gears on the spinning shaft. slide ±1 engages a gear (dog teeth yellow with engage), press = red arrow on the knob + red rub glow and flecks at the groove, wear = red pad/groove. hl 'lever'|'fork'|'groove'|'collar'|'shaft'|'gears'|'rail'. Best s 0.78 at (540, 900). Returns {knob,pivot,rail,fork,pad,groove,collar,shaft,gearL,gearR}.
+- V.forkMacro(t,{press,wear,spin}) x-ray macro: fork arm + pad in the collar groove, walls scroll (spinning), pad rubs the right wall (red glow, flecks), wear eats pad and notches the wall. Returns {pad,wall,fork}. Put the SHOWN EXAGGERATED note at the top (y 140): at y 1225 it sits on the caption.
+- V.wheelHands(x,y,s,rot,hl) steering wheel with both hands at quarter to three (driver view), hl = yellow rings on the hands; works inside V.inset at s 0.5.
+- Lesson: V.restHand at the same scale as gearStick hides the whole knob; use hand s ≈ 0.8 × stick s.
+- Lesson: pills at y 300 over V.gearPlate at s 1.2-1.25 (y 820) cover the 1/3/5 labels: put them at y 170.
+- Lesson: a top-down car dodging a cone must stay clear until the cone is past its tail: lane = 760 - 380*clamp(sin(PI*q)*1.6), cone x 760, or it reads as a hit.
+- Lesson: a pill timed on the last word of a short line ("shift") never shows before the cut; time it on the first word of the clause ("only").
+- Lesson: pills at x 840 with 8+ letters at size 60 clip the right edge after the push-in; keep x <= 780.
