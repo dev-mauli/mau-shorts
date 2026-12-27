@@ -2562,3 +2562,14 @@ export function busStand(t, fy = 1180) {
   for (let i = 0; i < 10; i++) { ctx.fillStyle = '#C9C2A0'; ctx.fillRect(-80 + i * 140, fy - 56, 70, 10); }   // lane marks
   line([[60, fy], [60, 360]], '#8E98A4', 14); glow(60, 380, 260, '#FFE7A0', 0.22); ctx.fillStyle = '#B9C2CC'; rr(20, 350, 120, 30, 12); ctx.fill();   // lamp
 }
+
+// kusha grass mat spread on the earth (a forest bed), origin = mat centre; w/h in px at s 1
+export function kushaMat(x, y, s = 1, { w = 1350, h = 260, k = 1, n = 70 } = {}) {
+  const mw = w * s, mh = h * s;
+  ell(x, y, mw / 2, mh / 2, '#2A4A30');
+  for (let i = 0; i < n; i++) {
+    const u = rnd(i * 1.3), v = rnd(i * 3.7) - 0.5; if (u > k) continue;
+    const gx = x - mw * 0.42 + u * mw * 0.84, gy = y + v * mh * 0.8;
+    line([[gx - 40 * s, gy + 10 * s], [gx + 40 * s, gy - 8 * s]], i % 3 ? '#8FA85A' : '#C9B76A', 10 * s);
+  }
+}

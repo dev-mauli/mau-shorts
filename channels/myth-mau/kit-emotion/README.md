@@ -229,3 +229,12 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: waterFront() over a small floating basket reads as a blue column; skip it and use lightRipple rings instead.
 - Lesson: kneeling with kneelLap: y = floor - 0.2*s*1000 - 95*s so the lap sits on the floor (s 0.9 on floor 1180 → y 915).
 - Lesson: 158 Hindi words at hf_alpha x1.08 with lead 0.3 / gap 0.15 / outro 0.6 = 58.9 s (169 words ran 63.5 s).
+
+## Added 2026-12-27 (Guha keeps watch run)
+- kushaMat(x,y,s,{w,h,k}): kusha grass mat on the earth (k 0..1 = grass spreading). Sleeping pair pattern: kushaMat at (x+60s, y-95s), then Sita = woman rotated -PI/2 at (x, y-250s) and Ram = hero rotated -PI/2 at (x, y+60s), heads to the left (s 0.36 wide, 0.6-0.66 close).
+- Cast presets: Nishadraj Guha = hero({epic, skinC '#7A4E34', skinDC '#5E3A26', moustache, beard '#2A1C18', crown, dhoti '#3E6B4A', clothC '#C8923A', hands bow}); his kinsmen = the same without crown/beard under ctx.filter brightness(0.28); Ram in vanvas = hero({epic, skinC '#4E6FA8', yellow dhoti, saffron cloth, hands bow}); Lakshmana = hero({epic, moustache, saffron dhoti, yellow cloth, hands bow}).
+- Sick-child bed: child() rotated -PI/2 on bed() pillow + a blanket rr; wet cloth (patti) = small pale rr on the forehead; clock() hands racing for a long night.
+- Lesson: hero hands 'bless' at s ~0.95 reads as a wave; for gentle refusal/acceptance use hands 'hold' with the prop (lota).
+- Lesson: clean-shaven Lakshmana close-up (with earrings + bindu) reads soft/feminine: give him a thin moustache. Draw a glow BEFORE the figure or it hazes the face.
+- Lesson: 'हम सब धनुष लेकर' and 'अब आप आराम कीजिए' wrap at 128 px: keep them to 1-2 word chunks. Avoid ईं ('आईं') in caps; reword.
+- Lesson: 161 Hindi words at hm_omega x1.08 with lead 0.3 / gap 0.16 / outro 0.7 = 59.5 s (voice ends 58.7 s; 185 words would run ~68 s).
