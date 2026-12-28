@@ -2573,3 +2573,84 @@ export function kushaMat(x, y, s = 1, { w = 1350, h = 260, k = 1, n = 70 } = {})
     line([[gx - 40 * s, gy + 10 * s], [gx + 40 * s, gy - 8 * s]], i % 3 ? '#8FA85A' : '#C9B76A', 10 * s);
   }
 }
+
+// ── Added 2026-12-28 (Sukanya and Chyavana run) ─────────────────────────────
+// valmika (anthill) that has grown over a rishi in tapas. origin = ground centre; h 0..1 = how much of the mound stands
+// (crumbling reveals what is drawn before it); glints 0..1 = two small shining points near the top (the rishi's eyes).
+export function anthill(x, y, s = 1, t = 0, { h = 1, glints = 0, seed = 3 } = {}) {
+  if (h <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const top = -560 * h;
+  ctx.fillStyle = '#9A6A44'; ctx.beginPath(); ctx.moveTo(-300, 0);
+  ctx.bezierCurveTo(-280, top * 0.45, -170, top * 0.95, -60, top); ctx.quadraticCurveTo(0, top - 40 * h, 60, top);
+  ctx.bezierCurveTo(170, top * 0.95, 280, top * 0.45, 300, 0); ctx.closePath(); ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.fillStyle = '#82573A'; for (let i = 0; i < 7; i++) { const yy = -40 - i * 78 * h; rr(-280 + rnd(i * seed) * 120, yy, 240 + rnd(i + 5) * 200, 16, 8); ctx.fill(); }
+  ctx.fillStyle = '#B5845A'; for (let i = 0; i < 12; i++) circle(-220 + rnd(i * 1.7) * 440, -30 - rnd(i * 3.1) * 520 * h, 8 + rnd(i) * 8, '#B5845A');
+  ctx.restore();
+  ell(0, 6, 330, 30, 'rgba(110,74,46,0.5)');
+  if (glints > 0.01 && h > 0.7) { const p = 0.7 + Math.sin(t * 5) * 0.3; for (const gx of [-34, 34]) { glow(gx, top + 150, 50, '#FFE7A0', 0.35 * glints * p, 3); circle(gx, top + 150, 9, `rgba(255,240,190,${glints})`); } }
+  ctx.restore();
+}
+// dust crumbs falling from a crumbling anthill (k 0..1 progress)
+export function crumbs(x, y, w, k, { n = 18, seed = 4, a = 1 } = {}) {
+  ctx.save(); for (let i = 0; i < n; i++) { const p = clamp(k * 1.4 - rnd(i * seed) * 0.4); if (p <= 0) continue; ctx.globalAlpha = a * (1 - p);
+    circle(x - w / 2 + rnd(i * 2.3) * w, y + p * 260 + rnd(i) * 30, 6 + rnd(i + 7) * 6, '#9A6A44'); } ctx.restore();
+}
+// close-up of two clasped hands: his hand from the right (sleeve), hers from the left on top (bangles). origin = clasp centre.
+export function handsHold(x, y, s = 1, t = 0, { his = '#C99572', hisD = '#A8774F', hers = C.dskin, hersD = C.dskinD, sleeve = '#8E6A4A', sareeC = '#8E2F5A', wrinkle = 0.6, glowA = 0.2 } = {}) {
+  ctx.save(); ctx.translate(x, y + Math.sin(t * 1.4) * 4); ctx.scale(s, s);
+  if (glowA) glow(0, 0, 420, C.flame, glowA);
+  // his forearm + sleeve from the right
+  ctx.fillStyle = his; ctx.beginPath(); ctx.moveTo(700, 40); ctx.lineTo(120, 70); ctx.lineTo(110, 170); ctx.lineTo(700, 200); ctx.fill();
+  ctx.fillStyle = sleeve; ctx.fillRect(430, 10, 400, 230); ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(430, 10, 30, 230);
+  // his palm under, fingers curling round her hand (seen below)
+  ctx.fillStyle = his; rr(-120, 50, 280, 150, 70); ctx.fill();
+  for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? his : hisD; rr(-170 + i * 8, 70 + i * 30, 120, 36, 18); ctx.fill(); }
+  // her forearm from the left with bangles
+  ctx.fillStyle = hers; ctx.beginPath(); ctx.moveTo(-700, -20); ctx.lineTo(-150, 30); ctx.lineTo(-150, 150); ctx.lineTo(-700, 130); ctx.fill();
+  ctx.fillStyle = sareeC; ctx.beginPath(); ctx.moveTo(-760, -70); ctx.lineTo(-470, -50); ctx.lineTo(-460, 180); ctx.lineTo(-760, 180); ctx.fill();
+  for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? C.red : C.gold; rr(-440 + i * 30, -30 + i * 1.5, 22, 176, 10); ctx.fill(); }
+  // her hand resting over his, fingers wrapping across the back of his hand
+  ctx.fillStyle = hers; rr(-190, 20, 250, 135, 62); ctx.fill();
+  for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? hers : hersD; rr(10, 34 + i * 30, 200 - Math.abs(i - 1.5) * 22, 32, 16); ctx.fill(); }
+  ctx.fillStyle = hers; rr(-60, -6, 120, 44, 22); ctx.fill();   // thumb over the top
+  ctx.strokeStyle = hersD; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-60, 60); ctx.quadraticCurveTo(-10, 50, 20, 60); ctx.stroke();
+  // age lines on both
+  if (wrinkle) { ctx.strokeStyle = `rgba(110,70,45,${0.45 * wrinkle})`; ctx.lineWidth = 4; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(220 + i * 40, 100); ctx.quadraticCurveTo(235 + i * 40, 120, 225 + i * 40, 150); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-300 + i * 40, 10); ctx.quadraticCurveTo(-290 + i * 40, 30, -300 + i * 40, 60); ctx.stroke(); } }
+  ctx.restore();
+}
+// reading glasses (round lenses, gold rim). origin = bridge centre; open 0..1 unfolds the temples.
+export function chashma(x, y, s = 1, rot = 0, { a = 1, open = 1 } = {}) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  for (const cx of [-62, 62]) { circle(cx, 0, 50, 'rgba(200,230,245,0.35)'); ctx.strokeStyle = C.goldD; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(cx, 0, 50, 0, TAU); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, 0, 34, -2.4, -1.6); ctx.stroke(); }
+  ctx.strokeStyle = C.goldD; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-14, -6); ctx.quadraticCurveTo(0, -18, 14, -6); ctx.stroke();
+  ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-110, -8); ctx.lineTo(-110 - 90 * open, -8 + 30 * (1 - open)); ctx.moveTo(110, -8); ctx.lineTo(110 + 90 * open, -8 + 30 * (1 - open)); ctx.stroke();
+  ctx.restore();
+}
+// varmala: marigold-and-rose wedding garland hanging in a U from (x1,y1) to (x2,y2), dropping `drop` px at the middle.
+export function varmala(x1, y1, x2, y2, drop = 200, { a = 1, n = 22, r = 16 } = {}) {
+  ctx.save(); ctx.globalAlpha *= a;
+  const mx = (x1 + x2) / 2, my = Math.max(y1, y2) + drop;
+  for (let i = 0; i <= n; i++) { const u = i / n, x = (1 - u) * (1 - u) * x1 + 2 * u * (1 - u) * mx + u * u * x2, y = (1 - u) * (1 - u) * y1 + 2 * u * (1 - u) * (my + drop * 0.6) + u * u * y2;
+    circle(x, y, r, i % 3 === 0 ? '#C8323A' : i % 3 === 1 ? '#F2A33A' : '#FFC94A'); circle(x - r * 0.3, y - r * 0.3, r * 0.35, 'rgba(255,240,200,0.6)'); }
+  ctx.restore();
+}
+// photo frame on a wall (wooden, gold inner rim). contents() drawn clipped inside, in frame-local coords (0,0 = centre).
+export function photoFrame(x, y, w, h, contents = null, { a = 1 } = {}) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(0,0,0,0.25)'; rr(-w / 2 + 10, -h / 2 + 14, w, h, 10); ctx.fill();
+  ctx.fillStyle = '#6E4A2E'; rr(-w / 2, -h / 2, w, h, 10); ctx.fill(); ctx.fillStyle = C.goldD; ctx.fillRect(-w / 2 + 26, -h / 2 + 26, w - 52, h - 52);
+  ctx.save(); ctx.beginPath(); ctx.rect(-w / 2 + 34, -h / 2 + 34, w - 68, h - 68); ctx.clip(); ctx.fillStyle = '#E6CFA3'; ctx.fillRect(-w, -h, 2 * w, 2 * h); if (contents) contents(); ctx.restore();
+  ctx.restore();
+}
+// hospital bed (steel frame, white sheet, pillow) seen from the front-side. origin = mattress top centre. Draw a lying figure
+// before blanket(); blanket covers from bx0 to the foot.
+export function hospitalBed(x, y, s = 1, { blanketX = -60 } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#8A9EA8'; ctx.fillRect(-440, 40, 880, 26); ctx.fillStyle = '#5A6E78'; for (const lx of [-420, 400]) ctx.fillRect(lx, 40, 22, 260);
+  ctx.fillStyle = '#A8B8C0'; rr(-470, -180, 34, 480, 12); ctx.fill(); rr(436, -80, 34, 380, 12); ctx.fill();
+  ctx.fillStyle = '#F2F6F8'; rr(-430, -10, 860, 60, 18); ctx.fill(); ell(-320, -24, 100, 40, '#FFFFFF');
+  ctx.restore();
+}
+export function bedBlanket(x, y, s = 1, x0 = -60) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#7FA8C8'; rr(x0, -70, 430 - x0, 120, 30); ctx.fill(); ctx.fillStyle = '#9CC0DA'; rr(x0, -70, 40, 120, 20); ctx.fill(); ctx.restore(); }

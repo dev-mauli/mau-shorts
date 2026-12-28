@@ -238,3 +238,13 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: clean-shaven Lakshmana close-up (with earrings + bindu) reads soft/feminine: give him a thin moustache. Draw a glow BEFORE the figure or it hazes the face.
 - Lesson: 'हम सब धनुष लेकर' and 'अब आप आराम कीजिए' wrap at 128 px: keep them to 1-2 word chunks. Avoid ईं ('आईं') in caps; reword.
 - Lesson: 161 Hindi words at hm_omega x1.08 with lead 0.3 / gap 0.16 / outro 0.7 = 59.5 s (voice ends 58.7 s; 185 words would run ~68 s).
+
+## Added 2026-12-28 (Sukanya and Chyavana run)
+- anthill(x,y,s,t,{h,glints}): valmika mound grown over a rishi in tapas (origin = ground centre); h 0..1 lets it crumble to reveal a figure drawn before it; glints = two small shining points (the rishi's eyes, shown only as light). crumbs(x,y,w,k): falling earth crumbs.
+- handsHold(x,y,s,t,{his,hers,sleeve,sareeC,wrinkle,glowA}): close-up of an old couple's clasped hands (his from the right with a sleeve, hers from the left with bangles on top).
+- chashma(x,y,s,rot,{open}): reading glasses (works as a woman handProp). varmala(x1,y1,x2,y2,drop,{a,r}): wedding garland hung between two shoulder points. photoFrame(x,y,w,h,contents): wall photo with clipped contents (crossfade young → old). hospitalBed(x,y,s) + bedBlanket(x,y,s,x0): ward bed; draw a lying figure (hero rotated -PI/2) between them.
+- Cast presets: princess Sukanya = woman({unmarried, crown, saree '#2F6B9A', sareeD '#24547A', blouse gold}) (married after the wedding: drop unmarried); old Chyavana = hero({epic, jata, mala, tripundra, longHair, white beard + hairC '#E6E1D8', wrinkle 0.8, saffron dhoti, cloth '#F6C774', eyes closed}); King Sharyati = hero({epic, crown, moustache, beard, maroon dhoti, gold cloth}); the Ashvins and young Chyavana share ONE preset (epic, crown, kundal, moustache, yellow dhoti, white cloth) holding a kalash (physicians); old modern couple = woman({modern, saree '#8E2F5A', hairC '#A9A199', wrinkle 0.5}) + hero({modern, hairC '#CFC8C0', moustache, wrinkle 0.55, shirt '#8E6A4A'}).
+- Lesson: ell()'s 6th argument is ROTATION, not alpha: ell(..., color, 0.5) drew a big diagonal plank. Put alpha in an rgba colour.
+- Lesson: two figures side by side with hero hands 'open' cross arms over each other's faces; give them 'hold' + a prop instead. A faded figure at the frame edge (alpha 0.35) reads as a ghost: leave it out.
+- Lesson: kneelLap in daylight read as a rubber ring under a woman offering water; for serving a seated rishi a standing woman with hands 'diya' + lota prop reads better.
+- Lesson: 165 Hindi words at hf_alpha x1.08 with lead 0.3 / gap 0.13 / outro 0.6 = 58.0 s (221 words would run ~78 s, 174 ran 62.1 s).
