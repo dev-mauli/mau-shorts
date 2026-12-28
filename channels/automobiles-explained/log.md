@@ -19,3 +19,4 @@
 - 2026-12-25 | Speed breakers: why you should ease off the brake just before the bump | Driving tips & safety | Stop Braking Into Speed Breakers #shorts | https://www.youtube.com/shorts/4M0rs-yr7kI | tags 6, hashtags 5
 - 2026-12-26 | Why the pressure on your tyre's sidewall is NOT what to fill | Maintenance | Don't Fill Your Tyres to This Number #shorts | https://www.youtube.com/shorts/2u-ilDgmx1Q | tags 7, hashtags 6
 - 2026-12-27 | Why you shouldn't rest your hand on the gear lever | How car parts work | Stop Resting Your Hand on the Gear Lever #shorts | https://www.youtube.com/shorts/lQNxCzSggXM | tags 5, hashtags 7
+- 2026-12-28 | Which side is your fuel flap on? The tiny arrow on your dashboard | Car tech & features | The Tiny Arrow Next to Your Fuel Gauge #shorts | https://www.youtube.com/shorts/GFw5cIeIBJk | tags 6, hashtags 5

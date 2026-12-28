@@ -3130,3 +3130,88 @@ export function wheelHands(x, y, s, rot = 0, hl = 0) {
     if (hl > 0) { ctx.save(); ctx.globalAlpha = clamp(hl); ctx.beginPath(); ctx.arc(hx, hy, 110, 0, TAU); ctx.lineWidth = 14; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore(); } }
   ctx.restore();
 }
+
+// ═════════════ FUEL FLAP ARROW (added for "The Tiny Arrow Next to Your Fuel Gauge") ═════════════
+export const FG = { panel: '#1F232C', rim: '#3A404D', face: '#151820', mark: '#B8BCC6', icon: '#F4F1EA', needle: '#E8833A', dash: '#2A2F3A' };
+/** dashboard fuel-pump symbol (~170 x 170 at s 1), origin = centre. o = { hose 'left'|'right' (side the hose is drawn on), col, hoseHl 0..1 (hose turns yellow) } */
+export function pumpIcon(x, y, s, o = {}) {
+  const col = o.col || FG.icon, sd = o.hose === 'left' ? -1 : 1, hc = (o.hoseHl || 0) > 0.5 ? C.yellow : col;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-48, -80, 96, 150, 12); ctx.fillStyle = col; ctx.fill();
+  rr(-34, -64, 68, 44, 6); ctx.fillStyle = FG.face; ctx.fill();
+  rr(-66, 66, 132, 18, 6); ctx.fillStyle = col; ctx.fill();
+  line([[sd * 48, -44], [sd * 70, -44], [sd * 84, -26], [sd * 84, 34], [sd * 70, 48], [sd * 58, 34], [sd * 58, 0]], hc, 12);
+  rr(sd > 0 ? 62 : -90, -64, 28, 26, 6); ctx.fillStyle = hc; ctx.fill();
+  ctx.restore();
+  return [x + sd * 80 * s, y];
+}
+/** filler-side triangle beside the pump symbol: dir -1 = points left, +1 = right. col, hl 0..1 = yellow ring */
+export function fuelArrow(x, y, s, dir = -1, col = FG.icon, hl = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (hl > 0) { ctx.save(); ctx.globalAlpha = clamp(hl); ctx.beginPath(); ctx.arc(0, 0, 74, 0, TAU); ctx.lineWidth = 12; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore(); }
+  ctx.beginPath(); ctx.moveTo(dir * 40, 0); ctx.lineTo(-dir * 26, -34); ctx.lineTo(-dir * 26, 34); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+  ctx.restore();
+}
+/** big fuel gauge (~760 x 760 at s 1), origin = needle pivot. Face reaches y -360..+440 local.
+ *  o = { level 0..1 (needle), dir -1|1 (filler arrow), hose 'left'|'right', hl 'arrow'|'icon'|'gauge' (0..1 via hlA), hoseHl, arrowYellow 0..1 }.
+ *  Returns { arrow, icon, hose, tip, top } screen points. */
+export function fuelGauge(x, y, s, o = {}) {
+  const dir = o.dir ?? -1, hlA = o.hlA ?? 1, a0 = Math.PI + 0.45, a1 = TAU - 0.45, R = 300;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  circle(0, 40, 400, FG.rim); circle(0, 40, 380, FG.face);
+  if (o.hl === 'gauge') { ctx.save(); ctx.globalAlpha = clamp(hlA); ctx.beginPath(); ctx.arc(0, 40, 410, 0, TAU); ctx.lineWidth = 18; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore(); }
+  ctx.beginPath(); ctx.arc(0, 0, R, a0, a0 + 0.32); ctx.lineWidth = 22; ctx.strokeStyle = C.red; ctx.stroke();
+  for (let k = 0; k <= 8; k++) { const a = lerp(a0, a1, k / 8), big = k % 4 === 0, r0 = big ? R - 50 : R - 30;
+    line([[Math.cos(a) * r0, Math.sin(a) * r0], [Math.cos(a) * (R + 10), Math.sin(a) * (R + 10)]], FG.mark, big ? 14 : 8); }
+  ctx.font = '900 64px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = FG.mark;
+  ctx.fillText('E', Math.cos(a0) * 200, Math.sin(a0) * 200 + 10); ctx.fillText('F', Math.cos(a1) * 200, Math.sin(a1) * 200 + 10);
+  ctx.font = '900 44px Inter'; ctx.fillText('1/2', 0, -190);
+  const na = lerp(a0, a1, clamp(o.level ?? 0.7));
+  line([[-Math.cos(na) * 40, -Math.sin(na) * 40], [Math.cos(na) * (R - 24), Math.sin(na) * (R - 24)]], FG.needle, 16);
+  circle(0, 0, 34, FG.rim); circle(0, 0, 16, '#555B68');
+  const iy = 200;
+  if (o.hl === 'icon') { ctx.save(); ctx.globalAlpha = clamp(hlA); ctx.beginPath(); ctx.arc(0, iy, 132, 0, TAU); ctx.lineWidth = 14; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore(); }
+  pumpIcon(0, iy, 0.95, { hose: o.hose || 'right', hoseHl: o.hoseHl || 0 });
+  const ay = (o.arrowYellow || 0) > 0.5 ? C.yellow : FG.icon;
+  fuelArrow(dir * 175, iy, 1, dir, ay, o.hl === 'arrow' ? hlA : 0);
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  return { arrow: P(dir * 175, iy), icon: P(0, iy), hose: P((o.hose === 'left' ? -1 : 1) * 80, iy), tip: P(Math.cos(na) * (R - 24), Math.sin(na) * (R - 24)), top: P(0, -360) };
+}
+/** full-frame dashboard with one big fuel gauge (pivot at 540, 760). o = fuelGauge options. Returns fuelGauge points. */
+export function fuelDash(t, o = {}) {
+  fillAll(FG.dash);
+  rr(30, 250, 1020, 1060, 120); ctx.fillStyle = FG.panel; ctx.fill(); rr(30, 250, 1020, 50, [120, 120, 0, 0]); ctx.fillStyle = FG.rim; ctx.fill();
+  return fuelGauge(540, 760, 1, o);
+}
+/** top-down fuel-station forecourt: concrete with seams, pump island down the middle (x 540, 150 wide) with two dispensers
+ *  (y 470 and 1010, hose points returned), faint lane arrows. Cars in the lanes: left x ~330, right x ~750 (carTop s 0.75). */
+export function forecourtTop(t) {
+  fillAll(FS.floor);
+  ctx.fillStyle = FS.floorShade; for (let k = -1; k < 9; k++) ctx.fillRect(-300, k * 260 + 60, W + 600, 6);
+  ctx.fillRect(130, -300, 6, H + 600); ctx.fillRect(944, -300, 6, H + 600);
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  for (const lx of [330, 750]) for (const ly of [300, 1500]) { ctx.beginPath(); ctx.moveTo(lx, ly - 70); ctx.lineTo(lx + 40, ly - 20); ctx.lineTo(lx + 14, ly - 20); ctx.lineTo(lx + 14, ly + 60); ctx.lineTo(lx - 14, ly + 60); ctx.lineTo(lx - 14, ly - 20); ctx.lineTo(lx - 40, ly - 20); ctx.closePath(); ctx.fill(); }
+  rr(465, 120, 150, 1500, 30); ctx.fillStyle = FS.island; ctx.fill(); rr(465, 120, 150, 24, [30, 30, 0, 0]); ctx.fillStyle = FS.canopyShade; ctx.fill();
+  const D = [470, 1010];
+  for (const dy of D) { rr(485, dy - 90, 110, 180, 18); ctx.fillStyle = FS.petrol; ctx.fill(); rr(500, dy - 60, 80, 70, 10); ctx.fillStyle = FS.body; ctx.fill(); rr(500, dy - 60, 80, 22, [10, 10, 0, 0]); ctx.fillStyle = FS.screen; ctx.fill(); }
+  return { left: [[485, D[0]], [485, D[1]]], right: [[595, D[0]], [595, D[1]]] };
+}
+/** fuel flap on a top-down V.carTop (same x, y, s, nose up, no rotation). side -1 = car's left, +1 = right. o = { open 0..1, hl 0..1 yellow ring, red 0..1 red ring }. Returns the flap point (screen). */
+export function flapTop(x, y, s, side, o = {}) {
+  const lx = side * 108, ly = 112;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const op = clamp(o.open || 0);
+  rr(lx - 16, ly - 36, 32, 72, 10); ctx.fillStyle = op > 0 ? '#1F232C' : CC.blueShade; ctx.fill();
+  if (op > 0) { circle(lx, ly, 10, '#555B68'); ctx.save(); ctx.translate(lx, ly - 36); ctx.rotate(-side * op * 1.1); rr(side > 0 ? 0 : -18, 0, 18, 72, 6); ctx.fillStyle = C.white; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = CC.blueShade; ctx.stroke(); ctx.restore(); }
+  for (const [v, col] of [[o.hl || 0, C.yellow], [o.red || 0, C.red]]) if (v > 0) { ctx.save(); ctx.globalAlpha = clamp(v); ctx.beginPath(); ctx.arc(lx, ly, 72, 0, TAU); ctx.lineWidth = 14; ctx.strokeStyle = col; ctx.stroke(); ctx.restore(); }
+  ctx.restore();
+  return [x + lx * s, y + ly * s];
+}
+/** top-down fuel hose from (x0,y0) to the flap (x1,y1): dark line, nozzle block at the flap. col overrides (red = strained) */
+export function hoseTop(x0, y0, x1, y1, k = 1, col = FS.grip, mid = null) {
+  if (k <= 0) return; const m = mid || [(x0 + x1) / 2, (y0 + y1) / 2 + 40];
+  const q = (u) => [(1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * m[0] + u * u * x1, (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * m[1] + u * u * y1];
+  const pts = []; for (let i = 0; i <= 24; i++) pts.push(q(clamp(k) * i / 24)); line(pts, col, 18);
+  const e = pts[pts.length - 1]; circle(e[0], e[1], 20, col === FS.grip ? FS.petrol : col);
+}

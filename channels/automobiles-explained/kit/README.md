@@ -236,3 +236,10 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: a top-down car dodging a cone must stay clear until the cone is past its tail: lane = 760 - 380*clamp(sin(PI*q)*1.6), cone x 760, or it reads as a hit.
 - Lesson: a pill timed on the last word of a short line ("shift") never shows before the cut; time it on the first word of the clause ("only").
 - Lesson: pills at x 840 with 8+ letters at size 60 clip the right edge after the push-in; keep x <= 780.
+
+## Added 2026-12-28 (The Tiny Arrow Next to Your Fuel Gauge)
+- V.FG fuel-gauge palette · V.pumpIcon(x,y,s,{hose,hoseHl}) dashboard pump symbol with the hose on 'left'|'right' (returns hose point) · V.fuelArrow(x,y,s,dir,col,hl) the filler-side triangle (dir -1 left / +1 right, hl = yellow ring).
+- V.fuelGauge(x,y,s,{level,dir,hose,hl:'gauge'|'icon'|'arrow',hlA,hoseHl,arrowYellow}) big E–F fuel gauge, origin = needle pivot (face y -360..+440 local), pump symbol + arrow below the pivot; returns {arrow,icon,hose,tip,top}. V.fuelDash(t,o) = full-frame dash with it at (540, 760).
+- V.forecourtTop(t) top-down fuel-station forecourt (island at x 540, dispensers at y 470 / 1010, returns their left/right hose points) · V.flapTop(x,y,s,side,{open,hl,red}) fuel flap on a top-down V.carTop (side -1 left / +1 right) · V.hoseTop(x0,y0,x1,y1,k,col,mid) top-down hose with nozzle dot.
+- Lesson: top-down forecourt cars at carTop s 0.75 read too small on a phone; use s 1.0 (lanes x 330 / 750, park y 898 so the rear-quarter flap lines up with the lower dispenser) and a 0.14-0.2 push-in.
+- Lesson: an xtag pill above the fuel gauge's left side covers the E label; put it below the arrow (y ~1135, size 50).
