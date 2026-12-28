@@ -1827,3 +1827,47 @@ export function doubleBits(x, y, o = {}) {
   ctx.restore();
   return { X, cw, x2: X(n - 1) + cw };
 }
+
+// ═════════════════════════ DEV MAULI · AI SAMPLING / TEMPERATURE (added 2026-12-28) ═════════════════════════
+/** temperature dial: line-art arc gauge from vmin..vmax (default 0..2) around (x, y), radius r. o: v (needle value), ticks [values],
+ *  color (filled arc, cyan), needle (amber), label (mono readout under the hub, e.g. 'T = 1.0'), title (small label above), a, s.
+ *  The arc runs from lower-left (0.85 PI) over the top to lower-right (2.15 PI). Returns { ang(v), tip } */
+export function tempDial(x, y, r, o = {}) {
+  const a = o.a ?? 1, s = o.s ?? 1, v0 = o.vmin ?? 0, v1 = o.vmax ?? 2, A0 = Math.PI * 0.85, A1 = Math.PI * 2.15;
+  const ang = (v) => A0 + (A1 - A0) * clamp((v - v0) / (v1 - v0));
+  const v = o.v ?? 1, tip = [x + Math.cos(ang(v)) * r * 0.78, y + Math.sin(ang(v)) * r * 0.78];
+  if (a <= 0 || s <= 0) return { ang, tip };
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-x, -y);
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(x, y, r, A0, A1); ctx.strokeStyle = D.bg2; ctx.lineWidth = r * 0.16; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, r, A0, A1); ctx.strokeStyle = D.border; ctx.lineWidth = 4; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, r, A0, ang(v)); ctx.strokeStyle = o.color ?? D.cyan; ctx.lineWidth = r * 0.1; ctx.stroke();
+  for (const tv of o.ticks ?? [0, 0.5, 1, 1.5, 2]) {
+    const an = ang(tv), c = Math.cos(an), sn = Math.sin(an);
+    line([[x + c * (r + r * 0.1), y + sn * (r + r * 0.1)], [x + c * (r + r * 0.2), y + sn * (r + r * 0.2)]], D.dim, 4);
+    mono(String(tv), x + c * (r + r * 0.36), y + sn * (r + r * 0.36), Math.max(26, r * 0.15), D.dim, 'center', 700);
+  }
+  line([[x, y], tip], o.needle ?? D.amber, Math.max(8, r * 0.05));
+  circle(x, y, r * 0.09, o.needle ?? D.amber); circle(x, y, r * 0.04, D.bg);
+  if (o.label) mono(o.label, x, y + r * 0.45, Math.max(40, r * 0.22), D.text, 'center', 700);
+  if (o.title) mono(o.title, x, y - r * 1.55, Math.max(30, r * 0.15), o.color ?? D.cyan, 'center', 700);
+  ctx.restore();
+  return { ang, tip };
+}
+/** one probability row: word chip left (left edge x), bar track, value text right-aligned at x + w. y = row centre.
+ *  o: frac (0..1 bar fill), color (bar + value), chip (chip colour), txt (value text), h (row height, 84), labelW (290),
+ *  ghost (dashed chip + empty track), a, hl (amber glow box around the row) */
+export function probRow(x, y, w, word, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return;
+  const h = o.h ?? 84, lw = o.labelW ?? 290, size = o.size ?? 44, tw = tokW(word, size), vw = o.valW ?? 210;
+  ctx.save(); ctx.globalAlpha *= a;
+  if (o.hl) { ctx.save(); ctx.globalAlpha *= o.hl; rr(x - 22, y - h / 2 - 14, w + 44, h + 28, 22); ctx.fillStyle = D.amber + '1f'; ctx.fill(); ctx.strokeStyle = D.amber; ctx.lineWidth = 5; ctx.stroke(); ctx.restore(); }
+  tokChip(x + tw / 2, y, word, o.chip ?? D.text, { size, ghost: o.ghost });
+  const bx = x + lw, bw = w - lw - vw;
+  if (o.ghost) ctx.setLineDash([12, 10]);
+  card(bx, y - h * 0.3, bw, h * 0.6, { r: h * 0.3, top: false, fill: D.bg2, lw: 3 }); ctx.setLineDash([]);
+  const f = clamp(o.frac ?? 0);
+  if (f > 0) bar(bx + 6, y - h * 0.3 + 6, Math.max(h * 0.6 - 12, (bw - 12) * f), h * 0.6 - 12, o.color ?? D.cyan);
+  if (o.txt != null) mono(o.txt, x + w, y + 2, o.valSize ?? 50, o.color ?? D.cyan, 'right', 700);
+  ctx.restore();
+}
