@@ -248,3 +248,14 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: two figures side by side with hero hands 'open' cross arms over each other's faces; give them 'hold' + a prop instead. A faded figure at the frame edge (alpha 0.35) reads as a ghost: leave it out.
 - Lesson: kneelLap in daylight read as a rubber ring under a woman offering water; for serving a seated rishi a standing woman with hands 'diya' + lota prop reads better.
 - Lesson: 165 Hindi words at hf_alpha x1.08 with lead 0.3 / gap 0.13 / outro 0.6 = 58.0 s (221 words would run ~78 s, 174 ran 62.1 s).
+
+## Added 2026-12-29 (Kunti's prayer run)
+- oneRoom(t, fy, {bulb, diyaGlow, dx}): old one-room rented home at night in a power cut (lime wall, barred window, dead bulb, tin trunk, bedding roll, diya light pooled on the floor). Family-on-the-floor pattern: hero({modern, seated}) s 0.6 at y fy-150, woman kneeling s 0.6 at y fy-177 + kneelLap, two child({seated, hands 'lap'}) s 0.5 at y fy-140, plate + roti + diya in the middle.
+- bigHouse(x, y, s, t, {lit, rooms(i,wx,wy,ww,wh)}): modern two-storey house at night with four big windows; rooms() draws inside each window (clipped) - e.g. each family member alone on a phone (hero hands 'phone' s 0.28).
+- featherLight(x, y, s, t, a): Krishna's presence as a glowing mor pankh with blue/gold glow (no figure) - for memories and "he was with them".
+- Cast presets: Kunti as the widowed queen mother = woman({unmarried, ascetic (no bindi, sindoor or jewellery; chandan tilak + rudraksha), saree '#F2EDE2', sareeD '#D8CDB2', blouse '#E6D8BC', hairC '#8A8480', wrinkle 0.5}); Krishna = hero({look 'krishna'}) with hands 'down'; chariot(..., {flag:false}) for Krishna's own ratha.
+- Lesson: hero({look 'krishna', hands 'hold'}) reads as crossed arms, and 'bless' at s 0.8 reads as waving: use 'down' for a calm, listening Krishna.
+- Lesson: at chariot s 0.62 the horses need the chariot at x ≤ 520 or they are cut at the frame edge and read as a tablecloth. A fallen pennant on an empty field read as an oar: show the quiet survivors as small silhouettes against the sun instead.
+- Lesson: a seated mother on a hospital bench at s 0.62 next to standing adults at 0.7 reads as a child: use the same s (0.7) and a saree panel from the seat (y+0.13*s*1000) to the floor; a daughter's 'touch' on her shoulder = flip:true, touch ≈ [(dx - shoulderX)/s, (shoulderY - dy)/s].
+- Lesson: 'कौन सा दिन लाया?' wraps at 128 px: split into '*कौन सा | *दिन लाया?'.
+- Lesson: 165 Hindi words at hf_alpha x1.08 with lead 0.3 / gap 0.12 / outro 0.45 = 58.9 s (192 words ran ~69 s).

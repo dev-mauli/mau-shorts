@@ -2654,3 +2654,49 @@ export function hospitalBed(x, y, s = 1, { blanketX = -60 } = {}) {
   ctx.restore();
 }
 export function bedBlanket(x, y, s = 1, x0 = -60) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#7FA8C8'; rr(x0, -70, 430 - x0, 120, 30); ctx.fill(); ctx.fillStyle = '#9CC0DA'; rr(x0, -70, 40, 120, 20); ctx.fill(); ctx.restore(); }
+
+// ───────────────────────── Kunti's prayer run (2026-12-29) ─────────────────────────
+// oneRoom(t, fy, {bulb, diyaGlow}): old one-room rented home at night during a power cut: bare lime wall, small barred
+// window, dead bulb on a wire, tin trunk, rolled bedding, clay floor. bulb 0 = off (power cut), 1 = on. Figures sit on fy.
+export function oneRoom(t, fy = 1150, { bulb = 0, diyaGlow = 1, dx = 540 } = {}) {
+  ctx.fillStyle = '#5E4B3E'; ctx.fillRect(-300, -300, W + 600, fy + 300);
+  ctx.fillStyle = '#6A5546'; ctx.fillRect(-300, 160, W + 600, 30);
+  for (let i = 0; i < 6; i++) ell(rnd(i * 3.3) * W, 300 + rnd(i * 5.1) * 700, 60 + rnd(i) * 50, 22 + rnd(i * 2) * 20, 'rgba(40,28,22,0.25)');   // damp patches
+  ctx.fillStyle = '#4A3A30'; ctx.fillRect(-300, fy, W + 600, H); ctx.fillStyle = '#56443A'; ctx.fillRect(-300, fy, W + 600, 14);
+  // small barred window with night sky
+  ctx.save(); ctx.fillStyle = '#3A2C24'; ctx.fillRect(96, 286, 248, 228); ctx.fillStyle = C.night; ctx.fillRect(110, 300, 220, 200);
+  for (let i = 0; i < 8; i++) circle(120 + rnd(i * 7) * 200, 310 + rnd(i * 9) * 150, 2.5, C.cream); circle(270, 350, 22, C.moon);
+  for (let i = 1; i < 5; i++) line([[110 + i * 44, 300], [110 + i * 44, 500]], '#2A201A', 8); ctx.restore();
+  // dead bulb on a wire
+  line([[760, -300], [760, 250]], '#1E1612', 5); ctx.fillStyle = '#3A3A3A'; rr(744, 246, 32, 30, 6); ctx.fill();
+  ell(760, 300, 34, 40, bulb ? '#FFF3C4' : 'rgba(210,210,200,0.35)'); if (bulb) glow(760, 300, 260, C.flame, 0.2 * bulb);
+  // tin trunk + rolled bedding by the wall
+  ctx.fillStyle = '#3E5A6A'; rr(800, fy - 150, 230, 150, 10); ctx.fill(); ctx.fillStyle = '#2E4A5A'; ctx.fillRect(800, fy - 120, 230, 12); circle(915, fy - 85, 12, C.goldD);
+  ell(900, fy - 190, 120, 42, '#8E4A5E'); ell(900, fy - 190, 120, 42, 'rgba(0,0,0,0)'); line([[850, fy - 225], [850, fy - 155]], '#6E3A48', 8); line([[950, fy - 225], [950, fy - 155]], '#6E3A48', 8);
+  // warm diya light pooled on the floor and wall
+  if (diyaGlow) { glow(dx, fy - 60, 640, C.flame, 0.14 * diyaGlow); ell(dx, fy + 40, 420, 70, `rgba(255,201,74,${0.12 * diyaGlow})`); }
+}
+// bigHouse(x, y, s, t, {lit, rooms}): modern two-storey house at night (flat roof, big windows, gate, car-porch light).
+// lit 0..1 lights the windows; rooms(i, wx, wy, ww, wh) draws a silhouette or a phone glow in window i (0..3). origin = ground centre.
+export function bigHouse(x, y, s = 1, t = 0, { lit = 1, rooms = null } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#D8CBB4'; ctx.fillRect(-380, -760, 760, 760); ctx.fillStyle = '#C2B49A'; ctx.fillRect(-380, -400, 760, 24);
+  ctx.fillStyle = '#5A5060'; ctx.fillRect(-410, -790, 820, 40); ctx.fillRect(-410, -430, 820, 32);
+  const WIN = [[-320, -720, 260, 250], [60, -720, 260, 250], [-320, -350, 260, 230], [60, -350, 260, 230]];
+  WIN.forEach(([wx, wy, ww, wh], i) => {
+    ctx.fillStyle = '#4A4050'; ctx.fillRect(wx - 12, wy - 12, ww + 24, wh + 24);
+    ctx.fillStyle = lit > 0 ? `rgba(255,${200 + i * 8},${110 + i * 20},${0.35 + 0.6 * lit})` : '#2A2F5E'; ctx.fillRect(wx, wy, ww, wh);
+    if (rooms) { ctx.save(); ctx.beginPath(); ctx.rect(wx, wy, ww, wh); ctx.clip(); rooms(i, wx, wy, ww, wh); ctx.restore(); }
+    line([[wx + ww / 2, wy], [wx + ww / 2, wy + wh]], '#4A4050', 8);
+  });
+  ctx.fillStyle = '#6E4A2E'; rr(-60, -170, 120, 170, 10); ctx.fill(); circle(40, -85, 7, C.gold);
+  glow(-200, -40, 160, C.flame, 0.15); ctx.fillStyle = '#FFE7A0'; rr(-220, -160, 40, 14, 6); ctx.fill();
+  ctx.fillStyle = '#3A3346'; ctx.fillRect(-520, -110, 140, 110); ctx.fillRect(380, -110, 140, 110);   // boundary wall
+  ctx.restore();
+}
+// featherLight(x, y, s, t, a): Krishna's presence as a glowing peacock feather with soft rings (no figure). Origin = feather centre.
+export function featherLight(x, y, s = 1, t = 0, a = 1) {
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha *= a; glow(x, y, 300 * s, '#8FB8FF', 0.2); glow(x, y, 160 * s, C.flame, 0.18);
+  peacockFeather(x, y + 110 * s, 1.1 * s, Math.sin(t * 1.3) * 0.08); ctx.restore();
+}
