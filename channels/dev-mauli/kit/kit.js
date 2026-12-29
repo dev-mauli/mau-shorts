@@ -1871,3 +1871,62 @@ export function probRow(x, y, w, word, o = {}) {
   if (o.txt != null) mono(o.txt, x + w, y + 2, o.valSize ?? 50, o.color ?? D.cyan, 'right', 700);
   ctx.restore();
 }
+
+// ═════════════════════════ DEV MAULI · DYNAMIC ARRAYS / RESIZING (added 2026-12-29) ═════════════════════════
+/** array with spare capacity: cap slots centred on cx; vals[i] fills slot i (null = empty dashed slot).
+ *  o: size (cell px), gap, st(i) state per slot, a, index (true = index labels), slotA(i) per-slot alpha, color (empty slot dash colour).
+ *  Returns { xs, x1, x2 } (slot centres, outer left/right edges). */
+export function capRow(cx, y, cap, vals, o = {}) {
+  const size = o.size ?? 120, gap = o.gap ?? 14, a = o.a ?? 1, total = cap * size + (cap - 1) * gap, xs = [];
+  for (let i = 0; i < cap; i++) {
+    const x = cx - total / 2 + size / 2 + i * (size + gap); xs.push(x);
+    const sa = a * (o.slotA ? o.slotA(i) : 1); if (sa <= 0) continue;
+    const v = vals[i];
+    if (v == null) { ctx.save(); ctx.globalAlpha *= sa; ctx.setLineDash([14, 10]); rr(x - size / 2, y - size * 0.42, size, size * 0.84, size * 0.12);
+      ctx.strokeStyle = o.color ?? D.faint; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); }
+    else cell(x, y, size, v, { state: o.st ? o.st(i) : 'n', a: sa });
+    if (o.index) mono(String(i), x, y + size * 0.62, Math.max(24, size * 0.22), D.dim, 'center', 400, sa);
+  }
+  return { xs, x1: cx - total / 2, x2: cx + total / 2 };
+}
+/** curved copy arrow from (ax, ay) to (bx, by), bulging by `bend` px; p draws it in, head at the end */
+export function copyArc(ax, ay, bx, by, bend = -80, color = D.cyan, p = 1, a = 1) {
+  if (p <= 0 || a <= 0) return;
+  const mx = (ax + bx) / 2 + bend * 0.3, my = (ay + by) / 2 + bend, N = 24, pts = [];
+  for (let k = 0; k <= N * p; k++) { const u = k / N; pts.push([(1 - u) ** 2 * ax + 2 * (1 - u) * u * mx + u * u * bx, (1 - u) ** 2 * ay + 2 * (1 - u) * u * my + u * u * by]); }
+  if (pts.length < 2) return;
+  ctx.save(); ctx.globalAlpha *= a; line(pts, color, 6); ctx.restore();
+  const [x2, y2] = pts[pts.length - 1], [x1, y1] = pts[pts.length - 2];
+  arrowHead(x2, y2, Math.atan2(y2 - y1, x2 - x1), color, 24, a);
+}
+/** slim strip of n slots (for capacities too big for full cells). x = left edge, y = centre, w total width, h height.
+ *  filled = how many slots are used (fractional fades the last), o.color fill, o.empty dashed colour, o.a. Returns slot width */
+export function slotStrip(x, y, w, h, n, filled, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return 0; const gap = o.gap ?? Math.max(2, Math.min(8, w / n * 0.18)), sw = (w - (n - 1) * gap) / n;
+  ctx.save(); ctx.globalAlpha *= a;
+  for (let i = 0; i < n; i++) {
+    const sx = x + i * (sw + gap), f = clamp(filled - i);
+    rr(sx, y - h / 2, sw, h, Math.min(8, sw * 0.25));
+    if (f > 0) { ctx.save(); ctx.globalAlpha *= f; ctx.fillStyle = o.color ?? D.cyan; ctx.fill(); ctx.restore(); }
+    if (f < 1) { ctx.strokeStyle = o.empty ?? D.faint; ctx.lineWidth = 3; ctx.stroke(); }
+  }
+  ctx.restore(); return sw;
+}
+/** chart card of per-add cost: x axis = adds, spikes [{x (0..1), v (0..1)}] rise with p, flat baseline of tiny 1-cost ticks.
+ *  o: color, title, xLabel, a, baseColor. x,y = top-left. Returns { px(f), py(v) } */
+export function spikeChart(x, y, w, h, spikes, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return null;
+  card(x, y, w, h, { a, fill: '#151823' });
+  const L0 = x + 70, R0 = x + w - 40, T0 = y + 90, B0 = y + h - 90, px = (f) => lerp(L0, R0, f), py = (v) => lerp(B0, T0, v);
+  ctx.save(); ctx.globalAlpha *= a;
+  if (o.title) mono(o.title, x + 40, y + 50, 34, D.dim, 'left', 700);
+  line([[L0, B0], [R0, B0]], D.border, 4); line([[L0, B0], [L0, T0 - 10]], D.border, 4);
+  if (o.xLabel) mono(o.xLabel, R0, B0 + 46, 30, D.dim, 'right');
+  if (o.yLabel) mono(o.yLabel, L0 + 14, T0 - 30, 30, D.dim, 'left');
+  const base = clamp(o.base ?? 1);
+  if (base > 0) bar(L0 + 4, B0 - 14, (R0 - L0 - 8) * base, 10, o.baseColor ?? D.green, 0.9);
+  spikes.forEach((s) => { const v = s.v * clamp(o.p ?? 1); if (v <= 0) return; const sx = px(s.x);
+    ctx.fillStyle = s.color ?? o.color ?? D.pink; rr(sx - 7, py(v), 14, B0 - py(v), 5); ctx.fill(); });
+  ctx.restore();
+  return { px, py };
+}
