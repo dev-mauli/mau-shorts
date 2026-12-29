@@ -243,3 +243,14 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - V.forecourtTop(t) top-down fuel-station forecourt (island at x 540, dispensers at y 470 / 1010, returns their left/right hose points) · V.flapTop(x,y,s,side,{open,hl,red}) fuel flap on a top-down V.carTop (side -1 left / +1 right) · V.hoseTop(x0,y0,x1,y1,k,col,mid) top-down hose with nozzle dot.
 - Lesson: top-down forecourt cars at carTop s 0.75 read too small on a phone; use s 1.0 (lanes x 330 / 750, park y 898 so the rear-quarter flap lines up with the lower dispenser) and a 0.14-0.2 push-in.
 - Lesson: an xtag pill above the fuel gauge's left side covers the E label; put it below the arrow (y ~1135, size 50).
+
+## Added 2026-12-29 (Filling Fuel in the Morning Won't Get You More)
+- V.fuelStation(t, gy, {dawn, sun:[x,y], sunS}) now takes a dawn sky (peach, low orange sun) or a midday yellow sun; old calls are unchanged. V.MF palette · V.sunDisc(x,y,s,t,dawn).
+- V.clock(x,y,s,h,label,lsize) wall clock (h in hours, 6 = 6 o'clock) with a big label under it; lsize is scaled by s, so use lsize 120-140 at s 0.45-0.6 or the label is unreadable.
+- V.thermoX(x,y,s,level,hl) x-ray thermometer (cyan outline, yellow column) · V.measureX(x,y,s,t,level) x-ray measuring cylinder of petrol, returns {top,side} · V.litreBox(x,y,s,t,{warm,label,hl}) x-ray 1 L box of fuel molecules (warm spreads them, 49 → 36) · V.dotGrid(x,y,w,h,k,one) 1000-dot grid with one yellow dot.
+- V.ugTankX(t,{gy,ch,td,sun,sunA,air,fuel,fuelHl,hl:'ground'|'tank',hlA,flow}) x-ray forecourt cutaway: canopy + dispenser outline above ground, soil bands, buried yellow petrol tank with fill pipe, sun on an arc (sun 0 dawn .. 1 afternoon), air thermometer (right) and tank thermometer. Returns {tank,pipe,ground,sun,airT,fuelT,disp,gy,ty}.
+- Lesson: ugTankX with gy 640 put the tank in the caption zone; use gy 470, td 400 (tank y 710-1030) and keep pills at y <= 1150.
+- Lesson: a "SHOWN EXAGGERATED" note at y 1215 sits under the caption; put it at y 150.
+- Lesson: V.autoPedals labels are hidden by V.shoe on GAS: pass labels=false and draw BRAKE (390, 600) / GAS (900, 820) yourself.
+- Lesson: a tyre that pops in on "tyres" leaves 1.5 s of empty frame after the line starts; show the main prop from lt 0.05.
+- Lesson: the pgauge dial at valve angle -0.9 rises into a centred top pill; put the pill at x 370 and the check on the left (190, 330).

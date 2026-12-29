@@ -1715,8 +1715,10 @@ export const FS = { canopy: '#ECE7DD', canopyShade: '#D6CFC2', stripe: '#3A7BD5'
   island: '#B9B2A4', petrol: '#4E9A5D', petrolShade: '#3F8250', diesel: '#3A404D', dieselShade: '#2A2F3A', body: '#FFFFFF', bodyShade: '#E1DCD2',
   screen: '#1F2A44', metal: '#B8BCC6', metalShade: '#8E939E', grip: '#23262E', fleck: '#C9CED8' };
 /** sunny Indian fuel-station forecourt: sky, low buildings, canopy on pillars across the top, concrete floor (top at gy). No brand. */
-export function fuelStation(t, gy = 1150) {
-  fillAll(C.sky);
+export function fuelStation(t, gy = 1150, o = {}) {
+  fillAll(o.dawn ? MF.dawnSky : C.sky);
+  if (o.dawn) { ctx.fillStyle = MF.dawnBand; ctx.fillRect(-300, gy - 520, W + 600, 520); }
+  if (o.sun) sunDisc(o.sun[0], o.sun[1], o.sunS || 1, t, o.dawn);
   const bl = [[-60, 300, '#E9D3B0'], [200, 380, '#CFDCE3'], [470, 260, '#F0C9B8'], [720, 340, '#DDE3C8']];
   for (const [bx, h, c] of bl) { const top = gy - 60 - h; ctx.fillStyle = c; ctx.fillRect(bx, top, 240, h + 80);
     for (let r = 0; r < Math.floor(h / 120); r++) for (let k = 0; k < 2; k++) { rr(bx + 40 + k * 96, top + 40 + r * 120, 56, 64, 6); ctx.fillStyle = '#7F93A6'; ctx.fill(); } }
@@ -3214,4 +3216,126 @@ export function hoseTop(x0, y0, x1, y1, k = 1, col = FS.grip, mid = null) {
   const q = (u) => [(1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * m[0] + u * u * x1, (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * m[1] + u * u * y1];
   const pts = []; for (let i = 0; i <= 24; i++) pts.push(q(clamp(k) * i / 24)); line(pts, col, 18);
   const e = pts[pts.length - 1]; circle(e[0], e[1], 20, col === FS.grip ? FS.petrol : col);
+}
+
+
+// ═════════════ MORNING FUEL MYTH (added for "Filling Fuel in the Morning Won't Get You More") ═════════════
+export const MF = { dawnSky: '#F6D9BE', dawnBand: '#F2C6A2', dawnSun: '#F7A94A', dawnSunHi: '#FBC879', soil: '#13283F', soil2: '#183150', soilDot: '#2C4A68',
+  clockRim: '#1E2A44' };
+/** flat sun: dawn = big low orange disc, else the yellow rayed sun */
+export function sunDisc(x, y, s = 1, t = 0, dawn = false) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (!dawn) { ctx.save(); ctx.rotate(t * 0.3); ctx.strokeStyle = C.yellow; ctx.lineWidth = 16; ctx.lineCap = 'round';
+    for (let k = 0; k < 10; k++) { ctx.rotate(TAU / 10); ctx.beginPath(); ctx.moveTo(0, -150); ctx.lineTo(0, -195 - 10 * Math.sin(t * 4 + k)); ctx.stroke(); } ctx.restore();
+    circle(0, 0, 120, C.yellow); circle(-30, -30, 70, '#FFE58A'); }
+  else { circle(0, 0, 150, MF.dawnSun); circle(-36, -36, 86, MF.dawnSunHi); }
+  ctx.restore();
+}
+/** wall clock (real-world look), h 0..12 hours (fractional ok), ~460 px at s 1. label under it (e.g. '6 AM') */
+export function clock(x, y, s, h, label = '', lsize = 64) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  circle(0, 0, 230, MF.clockRim); circle(0, 0, 196, C.white);
+  for (let i = 0; i < 12; i++) { ctx.save(); ctx.rotate(i * TAU / 12); rr(-6, -186, 12, i % 3 === 0 ? 40 : 22, 6); ctx.fillStyle = MF.clockRim; ctx.fill(); ctx.restore(); }
+  const ha = (h % 12) / 12 * TAU, ma = (h % 1) * TAU;
+  ctx.save(); ctx.rotate(ha); rr(-11, -110, 22, 128, 11); ctx.fillStyle = C.ink; ctx.fill(); ctx.restore();
+  ctx.save(); ctx.rotate(ma); rr(-7, -160, 14, 176, 7); ctx.fillStyle = C.ink; ctx.fill(); ctx.restore();
+  circle(0, 0, 22, C.red);
+  ctx.restore();
+  if (label) bigText(label, x, y + 300 * s, lsize * s, C.white);
+}
+/** x-ray thermometer: cyan outline, yellow column (level 0..1), ~120 x 560 at s 1, origin = bulb centre. hl = yellow ring */
+export function thermoX(x, y, s, level, hl = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round';
+  rr(-42, -470, 84, 470, 42); ctx.fillStyle = C.xnavy; ctx.fill(); circle(0, 0, 72, C.xnavy);
+  rr(-42, -470, 84, 470, 42); ctx.lineWidth = 10; ctx.strokeStyle = C.cyan; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, 72, 0, TAU); ctx.stroke();
+  ctx.fillStyle = C.xnavy; ctx.fillRect(-32, -60, 64, 40);
+  circle(0, 0, 56, C.yellow); const top = lerp(-40, -440, clamp(level)); rr(-20, top, 40, -top, 20); ctx.fillStyle = C.yellow; ctx.fill();
+  for (let k = 0; k < 8; k++) line([[42, -420 + k * 50], [70, -420 + k * 50]], C.cyan, 6);
+  if (hl > 0) { ctx.globalAlpha = clamp(hl); rr(-80, -510, 160, 620, 70); ctx.lineWidth = 12; ctx.strokeStyle = C.yellow; ctx.stroke(); }
+  ctx.restore();
+}
+/** x-ray measuring cylinder with petrol: level 0..1 (yellow, alpha 0.75), marks every 0.1, ~300 x 900 at s 1, origin = bottom centre */
+export function measureX(x, y, s, t, level = 0.6, o = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round';
+  const body = () => { ctx.beginPath(); ctx.moveTo(-130, -880); ctx.lineTo(-130, -20); ctx.quadraticCurveTo(-130, 0, -110, 0); ctx.lineTo(110, 0); ctx.quadraticCurveTo(130, 0, 130, -20); ctx.lineTo(130, -880); };
+  body(); ctx.fillStyle = C.xnavy; ctx.fill();
+  const top = lerp(0, -860, clamp(level));
+  ctx.save(); body(); ctx.clip(); ctx.globalAlpha = 0.75; ctx.fillStyle = C.yellow; ctx.beginPath(); ctx.moveTo(-140, 10);
+  for (let k = 0; k <= 14; k++) ctx.lineTo(-140 + k * 20, top + Math.sin(k * 0.8 + t * 4) * 4); ctx.lineTo(140, 10); ctx.closePath(); ctx.fill();
+  if (o.dots) { ctx.globalAlpha = 0.9; for (let i = 0; i < 26; i++) { const q = rnd(i * 3.1); circle(-100 + rnd(i) * 200 + Math.sin(t * 3 * (o.jig || 1) + i) * 6 * (o.jig || 1), lerp(-20, top + 20, q), 9, '#C8AC38'); } }
+  ctx.restore();
+  body(); ctx.lineWidth = 12; ctx.strokeStyle = C.cyan; ctx.stroke();
+  line([[-170, -880], [-130, -880]], C.cyan, 12); line([[130, -880], [170, -880]], C.cyan, 12);
+  rr(-190, -12, 380, 30, 12); ctx.fillStyle = C.cyan; ctx.fill();
+  for (let k = 1; k < 10; k++) line([[-130, -86 * k], [k % 5 === 0 ? -60 : -90, -86 * k]], C.cyan, 6);
+  ctx.restore();
+  return { top: [x, y + top * s], side: [x + 130 * s, y + top * s] };
+}
+/** x-ray '1 litre' box of fuel molecules: warm 0..1 spreads them out (fewer fit) and they jiggle more. n = molecules when cold.
+ *  ~420 x 420 at s 1, origin = centre. label under the box. */
+export function litreBox(x, y, s, t, o = {}) {
+  const warm = clamp(o.warm || 0), n = o.n || 49;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-210, -210, 420, 420, 26); ctx.fillStyle = C.xnavy; ctx.fill();
+  ctx.save(); rr(-204, -204, 408, 408, 22); ctx.clip();
+  const cols = Math.round(lerp(7, 6, warm)), gap = 380 / cols, cnt = Math.min(n, cols * cols);
+  for (let i = 0; i < cnt; i++) { const cx = -190 + gap * (i % cols + 0.5), cy = -190 + gap * (Math.floor(i / cols) + 0.5), j = lerp(2, 10, warm);
+    circle(cx + Math.sin(t * lerp(3, 9, warm) + i * 1.7) * j, cy + Math.cos(t * lerp(3, 9, warm) + i * 2.3) * j, 19, C.yellow);
+    circle(cx - 5 + Math.sin(t * lerp(3, 9, warm) + i * 1.7) * j, cy - 5 + Math.cos(t * lerp(3, 9, warm) + i * 2.3) * j, 7, '#FFE58A'); }
+  ctx.restore();
+  rr(-210, -210, 420, 420, 26); ctx.lineWidth = 12; ctx.strokeStyle = o.hl ? C.yellow : C.cyan; ctx.stroke();
+  ctx.restore();
+  if (o.label) { ctx.save(); ctx.font = `900 ${Math.round(58 * s)}px Inter`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.cyan; ctx.fillText(o.label, x, y + 280 * s); ctx.restore(); }
+}
+/** x-ray dot grid of n dots (default 1000 = 40 x 25) in a w x h box at (x, y) top-left; k 0..1 reveals rows; one = alpha of the one yellow dot */
+export function dotGrid(x, y, w, h, k = 1, one = 0, cols = 40, rows = 25) {
+  const dx = w / cols, dy = h / rows, shown = Math.floor(clamp(k) * rows * cols);
+  ctx.save(); ctx.globalAlpha = 0.85;
+  for (let i = 0; i < shown; i++) circle(x + dx * (i % cols + 0.5), y + dy * (Math.floor(i / cols) + 0.5), Math.min(dx, dy) * 0.32, C.cyan);
+  ctx.restore();
+  if (one > 0) { const i = 0, px = x + dx * 0.5, py = y + dy * 0.5; ctx.save(); ctx.globalAlpha = clamp(one); circle(px, py, Math.min(dx, dy) * 0.5, C.yellow);
+    ctx.beginPath(); ctx.arc(px, py, Math.min(dx, dy) * 1.4, 0, TAU); ctx.lineWidth = 6; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore(); return [px, py]; }
+  return [x, y];
+}
+/** x-ray forecourt cutaway (full frame, draw on K.xray): above ground (y < gy) cyan canopy + dispenser outline and a moving sun,
+ *  below: soil bands, a buried petrol tank (yellow) with a fill pipe up to the dispenser.
+ *  o = { gy 640, sun 0..1 (0 = dawn low left, 1 = afternoon high right; null = no sun), sunA, air (air thermometer level, null = none),
+ *        fuel (tank thermometer level, null = none), hl 'ground'|'tank'|'pipe', flow 0..1 (yellow dots up the pipe), hlA }.
+ *  Returns { tank, pipe, ground, sun, airT, fuelT, disp }. */
+export function ugTankX(t, o = {}) {
+  const gy = o.gy ?? 470, hlA = o.hlA ?? 1, ch = o.ch ?? 400, td = o.td ?? 400;
+  // soil
+  ctx.fillStyle = MF.soil; ctx.fillRect(-300, gy, W + 600, H);
+  for (let b = 0; b < 4; b++) { ctx.fillStyle = b % 2 ? MF.soil : MF.soil2; ctx.fillRect(-300, gy + 40 + b * 230, W + 600, 230); }
+  ctx.save(); ctx.globalAlpha = 0.6; for (let i = 0; i < 90; i++) circle(rnd(i) * 1180 - 50, gy + 30 + rnd(i + 50) * 1100, 5 + rnd(i + 9) * 6, MF.soilDot); ctx.restore();
+  // ground line + concrete slab
+  ctx.fillStyle = C.xnavy; ctx.fillRect(-300, gy - 6, W + 600, 46); line([[-300, gy - 6], [W + 300, gy - 6]], C.cyan, 10);
+  if (o.hl === 'ground') { ctx.save(); ctx.globalAlpha = hlA * (0.7 + 0.3 * Math.sin(t * 6)); ctx.lineWidth = 12; ctx.strokeStyle = C.yellow; ctx.setLineDash([30, 20]); ctx.strokeRect(-20, gy + 50, W + 40, td + 190); ctx.restore(); }
+  // canopy + pillar + dispenser outline
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  rr(-40, gy - ch, 860, 80, 10); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = C.cyan; ctx.stroke();
+  line([[90, gy - ch + 80], [90, gy - 6]], C.cyan, 12); line([[690, gy - ch + 80], [690, gy - 6]], C.cyan, 12);
+  const dx = 390; rr(dx - 90, gy - 290, 180, 284, 16); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = C.cyan; ctx.stroke();
+  rr(dx - 60, gy - 255, 120, 70, 10); ctx.lineWidth = 6; ctx.stroke(); line([[dx + 90, gy - 170], [dx + 130, gy - 130], [dx + 130, gy - 60]], C.cyan, 8);
+  // tank
+  const ty = gy + td, tx = 540;
+  const pipe = [[dx, gy - 6], [dx, ty - 150]];
+  line(pipe, C.cyan, 34); line(pipe, C.xnavy, 18);
+  if (o.flow > 0) { ctx.save(); ctx.globalAlpha = clamp(o.flow); for (let k = 0; k < 5; k++) { const q = (t * 0.8 + k / 5) % 1; circle(dx, lerp(ty - 150, gy, q), 7, C.yellow); } ctx.restore(); }
+  rr(tx - 400, ty - 160, 800, 320, 160); ctx.fillStyle = C.xnavy; ctx.fill();
+  ctx.save(); rr(tx - 392, ty - 152, 784, 304, 152); ctx.clip(); ctx.globalAlpha = 0.75; ctx.fillStyle = C.yellow; ctx.beginPath(); ctx.moveTo(tx - 410, ty + 170);
+  for (let k = 0; k <= 41; k++) ctx.lineTo(tx - 410 + k * 20, ty - 70 + Math.sin(k * 0.6 + t * 2) * 5); ctx.lineTo(tx + 410, ty + 170); ctx.closePath(); ctx.fill(); ctx.restore();
+  rr(tx - 400, ty - 160, 800, 320, 160); ctx.lineWidth = 12; ctx.strokeStyle = o.hl === 'tank' ? C.yellow : C.cyan; ctx.stroke();
+  // sun on an arc
+  let sun = null;
+  if (o.sun != null && (o.sunA ?? 1) > 0) { const u = clamp(o.sun), sx = lerp(160, 900, u), sy = gy - lerp(90, ch - 110, Math.sin(u * Math.PI * 0.62));
+    ctx.save(); ctx.globalAlpha = o.sunA ?? 1; sun = [sx, sy];
+    ctx.save(); ctx.beginPath(); ctx.rect(-300, -300, W + 600, gy - 6 + 300); ctx.clip();
+    ctx.translate(sx, sy); ctx.rotate(t * 0.3); ctx.strokeStyle = C.yellow; ctx.lineWidth = 9; for (let k = 0; k < 10; k++) { ctx.rotate(TAU / 10); line([[0, -78], [0, -104]], C.yellow, 9); } ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(-300, -300, W + 600, gy - 6 + 300); ctx.clip(); circle(sx, sy, 62, C.yellow); circle(sx - 16, sy - 16, 34, '#FFE58A'); ctx.restore(); ctx.restore(); }
+  let airT = null, fuelT = null;
+  if (o.air != null) { airT = [900, gy - 80]; thermoX(900, gy - 90, 0.6, o.air); }
+  if (o.fuel != null) { fuelT = [tx + 160, ty]; thermoX(tx + 220, ty + 90, 0.42, o.fuel, o.fuelHl || 0); }
+  return { tank: [tx - 200, ty], pipe: [dx, (gy + ty - 150) / 2], ground: [180, gy + 200], sun, airT, fuelT, disp: [dx, gy - 280], gy, ty };
 }
