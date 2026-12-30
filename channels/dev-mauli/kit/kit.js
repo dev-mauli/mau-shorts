@@ -415,7 +415,7 @@ export function pointer(x, y, label, color, a = 1, size = 46) {
 }
 
 // tiny Java/C-ish highlighter: keywords, numbers, comments
-const KW = new Set(['FROM', 'RUN', 'COPY', 'WORKDIR', 'AS', 'GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float', 'LIKE', 'volatile', 'ref', 'POST', 'await', 'async', 'function', 'try', 'catch', 'in', 'print', 'JOIN', 'INNER', 'of', 'NOT', 'EXISTS', 'IS', 'NULL', 'IN']);
+const KW = new Set(['FROM', 'RUN', 'COPY', 'WORKDIR', 'AS', 'GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float', 'LIKE', 'volatile', 'ref', 'POST', 'await', 'async', 'function', 'try', 'catch', 'in', 'print', 'JOIN', 'INNER', 'of', 'NOT', 'EXISTS', 'IS', 'NULL', 'IN', 'TABLE', 'INT', 'TIMESTAMP', 'DATETIME', 'BIGINT', 'time_t', 'include']);
 function tokens(s) { return s.match(/\/\/.*$|--(?=\s|$).*$|"[^"]*"|'[^']*'|\d[\d_,]*|[A-Za-z_]\w*|\s+|./g) || []; }
 /** code card: lines (<= 6, short), hl = highlighted line index, hlColor, title. size = font px (>= 40 keeps it phone-readable) */
 export function codeCard(x, y, w, lines, o = {}) {
@@ -1929,4 +1929,34 @@ export function spikeChart(x, y, w, h, spikes, o = {}) {
     ctx.fillStyle = s.color ?? o.color ?? D.pink; rr(sx - 7, py(v), 14, B0 - py(v), 5); ctx.fill(); });
   ctx.restore();
   return { px, py };
+}
+
+// ═════════════════════════ DEV MAULI · TIME / Y2038 (added 2026-12-30) ═════════════════════════
+/** system clock card (x,y top-left, width w): window dots + title, big mono date, huge mono time, zone line.
+ *  o: date, time, zone, color (time colour, amber), dateColor, stroke (accent border), glitch 0..1 (horizontal jitter, needs o.t),
+ *  title ('system clock'), h (460), dateSize (96), timeSize (150), zoneA, a. */
+export function clockCard(x, y, w, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return; const h = o.h ?? 460, g = o.glitch ?? 0;
+  ctx.save(); ctx.globalAlpha *= a;
+  if (g > 0) ctx.translate((rnd(Math.floor((o.t ?? 0) * 40)) - 0.5) * 60 * g, (rnd(Math.floor((o.t ?? 0) * 40) + 7) - 0.5) * 16 * g);
+  card(x, y, w, h, { fill: '#151823', stroke: o.stroke ?? D.border, lw: o.stroke ? 6 : 4 });
+  [D.pink, D.amber, D.green].forEach((c, i) => circle(x + 40 + i * 32, y + 36, 9, c));
+  mono(o.title ?? 'system clock', x + w / 2, y + 37, 30, D.dim); ctx.fillStyle = D.border; ctx.fillRect(x, y + 70, w, 3);
+  if (o.date) mono(o.date, x + w / 2, y + 165, o.dateSize ?? 96, o.dateColor ?? D.text, 'center', 700);
+  if (o.time) mono(o.time, x + w / 2, y + 310, o.timeSize ?? 150, o.color ?? D.amber, 'center', 700);
+  if (o.zone) mono(o.zone, x + w / 2, y + h - 48, 40, D.dim, 'center', 700, o.zoneA ?? 1);
+  ctx.restore();
+}
+/** row of int bits (strings '0'/'1') as cells from x (left) at centre y, total width w. o: h, colors(i) -> accent, on(i) 0..1 lit fill,
+ *  digit size, p reveal (left to right), a. Returns { X(i) left edge, cw, x2 } */
+export function bitRow(x, y, w, bits, o = {}) {
+  const n = bits.length, gap = o.gap ?? 2, h = o.h ?? 110, cw = (w - (n - 1) * gap) / n, a = o.a ?? 1;
+  const X = (i) => x + i * (cw + gap), shown = Math.round((o.p ?? 1) * n);
+  ctx.save(); ctx.globalAlpha *= a;
+  for (let i = 0; i < shown; i++) { const c = o.colors ? o.colors(i) : D.cyan, on = o.on ? o.on(i) : bits[i] === '1' ? 1 : 0;
+    rr(X(i), y - h / 2, cw, h, Math.min(6, cw / 3)); ctx.fillStyle = on > 0.5 ? c + '55' : D.bg2; ctx.fill();
+    ctx.strokeStyle = on > 0.5 ? c : D.border; ctx.lineWidth = on > 0.5 ? 3 : 2; ctx.stroke();
+    mono(bits[i], X(i) + cw / 2, y + 2, o.size ?? Math.min(30, cw * 0.9), on > 0.5 ? c : D.faint, 'center', 700); }
+  ctx.restore();
+  return { X, cw, x2: X(n - 1) + cw };
 }
