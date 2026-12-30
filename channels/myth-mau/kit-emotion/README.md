@@ -259,3 +259,12 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: a seated mother on a hospital bench at s 0.62 next to standing adults at 0.7 reads as a child: use the same s (0.7) and a saree panel from the seat (y+0.13*s*1000) to the floor; a daughter's 'touch' on her shoulder = flip:true, touch ≈ [(dx - shoulderX)/s, (shoulderY - dy)/s].
 - Lesson: 'कौन सा दिन लाया?' wraps at 128 px: split into '*कौन सा | *दिन लाया?'.
 - Lesson: 165 Hindi words at hf_alpha x1.08 with lead 0.3 / gap 0.12 / outro 0.45 = 58.9 s (192 words ran ~69 s).
+
+## Added 2026-12-30 (Yudhishthira and the dog run)
+- vajra(x,y,s,rot,a): Indra's gold thunderbolt (origin = grip, upright). hero(): new hands 'vajra' (right hand holds it upright, same arm as 'staff'). Indra preset = hero({epic, crown, kundal, moustache, dhoti '#F2C230', dhotiD '#D9A520', clothC '#F6F1E4', hands 'vajra'}); in chariot(..., {flag:false, riders}) at s 0.62 on a bank of cloud() 'rgba(246,231,200,0.85)'.
+- footprints(pts, t, {k, paws, a, glowA, s0, s1, n}): human footprints with paw prints beside them along a polyline from far to near (k 0..1 draws the trail). On snow use a mid-blue ground ('#9EABD6') and s1 ≥ 2 or they vanish.
+- handsHold(): new bangles:false + sareeC as a shirt sleeve = a son's hand holding his old father's hand.
+- Cast presets: Yudhishthira on the Mahaprasthana = hero({epic, moustache, beard '#2A1C18', dhoti '#9C7A54', dhotiD '#7E6040', clothC '#B08A5E'}) (bark garments, no crown); Dharma revealed = lightForm(); the dog = dog({color '#C8925A'}) with flip:true to face a figure on its left.
+- Procession pattern: walker() silhouettes (color '#3A2848') along a winding snow path on himalaya({dawn:1}); a figure "falling" = tilt + fade + soulLights (no harm shown).
+- Lesson: on a back-view procession the dog (side view) must stay ≥ 90 px inside the frame edge at s 0.5 or it reads as cut off.
+- Lesson: 157 Hindi words at hm_omega x1.08 with lead 0.3 / gap 0.15 / outro 0.6 = 58.96 s (171 words would run ~64 s).

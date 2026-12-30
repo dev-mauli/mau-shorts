@@ -959,6 +959,7 @@ export function hero(o) {
     else talwar(hx, hy, 0.95, -2.52, 1, true);
     arm([R0, [ex, ey], [hx, hy]], SL); }
   else if (hands === 'staff') { arm([L0, [-170 * wf, 40], [-150, 170]], SL); arm([R0, [200 * wf, 0], [208, -110]], SL); }
+  else if (hands === 'vajra') { arm([L0, [-170 * wf, 40], [-150, 170]], SL); arm([R0, [200 * wf, 0], [208, -110]], SL); vajra(208, -110, 1.0, 0); circle(208, -110, 27, skin); }   // Indra holding the vajra upright in his right hand
   else if (hands === 'gada') { arm([L0, [-170 * wf, 40], [-150, 170]], SL); gadaFlat(250, 300, 1.0, 0.12); arm([R0, [215 * wf, 20], [272, 130]], SL); }
   else if (hands === 'point') { arm([L0, [-170 * wf, 40], [-150, 170]], SL); arm([R0, [250, -120], [390, -170]], SL); line([[400, -172], [440, -184]], skin, 18); }
   else if (hands === 'bless') { arm([L0, [-170 * wf, 40], [-150, 170]], SL); arm([R0, [250, -150], [300, -300]], SL); ctx.fillStyle = skin; rr(270, -380, 60, 96, 26); ctx.fill(); }
@@ -2598,7 +2599,7 @@ export function crumbs(x, y, w, k, { n = 18, seed = 4, a = 1 } = {}) {
     circle(x - w / 2 + rnd(i * 2.3) * w, y + p * 260 + rnd(i) * 30, 6 + rnd(i + 7) * 6, '#9A6A44'); } ctx.restore();
 }
 // close-up of two clasped hands: his hand from the right (sleeve), hers from the left on top (bangles). origin = clasp centre.
-export function handsHold(x, y, s = 1, t = 0, { his = '#C99572', hisD = '#A8774F', hers = C.dskin, hersD = C.dskinD, sleeve = '#8E6A4A', sareeC = '#8E2F5A', wrinkle = 0.6, glowA = 0.2 } = {}) {
+export function handsHold(x, y, s = 1, t = 0, { his = '#C99572', hisD = '#A8774F', hers = C.dskin, hersD = C.dskinD, sleeve = '#8E6A4A', sareeC = '#8E2F5A', wrinkle = 0.6, glowA = 0.2, bangles = true } = {}) {
   ctx.save(); ctx.translate(x, y + Math.sin(t * 1.4) * 4); ctx.scale(s, s);
   if (glowA) glow(0, 0, 420, C.flame, glowA);
   // his forearm + sleeve from the right
@@ -2610,7 +2611,7 @@ export function handsHold(x, y, s = 1, t = 0, { his = '#C99572', hisD = '#A8774F
   // her forearm from the left with bangles
   ctx.fillStyle = hers; ctx.beginPath(); ctx.moveTo(-700, -20); ctx.lineTo(-150, 30); ctx.lineTo(-150, 150); ctx.lineTo(-700, 130); ctx.fill();
   ctx.fillStyle = sareeC; ctx.beginPath(); ctx.moveTo(-760, -70); ctx.lineTo(-470, -50); ctx.lineTo(-460, 180); ctx.lineTo(-760, 180); ctx.fill();
-  for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? C.red : C.gold; rr(-440 + i * 30, -30 + i * 1.5, 22, 176, 10); ctx.fill(); }
+  if (bangles) for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? C.red : C.gold; rr(-440 + i * 30, -30 + i * 1.5, 22, 176, 10); ctx.fill(); }
   // her hand resting over his, fingers wrapping across the back of his hand
   ctx.fillStyle = hers; rr(-190, 20, 250, 135, 62); ctx.fill();
   for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? hers : hersD; rr(10, 34 + i * 30, 200 - Math.abs(i - 1.5) * 22, 32, 16); ctx.fill(); }
@@ -2699,4 +2700,39 @@ export function featherLight(x, y, s = 1, t = 0, a = 1) {
   if (a <= 0.01) return;
   ctx.save(); ctx.globalAlpha *= a; glow(x, y, 300 * s, '#8FB8FF', 0.2); glow(x, y, 160 * s, C.flame, 0.18);
   peacockFeather(x, y + 110 * s, 1.1 * s, Math.sin(t * 1.3) * 0.08); ctx.restore();
+}
+
+
+// ───────────── added 2026-12-30 (Yudhishthira and the dog run) ─────────────
+// vajra(x, y, s, rot, a): Indra's thunderbolt, gold, held at the grip (origin = grip centre, upright). s 1 ≈ 300 px tall.
+export function vajra(x, y, s = 1, rot = 0, a = 1) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  glow(0, 0, 150, C.flame, 0.16, 3);
+  for (const k of [-1, 1]) {
+    ctx.save(); ctx.scale(1, k);
+    ell(0, -42, 26, 16, C.goldD); ell(0, -46, 22, 12, C.gold);   // lotus collar
+    ctx.strokeStyle = C.goldD; ctx.lineWidth = 15; ctx.lineCap = 'round';
+    for (const px of [-1, 1]) { ctx.beginPath(); ctx.moveTo(px * 14, -56); ctx.bezierCurveTo(px * 62, -80, px * 52, -128, 0, -150); ctx.stroke(); }
+    ctx.strokeStyle = C.gold; ctx.lineWidth = 9;
+    for (const px of [-1, 1]) { ctx.beginPath(); ctx.moveTo(px * 14, -56); ctx.bezierCurveTo(px * 62, -80, px * 52, -128, 0, -150); ctx.stroke(); }
+    line([[0, -56], [0, -150]], C.gold, 12); circle(0, -152, 10, '#FFF3C4');
+    ctx.restore();
+  }
+  ctx.fillStyle = C.goldD; rr(-15, -36, 30, 72, 10); ctx.fill(); ctx.fillStyle = C.gold; rr(-10, -32, 12, 64, 6); ctx.fill();
+  ctx.restore();
+}
+// footprints(pts, t, {k, paws, a, glowA}): a trail of human footprints (and paw prints beside them) in snow along a polyline
+// from far (first point, small) to near (last point, big). k 0..1 = how much of the trail is drawn (near end first appears last).
+export function footprints(pts, t = 0, { k = 1, paws = true, a = 1, glowA = 0.5, s0 = 0.35, s1 = 1.2, n = 18 } = {}) {
+  ctx.save(); ctx.globalAlpha *= a;
+  for (let i = 0; i < n; i++) {
+    const u = i / (n - 1); if (u > k) break;
+    const m = pts.length - 1, j = Math.min(m - 1, Math.floor(u * m)), f = u * m - j;
+    const x = lerp(pts[j][0], pts[j + 1][0], f), y = lerp(pts[j][1], pts[j + 1][1], f), sc = lerp(s0, s1, u);
+    const side = i % 2 ? 1 : -1;
+    if (glowA) glow(x, y, 60 * sc, C.flame, glowA * 0.2, 2);
+    ell(x + side * 22 * sc, y, 14 * sc, 26 * sc, '#5E6CA6', side * 0.1); ell(x + side * 22 * sc, y - 3 * sc, 11 * sc, 21 * sc, '#3E4A82', side * 0.1);
+    if (paws) { const px = x + 70 * sc, py = y + (i % 2 ? 8 : -8) * sc; ell(px, py, 11 * sc, 9 * sc, '#3E4A82'); for (const [dx, dy] of [[-10, -12], [-3, -16], [5, -16], [11, -11]]) circle(px + dx * sc, py + dy * sc, 3.6 * sc, '#3E4A82'); }
+  }
+  ctx.restore();
 }
