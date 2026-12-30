@@ -3339,3 +3339,100 @@ export function ugTankX(t, o = {}) {
   if (o.fuel != null) { fuelT = [tx + 160, ty]; thermoX(tx + 220, ty + 90, 0.42, o.fuel, o.fuelHl || 0); }
   return { tank: [tx - 200, ty], pipe: [dx, (gy + ty - 150) / 2], ground: [180, gy + 200], sun, airT, fuelT, disp: [dx, gy - 280], gy, ty };
 }
+
+// ═════════════ OCTANE & KNOCK (added for "Premium Petrol Won't Make Most Cars Faster") ═════════════
+/** x-ray combustion chamber: cylinder, head with intake/exhaust valves and a centre spark plug, piston + rod + crank.
+ *  o = { py 0 (bottom) .. 1 (top dead centre), mix 0..1 air-fuel dots, spark 0..1 (plug arc), flame 0..1 (normal
+ *  flame front from the plug), knock 0..1 (red self-ignition pockets in the far corners), ring 0..1 (red shock rings),
+ *  heat 0..1 (dots warm toward red), hc (short chamber = high compression), boost 0..1 (yellow air arrows into the
+ *  intake), shake, hl 'plug'|'piston'|'chamber' }. ~520 x 1100 at s 1, origin = cylinder centre.
+ *  Returns screen points {plug, piston, chamber, cornerL, cornerR, intake, crank}. */
+export function combustX(x, y, s, t, o = {}) {
+  const py = clamp(o.py ?? 0), hc = !!o.hc, sh = (o.shake || 0) * Math.sin(t * 90) * 8;
+  const top = -400, CR = 215, CY0 = 640, LR = hc ? 565 : 505, phi = Math.acos(2 * py - 1);
+  const pinY = CY0 - (CR * Math.cos(phi) + Math.sqrt(LR * LR - CR * CR * Math.sin(phi) ** 2)), ptop = pinY - 110;
+  const thr = [CR * Math.sin(phi), CY0 - CR * Math.cos(phi)], hlc = (k) => (o.hl === k ? C.yellow : C.cyan);
+  ctx.save(); ctx.translate(x + sh, y); ctx.scale(s, s);
+  // chamber interior
+  ctx.save(); rr(-230, top, 460, ptop - top + 4, 10); ctx.clip();
+  ctx.fillStyle = C.xnavy; ctx.fillRect(-240, top, 480, ptop - top + 10);
+  const n = 46, mix = clamp(o.mix ?? 1);
+  if (mix > 0) for (let i = 0; i < n; i++) {
+    const u = rnd(i * 3.1), v = rnd(i * 7.7 + 2), wob = Math.sin(t * 3 + i) * 6;
+    const dx = lerp(-205, 205, u) + wob, dy = lerp(top + 22, ptop - 22, v);
+    const hot = clamp(o.heat || 0) * rnd(i * 1.3 + 9);
+    ctx.globalAlpha = 0.85 * mix; circle(dx, dy, 11, hot > 0.45 ? C.red : C.yellow); ctx.globalAlpha = 1;
+  }
+  // normal flame front (yellow disc from the plug tip) + white hot core
+  const fl = clamp(o.flame || 0);
+  if (fl > 0) { const R = fl * 560; ctx.globalAlpha = 0.8; circle(0, top + 20, R, C.yellow); ctx.globalAlpha = 0.6; circle(0, top + 20, R * 0.55, C.white); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.arc(0, top + 20, R, 0, TAU); ctx.lineWidth = 8; ctx.strokeStyle = C.white; ctx.stroke(); }
+  // knock: red self-ignition pockets in both far corners (end gas)
+  const kn = clamp(o.knock || 0);
+  if (kn > 0) for (const sd of [-1, 1]) {
+    const cx = sd * 205, cy = ptop - 30, R = kn * 230;
+    ctx.globalAlpha = 0.85; circle(cx, cy, R, C.red); ctx.globalAlpha = 0.9; circle(cx, cy, R * 0.45, '#FF8A8A'); ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  const rg = clamp(o.ring || 0);
+  if (rg > 0) for (let k = 0; k < 3; k++) { const q = (rg * 2 + k / 3) % 1; ctx.save(); ctx.globalAlpha = (1 - q) * 0.9;
+    ctx.beginPath(); ctx.arc(0, (top + ptop) / 2, 60 + q * 340, 0, TAU); ctx.lineWidth = 12; ctx.strokeStyle = C.red; ctx.stroke(); ctx.restore(); }
+  // walls + head
+  ctx.fillStyle = hlc('chamber'); ctx.fillRect(-270, top, 40, 790); ctx.fillRect(230, top, 40, 790);
+  rr(-300, top - 90, 600, 96, 18); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = C.cyan; ctx.stroke();
+  // valves (closed) left intake, right exhaust
+  for (const sd of [-1, 1]) { line([[sd * 130, top - 170], [sd * 130, top - 14]], C.cyan, 14); ctx.beginPath(); ctx.moveTo(sd * 130 - 62, top - 4); ctx.lineTo(sd * 130 + 62, top - 4); ctx.lineTo(sd * 130 + 26, top - 30); ctx.lineTo(sd * 130 - 26, top - 30); ctx.closePath(); ctx.fillStyle = C.cyan; ctx.fill(); }
+  // intake port + boost arrows
+  line([[-130, top - 170], [-300, top - 300], [-470, top - 300]], C.cyan, 10);
+  const bo = clamp(o.boost || 0);
+  if (bo > 0) for (let k = 0; k < 3; k++) { const q = (t * 1.6 + k / 3) % 1; yArrow(lerp(-480, -230, q), top - 300 + 0 * k, 90, 0, bo * Math.sin(q * Math.PI), C.yellow); }
+  // spark plug (centre)
+  const pc = hlc('plug'); rr(-30, top - 230, 60, 150, 12); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = pc; ctx.stroke();
+  rr(-44, top - 110, 88, 40, 8); ctx.fillStyle = pc; ctx.fill(); line([[0, top - 70], [0, top + 6]], pc, 10); line([[-16, top + 14], [16, top + 14]], pc, 8);
+  const sp = clamp(o.spark || 0);
+  if (sp > 0) { ctx.save(); ctx.globalAlpha = sp; circle(0, top + 20, 30, C.white); for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + t * 4; line([[Math.cos(a) * 36, top + 20 + Math.sin(a) * 36], [Math.cos(a) * 70, top + 20 + Math.sin(a) * 70]], C.yellow, 8); } ctx.restore(); }
+  // piston, rings, rod, crank
+  const pcol = hlc('piston');
+  rr(-226, ptop, 452, 170, 14); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.globalAlpha = 0.25; ctx.fillStyle = pcol; ctx.fill(); ctx.globalAlpha = 1; ctx.lineWidth = 10; ctx.strokeStyle = pcol; ctx.stroke();
+  for (let k = 0; k < 3; k++) line([[-226, ptop + 30 + k * 22], [226, ptop + 30 + k * 22]], pcol, 5);
+  const pin = [0, pinY];
+  ctx.beginPath(); ctx.arc(0, CY0, CR + 22, 0, TAU); ctx.lineWidth = 10; ctx.strokeStyle = C.cyan; ctx.stroke(); circle(0, CY0, 18, C.cyan);
+  line([pin, thr], pcol, 30); circle(pin[0], pin[1], 24, pcol); circle(thr[0], thr[1], 28, C.cyan);
+  ctx.restore();
+  const P = (lx, ly) => [x + sh + lx * s, y + ly * s];
+  return { plug: P(0, top - 150), piston: P(150, ptop + 80), chamber: P(0, (top + ptop) / 2), cornerL: P(-205, ptop - 30), cornerR: P(205, ptop - 30), intake: P(-420, top - 300), crank: P(0, 640), ptop: y + ptop * s };
+}
+/** octane shield: flat shield badge with a big number (e.g. '95'), col fill; hits 0..1 = red zigzag 'knock' bolts bouncing off */
+export function shield(x, y, s, text = '95', col = C.yellow, t = 0, hits = 0, sub = 'RON') {
+  if (s <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const path = () => { ctx.beginPath(); ctx.moveTo(0, -260); ctx.quadraticCurveTo(120, -200, 220, -210); ctx.quadraticCurveTo(230, 80, 0, 270); ctx.quadraticCurveTo(-230, 80, -220, -210); ctx.quadraticCurveTo(-120, -200, 0, -260); ctx.closePath(); };
+  path(); ctx.fillStyle = C.ink; ctx.fill(); ctx.save(); ctx.scale(0.88, 0.88); path(); ctx.fillStyle = col; ctx.fill(); ctx.restore();
+  ctx.save(); ctx.scale(0.88, 0.88); ctx.beginPath(); ctx.moveTo(0, -260); ctx.quadraticCurveTo(120, -200, 220, -210); ctx.quadraticCurveTo(225, 40, 120, 160); ctx.lineTo(0, -260); ctx.closePath(); ctx.fillStyle = 'rgba(26,26,30,0.12)'; ctx.fill(); ctx.restore();
+  ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '900 54px Inter'; ctx.fillText(sub, 0, -110); ctx.font = '900 190px Inter'; ctx.fillText(text, 0, 30);
+  ctx.restore();
+  const hv = clamp(hits);
+  if (hv > 0) for (let k = 0; k < 4; k++) {
+    const q = ((t * 1.2 + k / 4) % 1), a = [-2.5, -0.6, 2.6, 0.5][k], d = q < 0.5 ? lerp(560, 300, q * 2) : lerp(300, 520, (q - 0.5) * 2);
+    const bx = x + Math.cos(a) * d * s, by = y + Math.sin(a) * d * s * 0.9, ang = a + Math.PI;
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(ang); ctx.globalAlpha = hv * Math.sin(q * Math.PI);
+    line([[-70, 0], [-35, -26], [0, 18], [35, -18], [70, 0]], C.red, 14); ctx.restore();
+  }
+}
+/** owner's manual open at the fuel page: two pages, FUEL heading, a highlighted octane line. hl 0..1 */
+export function fuelPage(x, y, s, hl = 0, line1 = 'Petrol (E20 OK)', line2 = 'RON 91 or higher') {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-470, -330, 940, 660, 30); ctx.fillStyle = C.shirtShade; ctx.fill();
+  rr(-440, -300, 430, 600, 14); ctx.fillStyle = C.white; ctx.fill(); rr(10, -300, 430, 600, 14); ctx.fill();
+  ctx.fillStyle = '#E4DCCB'; ctx.fillRect(-14, -300, 28, 600);
+  for (let k = 0; k < 7; k++) { rr(-400, -230 + k * 70, k % 3 === 2 ? 240 : 340, 20, 10); ctx.fillStyle = '#D9D3C6'; ctx.fill(); }
+  ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = '900 64px Inter'; ctx.fillText('FUEL', 50, -220);
+  ctx.font = '700 34px Inter'; ctx.fillStyle = '#5A5F6B'; ctx.fillText('Fuel type', 50, -130); ctx.fillText('Octane', 50, 20);
+  ctx.font = '900 38px Inter'; ctx.fillStyle = C.ink; ctx.fillText(line1, 50, -80);
+  const h = clamp(hl); if (h > 0) { ctx.save(); ctx.globalAlpha = 0.85; rr(40, 40, 360 * h, 64, 10); ctx.fillStyle = C.yellow; ctx.fill(); ctx.restore(); }
+  ctx.fillStyle = C.ink; ctx.fillText(line2, 50, 72);
+  for (let k = 0; k < 3; k++) { rr(50, 150 + k * 50, 300 - k * 60, 18, 9); ctx.fillStyle = '#D9D3C6'; ctx.fill(); }
+  ctx.restore();
+  return { line: [x + 220 * s, y + 72 * s] };
+}

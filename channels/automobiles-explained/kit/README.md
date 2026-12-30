@@ -254,3 +254,12 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: V.autoPedals labels are hidden by V.shoe on GAS: pass labels=false and draw BRAKE (390, 600) / GAS (900, 820) yourself.
 - Lesson: a tyre that pops in on "tyres" leaves 1.5 s of empty frame after the line starts; show the main prop from lt 0.05.
 - Lesson: the pgauge dial at valve angle -0.9 rises into a centred top pill; put the pill at x 370 and the check on the left (190, 330).
+
+## Added 2026-12-30 (Premium Petrol Won't Make Most Cars Faster)
+- V.combustX(x,y,s,t,{py,mix,spark,flame,knock,ring,heat,hc,boost,shake,hl}) x-ray combustion chamber: head with intake/exhaust valves + centre spark plug, piston on a true slider-crank (py 0 bottom .. 1 top), yellow air-fuel dots (heat turns some red), spark arc, yellow flame front from the plug, knock = red self-ignition pockets in both far corners, ring = red shock rings, hc = high-compression (piston rises higher), boost = yellow turbo arrows into the intake. hl 'plug'|'piston'|'chamber'. Best s 0.7 at (540, 720). Returns {plug,piston,chamber,cornerL,cornerR,intake,crank,ptop}.
+- V.shield(x,y,s,text,col,t,hits,sub) octane shield badge (big number + small sub label, e.g. 'OCTANE' / 'RON'); hits = red knock zigzags bouncing off it.
+- V.fuelPage(x,y,s,hl,line1,line2) owner's manual open at a FUEL page with a highlighted octane line; returns {line}. Label it "EXAMPLE PAGE".
+- V.dispenser takes any label ('REGULAR' / 'PREMIUM' fit at 54 px); premium violet #7A4FD0 / #6340B0 keeps red for danger.
+- Lesson: the '≠' glyph doesn't render in Inter Black here: draw an equals sign from two ink bars with a red slash.
+- Lesson: combustX at s 0.6 reads too small on a phone; 0.7 at y 720 fits with pills at y <= 260 above the plug and the crank dipping into the caption zone (fine, not key action).
+- Lesson: a dispenser with nozzle:true hides 'RON 95' digits behind the holstered nozzle; drop the nozzle when the screen text matters.
