@@ -2736,3 +2736,87 @@ export function footprints(pts, t = 0, { k = 1, paws = true, a = 1, glowA = 0.5,
   }
   ctx.restore();
 }
+
+// ── Added 2026-12-31 (Uddalaka teaches Shvetaketu with salt, Chandogya 6.13) ──
+// namak(x,y,s,a): a green leaf cup (dona) with a small white heap of salt crystals; origin = cup centre. salt 0..1 heap size.
+export function namak(x, y, s = 1, { a = 1, salt = 1, tilt = 0 } = {}) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(s, s);
+  ctx.fillStyle = '#4E8A3E'; ctx.beginPath(); ctx.moveTo(-90, -10); ctx.quadraticCurveTo(-70, 50, 0, 52); ctx.quadraticCurveTo(70, 50, 90, -10); ctx.fill();
+  ell(0, -10, 90, 20, '#6FAE58'); ell(0, -10, 76, 14, '#3E7232');
+  for (let i = -3; i <= 3; i++) line([[i * 22, 6], [i * 26, 44]], 'rgba(40,80,30,0.5)', 3);
+  if (salt > 0) { ctx.fillStyle = '#FBFBF6'; ctx.beginPath(); ctx.moveTo(-62 * salt, -10); ctx.quadraticCurveTo(0, -10 - 70 * salt, 62 * salt, -10); ctx.fill();
+    for (let i = 0; i < 9; i++) { const px = (rnd(i * 3.1) - 0.5) * 90 * salt, py = -14 - rnd(i * 5.3) * 40 * salt; ctx.fillStyle = i % 2 ? '#FFFFFF' : '#E4E8EC'; ctx.fillRect(px - 5, py - 5, 10, 10); } }
+  ctx.restore();
+}
+// saltFall(x,y,k,{n,fall,spread,seed,a}): white crystals falling in a stream (k 0..1 progress)
+export function saltFall(x, y, k, { n = 22, fall = 260, spread = 40, seed = 5, a = 1 } = {}) {
+  ctx.save(); ctx.globalAlpha *= a;
+  for (let i = 0; i < n; i++) { const st = rnd(i * seed) * 0.6, p = clamp((k - st) / 0.4); if (p <= 0 || p >= 1) continue;
+    const px = x + (rnd(i * 7.3) - 0.5) * spread, py = y + p * p * fall; ctx.fillStyle = i % 2 ? '#FFFFFF' : '#E4E8EC'; ctx.fillRect(px - 5, py - 5, 10, 10); }
+  ctx.restore();
+}
+// jalPatra(x,y,s,t,{salt,dissolve,cut,level,marks,sparkle}): a wide clay water vessel, origin = bottom centre (~250*s tall).
+//   salt 0..1 crystals resting on the water, dissolve 0..1 shrinks them away; cut 0..1 = cutaway view showing the water inside
+//   (front of the pot becomes a window), level 0|1|2 = top/middle/bottom gold dip-ring highlighted, marks = array of levels already
+//   tasted (a small white sparkle tick), sparkle 0..1 = salt shown as twinkling points spread through all the water.
+export function jalPatra(x, y, s = 1, t = 0, { salt = 0, dissolve = 0, cut = 0, level = -1, marks = [], sparkle = 0, ripple = 0 } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const body = () => { ctx.beginPath(); ctx.moveTo(-200, -230); ctx.bezierCurveTo(-270, -150, -230, -10, -110, 0); ctx.lineTo(110, 0); ctx.bezierCurveTo(230, -10, 270, -150, 200, -230); ctx.closePath(); };
+  ell(0, 6, 190, 22, 'rgba(0,0,0,0.25)');
+  body(); ctx.fillStyle = '#A0522D'; ctx.fill();
+  ctx.save(); body(); ctx.clip(); ctx.fillStyle = '#8A4424'; ctx.fillRect(60, -260, 260, 280); ctx.fillStyle = '#C0713F'; ctx.fillRect(-190, -200, 40, 150);
+  ctx.fillStyle = '#E9B949'; ctx.fillRect(-300, -175, 600, 12); ctx.fillStyle = '#7E3F22'; ctx.fillRect(-300, -160, 600, 6);
+  if (cut > 0) {   // cutaway: water inside
+    ctx.globalAlpha *= cut; ctx.fillStyle = '#5FA8D0'; ctx.fillRect(-300, -222, 600, 240); ctx.fillStyle = '#7FC0E0'; ctx.fillRect(-300, -222, 600, 26);
+    for (let i = 0; i < 5; i++) { const yy = -200 + i * 40 + Math.sin(t * 1.5 + i) * 4; ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(-240 + rnd(i) * 80, yy, 160 + rnd(i * 2) * 120, 6); }
+    if (sparkle > 0) for (let i = 0; i < 60; i++) { const px = -200 + rnd(i * 1.7) * 400, py = -210 + rnd(i * 4.9) * 200, tw = 0.5 + 0.5 * Math.sin(t * 4 + i * 1.3);
+      ctx.fillStyle = `rgba(255,255,255,${0.9 * sparkle * tw})`; ctx.beginPath(); ctx.arc(px, py, 3 + tw * 3, 0, TAU); ctx.fill(); }
+    [-200, -120, -40].forEach((yy, li) => { const on = li === level, done = marks.includes(li);
+      ctx.setLineDash([18, 12]); ctx.strokeStyle = on ? C.flame : 'rgba(255,240,200,0.35)'; ctx.lineWidth = on ? 8 : 4; ctx.beginPath(); ctx.moveTo(-230, yy); ctx.lineTo(230, yy); ctx.stroke(); ctx.setLineDash([]);
+      if (on) glow(0, yy, 160, C.flame, 0.14);
+      if (done) { ctx.save(); ctx.translate(250, yy); ctx.rotate(t); ctx.fillStyle = '#FFFFFF'; for (let k = 0; k < 4; k++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(6, 0); ctx.lineTo(-6, 0); ctx.fill(); } ctx.restore(); } });
+  }
+  ctx.restore();
+  // rim + water surface
+  ell(0, -230, 205, 42, '#B8683E'); ell(0, -230, 182, 32, '#6E3418'); ell(0, -226, 176, 28, '#5FA8D0'); ell(-40, -232, 90, 10, 'rgba(255,255,255,0.35)');
+  if (ripple > 0) for (let i = 0; i < 3; i++) { const p = (ripple + i / 3) % 1; ctx.strokeStyle = `rgba(255,255,255,${0.5 * (1 - p)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, -226, 30 + p * 140, 6 + p * 22, 0, 0, TAU); ctx.stroke(); }
+  const sv = salt * (1 - dissolve);
+  if (sv > 0) for (let i = 0; i < 16; i++) { const px = (rnd(i * 2.3) - 0.5) * 160, py = -226 + (rnd(i * 6.1) - 0.5) * 30, r = 6 * sv + 1; ctx.fillStyle = `rgba(255,255,255,${Math.min(1, sv * 1.5)})`; ctx.fillRect(px - r, py - r, r * 2, r * 2); }
+  if (dissolve > 0 && dissolve < 1) for (let i = 0; i < 10; i++) { const p = (dissolve * 2 + rnd(i)) % 1; ctx.fillStyle = `rgba(255,255,255,${0.5 * (1 - p)})`; circle((rnd(i * 3) - 0.5) * 140, -226 + p * 20, 3, ctx.fillStyle); }
+  ctx.restore();
+}
+// waterDrop(x,y,r,t,{sparkle,a}): a big single drop of water (teardrop) with salt as twinkling points inside ("हर बूँद में")
+export function waterDrop(x, y, r, t = 0, { sparkle = 1, a = 1 } = {}) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y);
+  glow(0, 0, r * 1.8, '#8FD3FF', 0.12);
+  const P = () => { ctx.beginPath(); ctx.moveTo(0, -r * 1.55); ctx.bezierCurveTo(r * 0.35, -r * 0.9, r, -r * 0.45, r, r * 0.1); ctx.arc(0, r * 0.1, r, 0, Math.PI); ctx.bezierCurveTo(-r, -r * 0.45, -r * 0.35, -r * 0.9, 0, -r * 1.55); ctx.closePath(); };
+  P(); ctx.fillStyle = '#5FA8D0'; ctx.fill(); ctx.save(); P(); ctx.clip(); ctx.fillStyle = '#4A90B8'; ctx.fillRect(r * 0.2, -r * 2, r * 2, r * 4);
+  ell(-r * 0.4, -r * 0.3, r * 0.16, r * 0.42, 'rgba(255,255,255,0.55)', -0.4);
+  if (sparkle > 0) for (let i = 0; i < 46; i++) { const an = rnd(i * 2.1) * TAU, rad = Math.sqrt(rnd(i * 5.7)) * r * 0.9, px = Math.cos(an) * rad, py = r * 0.1 + Math.sin(an) * rad, tw = 0.5 + 0.5 * Math.sin(t * 4 + i);
+    ctx.fillStyle = `rgba(255,255,255,${sparkle * (0.35 + 0.65 * tw)})`; ctx.beginPath(); ctx.arc(px, py, 3 + tw * 4, 0, TAU); ctx.fill(); }
+  ctx.restore(); ctx.restore();
+}
+// trolley(x,y,s,color): a modern upright trolley bag with handle (origin = bottom centre)
+export function trolley(x, y, s = 1, color = '#3A5894') {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  line([[-40, -330], [-40, -470], [40, -470], [40, -330]], '#2A2E3A', 12);
+  ctx.fillStyle = color; rr(-100, -340, 200, 320, 26); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,0.18)'; rr(30, -340, 70, 320, 26); ctx.fill();
+  for (const k of [-50, 0, 50]) { ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(k - 4, -320, 8, 280); }
+  circle(-60, -8, 16, '#1A1A24'); circle(60, -8, 16, '#1A1A24');
+  ctx.restore();
+}
+// laptop(x,y,s,glowA): open laptop on a table (origin = base front centre)
+export function laptop(x, y, s = 1, glowA = 0.2) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (glowA) glow(0, -120, 260, '#BFD7FF', glowA);
+  ctx.fillStyle = '#2A2E3A'; ctx.beginPath(); ctx.moveTo(-150, -200); ctx.lineTo(150, -200); ctx.lineTo(140, -20); ctx.lineTo(-140, -20); ctx.fill();
+  ctx.fillStyle = '#9FC3FF'; ctx.beginPath(); ctx.moveTo(-132, -186); ctx.lineTo(132, -186); ctx.lineTo(124, -34); ctx.lineTo(-124, -34); ctx.fill();
+  for (let i = 0; i < 4; i++) { ctx.fillStyle = 'rgba(40,60,120,0.35)'; ctx.fillRect(-100, -160 + i * 30, 120 + rnd(i) * 80, 10); }
+  ctx.fillStyle = '#3A3E4C'; ctx.beginPath(); ctx.moveTo(-170, 0); ctx.lineTo(170, 0); ctx.lineTo(150, -20); ctx.lineTo(-150, -20); ctx.fill();
+  ctx.restore();
+}
+// sofa(x,y,w): living-room sofa (origin = seat top centre)
+export function sofa(x, y, w = 620, color = '#5A4A6A', shade = '#4A3A5A') {
+  ctx.fillStyle = shade; rr(x - w / 2, y - 170, w, 190, 40); ctx.fill(); ctx.fillStyle = color; rr(x - w / 2 - 30, y, w + 60, 120, 36); ctx.fill();
+  ctx.fillStyle = shade; rr(x - w / 2 - 50, y - 60, 90, 200, 30); ctx.fill(); rr(x + w / 2 - 40, y - 60, 90, 200, 30); ctx.fill();
+}

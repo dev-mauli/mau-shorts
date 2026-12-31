@@ -268,3 +268,13 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Procession pattern: walker() silhouettes (color '#3A2848') along a winding snow path on himalaya({dawn:1}); a figure "falling" = tilt + fade + soulLights (no harm shown).
 - Lesson: on a back-view procession the dog (side view) must stay ≥ 90 px inside the frame edge at s 0.5 or it reads as cut off.
 - Lesson: 157 Hindi words at hm_omega x1.08 with lead 0.3 / gap 0.15 / outro 0.6 = 58.96 s (171 words would run ~64 s).
+
+## Added 2026-12-31 (Uddalaka teaches Shvetaketu with salt run)
+- namak(x,y,s,{a,salt,tilt}): green leaf cup (dona) with a heap of salt (salt 0 = empty cup for sipping; works as hero 'give'/'eat' prop). saltFall(x,y,k,{n,fall,spread}): crystals pouring in a stream.
+- jalPatra(x,y,s,t,{salt,dissolve,cut,level,marks,sparkle,ripple}): wide clay water vessel (origin = bottom centre, ~250*s tall); cut 1 = cutaway showing the water inside with three dashed dip levels (level 0|1|2 highlighted, marks = tasted levels with a white tick), sparkle = salt shown as twinkles through the water.
+- waterDrop(x,y,r,t,{sparkle}): one big teardrop with twinkling salt inside ("हर बूँद में"). trolley(x,y,s,color): upright trolley bag. laptop(x,y,s,glowA). sofa(x,y,w): living-room sofa (origin = seat top; a seated hero s 0.85 at sofa y - 200).
+- Cast presets: Uddalaka = hero({epic, jata, mala, tripundra, longHair, beard + hairC '#D8D2C8', wrinkle 0.5, saffron dhoti, cloth '#F6C774'}); Shvetaketu = hero({epic, moustache, white dhoti, saffron cloth}); boy at the gurukul = child({prince, crown:false, white dhoti, seated, hands 'fold'}); guru = Uddalaka preset with a black beard + white robes.
+- Lesson: ctx.filter 'brightness(0)' around hero() did not give a solid shadow here (a translucent giant with a face read as a ghost); show pride with props instead (growing stacks of pothis) and a smirk.
+- Lesson: a prop pouring by itself reads as floating; give it a hand (hero 'give' + prop tilt) and aim the stream from the hand (hand ≈ x + 268, y - 43 at s 0.72).
+- Lesson: 'मुझे और सिखाइए' wraps at 128 px: split '*मुझे और | *सिखाइए'.
+- Lesson: 145 Hindi words at hm_omega x1.08 with lead 0.3 / gap 0.15 / outro 0.6 = 57.7 s (166 words ran 65 s, 150 ran 60.2 s).
