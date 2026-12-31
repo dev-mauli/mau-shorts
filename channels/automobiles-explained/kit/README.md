@@ -263,3 +263,12 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: the '≠' glyph doesn't render in Inter Black here: draw an equals sign from two ink bars with a red slash.
 - Lesson: combustX at s 0.6 reads too small on a phone; 0.7 at y 720 fits with pills at y <= 260 above the plug and the crank dipping into the caption zone (fine, not key action).
 - Lesson: a dispenser with nozzle:true hides 'RON 95' digits behind the holstered nozzle; drop the nozzle when the screen text matters.
+
+## Added 2026-12-31 (Never Put Your Feet on the Dashboard)
+- V.dashX(x,y,s,{t,xray,feet,kick,lurch,pitch,hipX,bag,fire,wire,sensor,belt,legRed,hl,hlA,eyes,mouth,shake,wheelRot}) front-passenger side cutaway (car faces right, origin = cabin floor; spans local x -460..600, y -800..+190): seat, dashboard with the airbag module under its top, windscreen, roof, front wheel, and a passenger. Real look (shirt, jeans, skin, white bag) or xray (cyan, yellow bag). feet 0..1 lifts the shoes onto the dash top (curved path, two-bone legs), kick 0..1 folds the legs back so the knee lands by the face, lurch moves the body into the bag, bag 0..1 inflates from the module (aims at the head when feet are down), fire = inflator flash, wire = yellow pulses sensor → inflator, belt 0..1 draws sash + lap belt. hl 'module'|'dash'|'feet' (red ring, hlCol)|'floorFeet'|'chest'|'back'. Best at (450, 1110) s 1. Returns {foot,knee,head,chest,hip,module,bagC,back,dashTop,sensor,inflator}.
+- V.tripScenery(off, gy) sunny highway backdrop (sun, two hill bands, trees and lane dashes scrolling by off) for dashX real shots (gy = DY + 220).
+- V.timeBars(x,y,w,rows,k,dark) labelled race bars [[label, v, col, valueText]] on x-ray (dark) or light backgrounds.
+- Lesson: a dashboard block that stops above the floor reads as a box on a stalk; take it down to the floor line.
+- Lesson: a pill timed on the last word of a line ("face") shows < 0.5 s; time it on an earlier word ("knees").
+- Lesson: a red pill at x 700, y 230 on tripScenery sits on the sun (880, 260); keep top pills at x <= 520 there.
+- Lesson: in xtags, hide a bigText (WHY?) before the tag pops at the same spot, not 0.2 s after.

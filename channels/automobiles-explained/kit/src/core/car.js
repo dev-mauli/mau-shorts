@@ -1,6 +1,6 @@
 // Automobiles Explained: car components for the Inside Out look (flat fills, one darker shade, one light highlight).
 // Cars face RIGHT; origin = ground point under the car's centre; at s = 1 a car is ~760 px long, ~330 px tall.
-import { ctx, C, W, H, TAU, lerp, clamp, rnd, rr, circle, ell, line, fillAll, bigText } from './lib.js';
+import { ctx, C, W, H, TAU, lerp, clamp, eo, rnd, rr, circle, ell, line, fillAll, bigText } from './lib.js';
 
 export const CC = {
   blue: C.shirt, blueShade: C.shirtShade, old: '#E59A3B', oldShade: '#C27A26', chrome: '#C9CED8', tire: '#23262E',
@@ -3435,4 +3435,168 @@ export function fuelPage(x, y, s, hl = 0, line1 = 'Petrol (E20 OK)', line2 = 'RO
   for (let k = 0; k < 3; k++) { rr(50, 150 + k * 50, 300 - k * 60, 18, 9); ctx.fillStyle = '#D9D3C6'; ctx.fill(); }
   ctx.restore();
   return { line: [x + 220 * s, y + 72 * s] };
+}
+
+// ═════════════ FEET ON THE DASH (added for "Never Put Your Feet on the Dashboard") ═════════════
+export const PD = { sky: '#BFE3F2', hill: '#9FCB8E', hill2: '#86B978', tree: '#5BAE6A', trunk: '#8C6A58', road: '#7E8597',
+  seat: '#5A6272', seatSh: '#4A5160', dash: '#3A404D', dashSh: '#2E333F', dashTop: '#4A5160', trim: '#D9DEE6',
+  shirt: '#E59A3B', shirtSh: '#C27A26', shoe: '#3B2A20', bag: '#F7F4EE', bagEdge: '#C9C2B5' };
+const ik2 = (a, b, l1, l2) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], d0 = Math.hypot(dx, dy) || 1, d = Math.min(d0, l1 + l2 - 1), ux = dx / d0, uy = dy / d0;
+  const al = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - al * al));
+  return { knee: [a[0] + ux * al + uy * h, a[1] + uy * al - ux * h], foot: [a[0] + ux * d, a[1] + uy * d] };
+};
+const qpt = (a, c, b, k) => [lerp(lerp(a[0], c[0], k), lerp(c[0], b[0], k), k), lerp(lerp(a[1], c[1], k), lerp(c[1], b[1], k), k)];
+/** scenery for the real-world dashX: sky, two hill bands and trees scrolling left by off px, grey road at local floor level */
+export function tripScenery(off = 0, gy = 1330) {
+  fillAll(PD.sky);
+  circle(880, 260, 90, C.yellow);
+  const band = (y, amp, per, col, sp) => { ctx.beginPath(); ctx.moveTo(-300, H); for (let x = -300; x <= W + 300; x += 20) ctx.lineTo(x, y - amp * (0.6 + 0.4 * Math.sin((x + off * sp) / per))); ctx.lineTo(W + 300, H); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); };
+  band(gy - 420, 120, 160, PD.hill, 0.25); band(gy - 260, 90, 110, PD.hill2, 0.5);
+  for (let k = -1; k < 8; k++) { const x = ((k * 230 - off) % 1840 + 1840) % 1840 - 300, hh = 120 + rnd(k + 40) * 60;
+    rr(x - 12, gy - 120 - hh * 0.4, 24, hh * 0.4 + 120, 8); ctx.fillStyle = PD.trunk; ctx.fill(); circle(x, gy - 140 - hh * 0.5, hh * 0.55, PD.tree); circle(x - 26, gy - 120 - hh * 0.45, hh * 0.35, '#4E9A5D'); }
+  ctx.fillStyle = PD.road; ctx.fillRect(-300, gy - 20, W + 600, 900);
+  ctx.fillStyle = CC.roadLine; for (let k = -2; k < 8; k++) { const x = ((k * 300 - off * 1.4) % 1800 + 1800) % 1800 - 300; rr(x, gy + 120, 160, 18, 9); ctx.fill(); }
+}
+/** front-passenger side cutaway, car facing RIGHT (origin = cabin floor under the hip area; spans local x -460..600, y -790..+190).
+ *  o = { t, xray, feet 0..1 (floor -> up on the dash top), kick 0..1 (bag drives the legs back, knees toward the face),
+ *        lurch 0..1 (body moves forward into the bag), pitch (torso angle override; - = reclined), hipX (extra hip slide),
+ *        bag 0..1 (inflation), fire 0..1 (inflator flash), wire 0..1 (sensor signal travels to the inflator), sensor (lit),
+ *        belt 0..1 (seatbelt drawn in), legRed, hl 'module'|'dash'|'feet'|'chest'|'back'|'floorFeet', hlA, mouth, eyes, shake, wheelRot }
+ *  Returns screen points { foot, knee, head, chest, hip, module, bagC, back, dashTop, sensor, inflator }. */
+export function dashX(x, y, s, o = {}) {
+  const xr = !!o.xray, t = o.t || 0, f = clamp(o.feet || 0), kk = clamp(o.kick || 0), lu = clamp(o.lurch || 0), b = clamp(o.bag || 0);
+  const stroke = (w, c = C.cyan) => { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.lineJoin = 'round'; ctx.stroke(); };
+  const solid = (real, w = 7) => { if (xr) { ctx.fillStyle = C.xnavy; ctx.fill(); stroke(w); } else { ctx.fillStyle = real; ctx.fill(); } };
+  ctx.save(); ctx.translate(x + (o.shake || 0), y); ctx.scale(s, s);
+  // ── shell: wheel, sill, roof, windscreen, B-pillar
+  const wr = o.wheelRot || 0;
+  if (xr) { ctx.beginPath(); ctx.arc(470, 80, 105, 0, TAU); ctx.fillStyle = C.xnavy; ctx.fill(); stroke(9); ctx.beginPath(); ctx.arc(470, 80, 58, 0, TAU); stroke(6);
+    for (let k = 0; k < 5; k++) { const a = wr + k * TAU / 5; line([[470, 80], [470 + Math.cos(a) * 58, 80 + Math.sin(a) * 58]], C.cyan, 5); } }
+  else { circle(470, 80, 108, CC.tire); circle(470, 80, 60, CC.hub); circle(470, 80, 18, CC.tire); for (let k = 0; k < 5; k++) { const a = wr + k * TAU / 5; circle(470 + Math.cos(a) * 38, 80 + Math.sin(a) * 38, 8, '#8E939E'); } }
+  // sill / floor pan
+  ctx.beginPath(); ctx.moveTo(-470, -6); ctx.lineTo(600, -6); ctx.lineTo(600, 40); ctx.lineTo(590, 40); ctx.arc(470, 80, 122, -0.3, Math.PI + 0.3, true); ctx.lineTo(-470, 40); ctx.closePath();
+  if (xr) { ctx.fillStyle = C.xnavy; ctx.fill(); stroke(7); } else { ctx.fillStyle = CC.blue; ctx.fill(); ctx.fillStyle = CC.blueShade; ctx.fillRect(-470, 24, 1070, 16); }
+  // roof band
+  ctx.beginPath(); ctx.moveTo(-470, -800); ctx.lineTo(170, -790); ctx.quadraticCurveTo(205, -788, 215, -770); ctx.lineTo(240, -730); ctx.lineTo(-470, -745); ctx.closePath();
+  if (xr) { ctx.fillStyle = C.xnavy; ctx.fill(); stroke(7); } else { ctx.fillStyle = CC.blue; ctx.fill(); }
+  // B-pillar (behind the seat)
+  ctx.beginPath(); ctx.moveTo(-330, -745); ctx.lineTo(-290, -745); ctx.lineTo(-300, -6); ctx.lineTo(-345, -6); ctx.closePath();
+  if (xr) { ctx.save(); ctx.globalAlpha = 0.5; stroke(5); ctx.restore(); } else { ctx.fillStyle = CC.blueShade; ctx.fill(); }
+  // windscreen glass strip (A-pillar line)
+  ctx.beginPath(); ctx.moveTo(215, -770); ctx.lineTo(600, -390); ctx.lineTo(600, -360); ctx.lineTo(560, -368); ctx.lineTo(240, -730); ctx.closePath();
+  if (xr) { ctx.save(); ctx.globalAlpha = 0.15; ctx.fillStyle = C.cyan; ctx.fill(); ctx.restore(); stroke(6); } else { ctx.fillStyle = 'rgba(230,246,252,0.55)'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = CC.blueShade; ctx.stroke(); }
+  // ── seat (backrest pivots at the cushion's back)
+  const bAng = -0.22;
+  ctx.save(); ctx.translate(-150, -210); ctx.rotate(bAng);
+  rr(-50, -420, 92, 430, 34); solid(PD.seat); if (!xr) { rr(-50, -420, 30, 430, [34, 0, 0, 34]); ctx.fillStyle = PD.seatSh; ctx.fill(); }
+  rr(-38, -520, 70, 90, 24); solid(PD.seat);
+  ctx.restore();
+  const backHl = [-150 + Math.sin(bAng) * -240 + 20, -210 - Math.cos(bAng) * 240];
+  rr(-200, -236, 270, 70, 30); solid(PD.seat); if (!xr) { rr(-200, -190, 270, 24, [0, 0, 30, 30]); ctx.fillStyle = PD.seatSh; ctx.fill(); }
+  rr(-120, -170, 150, 164, 10); if (xr) { ctx.save(); ctx.globalAlpha = 0.5; stroke(5); ctx.restore(); } else { ctx.fillStyle = PD.seatSh; ctx.fill(); }
+  // ── pose
+  const hip = [lerp(-60, 0, f) + (o.hipX || 0) + lu * 30, lerp(-196, -184, f)];
+  const pitch = o.pitch ?? (lerp(-0.2, -0.42, f) - kk * 0.12 + lu * 0.62);
+  const sn = Math.sin(pitch), cs = Math.cos(pitch), along = (d) => [hip[0] + sn * d, hip[1] - cs * d];
+  const sh = along(250), ch = along(170), hd = along(352), nk = along(296);
+  const fDown = [222, -30], fDash = [398, -394], fKick = [150, -560];
+  let ft = qpt(fDown, [150, -470], fDash, f); if (kk > 0) ft = [lerp(ft[0], fKick[0], eo(kk)), lerp(ft[1], fKick[1], eo(kk))];
+  const leg = ik2(hip, ft, 250, 250), kn = leg.knee, foot = leg.foot;
+  const legCol = o.legRed ? C.red : C.cyan;
+  let armReal = null;
+  // ── body: torso, head, arm (drawn before the dash)
+  const elbow = [sh[0] + 40 + lu * 50, sh[1] + 150 - lu * 40], hand = [lerp(hip[0], kn[0], 0.55) + lu * 60, lerp(hip[1], kn[1], 0.55) - 30 - lu * 20];
+  if (xr) {
+    ctx.save(); ctx.globalAlpha = 0.22; line([hip, sh], C.cyan, 120); line([sh, elbow, hand], C.cyan, 46); ctx.restore();
+    line([hip, nk], C.cyan, 12);
+    ctx.save(); ctx.translate(ch[0], ch[1]); ctx.rotate(pitch); ctx.strokeStyle = C.cyan; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.ellipse(14, -40 + k * 30, 44, 13, 0, -1.2, 1.6); ctx.stroke(); } ctx.restore();
+    ctx.beginPath(); ctx.ellipse(hip[0] + 6, hip[1] - 4, 36, 22, pitch, 0, TAU); stroke(9);
+    line([sh, elbow, hand], C.cyan, 11);
+    ctx.beginPath(); ctx.arc(hd[0], hd[1], 56, 0, TAU); ctx.fillStyle = C.xnavy; ctx.fill(); stroke(10);
+    circle(hd[0] + 24 * cs, hd[1] + 24 * sn - 6, 8, C.cyan);
+  } else {
+    line([hip, sh], PD.shirt, 128); line([along(20), along(230)], PD.shirtSh, 30);
+    line([nk, along(330)], C.skinShade, 44);
+    armReal = () => { line([sh, elbow], PD.shirtSh, 50); line([elbow, hand], C.skin, 34); circle(hand[0], hand[1], 24, C.skin); };
+    ctx.save(); ctx.translate(hd[0], hd[1]); ctx.rotate(pitch);
+    circle(0, 0, 62, C.skin); ell(-46, 10, 13, 18, C.skinShade);
+    ctx.beginPath(); ctx.arc(-4, -6, 64, Math.PI * 0.95, Math.PI * 1.97); ctx.closePath(); ctx.fillStyle = C.hair; ctx.fill(); ell(-38, 0, 24, 34, C.hair);
+    const ey = o.eyes === 'closed'; if (ey) line([[24, -6], [42, -6]], C.ink, 6); else { ell(34, -6, 8, 11, C.ink); circle(36, -10, 3, C.white); }
+    line([[20, -28], [46, -30 - (o.brow || 0) * 10]], C.hair, 7);
+    if (o.mouth === 'o') ell(44, 30, 9, 12, C.mouth); else if (o.mouth === 'flat') line([[34, 32], [52, 32]], C.mouth, 6);
+    else { ctx.beginPath(); ctx.arc(40, 22, 14, 0.3, 1.5); ctx.strokeStyle = C.mouth; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.stroke(); }
+    ctx.restore();
+  }
+  // ── dashboard (glovebox block) with the airbag module under its top
+  ctx.beginPath(); ctx.moveTo(296, -360); ctx.quadraticCurveTo(300, -392, 340, -394); ctx.lineTo(600, -400); ctx.lineTo(600, -6);
+  ctx.lineTo(400, -6); ctx.lineTo(420, -170); ctx.quadraticCurveTo(340, -230, 316, -270); ctx.closePath();
+  if (xr) { ctx.fillStyle = C.xnavy; ctx.fill(); stroke(o.hl === 'dash' ? 12 : 8, o.hl === 'dash' ? C.yellow : C.cyan); }
+  else { ctx.fillStyle = PD.dash; ctx.fill(); ctx.beginPath(); ctx.moveTo(298, -360); ctx.quadraticCurveTo(302, -392, 340, -394); ctx.lineTo(600, -400); ctx.lineTo(600, -370); ctx.lineTo(320, -350); ctx.closePath(); ctx.fillStyle = PD.dashTop; ctx.fill();
+    rr(330, -320, 170, 70, 12); ctx.fillStyle = PD.dashSh; ctx.fill(); if (o.hl === 'dash') { ctx.beginPath(); ctx.moveTo(296, -360); ctx.quadraticCurveTo(300, -392, 340, -394); ctx.lineTo(600, -400); ctx.lineTo(600, -6); ctx.lineTo(400, -6); ctx.lineTo(420, -170); ctx.quadraticCurveTo(340, -230, 316, -270); ctx.closePath(); stroke(12, C.yellow); } }
+  // module: housing, folded bag, inflator canister, cover flap
+  const mod = [400, -360], fire = clamp(o.fire || 0);
+  if (xr) {
+    rr(345, -385, 120, 60, 10); ctx.fillStyle = C.xnavy; ctx.fill(); stroke(6, o.hl === 'module' ? C.yellow : C.cyan);
+    if (b < 0.15) { ctx.beginPath(); for (let k = 0; k < 6; k++) { ctx.moveTo(356, -376 + k * 8); ctx.lineTo(454, -376 + k * 8); } stroke(3, C.yellow); }
+    ctx.beginPath(); ctx.ellipse(405, -305, 44, 18, 0, 0, TAU); ctx.fillStyle = fire > 0 ? C.yellow : C.xnavy; ctx.fill(); stroke(6, fire > 0 ? C.yellow : C.cyan);
+    if (fire > 0 && fire < 1) { ctx.save(); ctx.globalAlpha = 1 - fire; for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + 0.3; line([[405 + Math.cos(a) * 50, -305 + Math.sin(a) * 26], [405 + Math.cos(a) * (70 + 60 * fire), -305 + Math.sin(a) * (40 + 40 * fire)]], C.yellow, 7); } ctx.restore(); }
+  } else if (o.hl === 'module') { rr(345, -400, 120, 20, 8); ctx.fillStyle = PD.dashSh; ctx.fill(); }
+  // flap opens on its front hinge as the bag comes out
+  ctx.save(); ctx.translate(465, -392); ctx.rotate(-clamp(b * 4) * 1.4); rr(-120, -10, 120, 14, 5); ctx.fillStyle = xr ? C.xnavy : PD.dashTop; ctx.fill(); if (xr) stroke(5, o.hl === 'module' ? C.yellow : C.cyan); ctx.restore();
+  // wire + crash sensor (front, low)
+  const sen = [540, -210];
+  if (o.wire !== undefined || o.sensor) {
+    const wp = [[sen[0], sen[1]], [520, -270], [440, -290], [405, -296]];
+    if (xr) { line(wp, C.cyan, 6); rr(sen[0] - 34, sen[1] - 26, 68, 52, 10); ctx.fillStyle = o.sensor ? C.yellow : C.xnavy; ctx.fill(); stroke(6, o.sensor ? C.yellow : C.cyan); }
+    const wv = clamp(o.wire || 0);
+    if (xr && wv > 0 && wv < 1) { for (let k = 0; k < 3; k++) { const u = clamp(wv * 1.3 - k * 0.15); if (u <= 0 || u >= 1) continue;
+      const segs = wp.length - 1, sg = Math.min(segs - 1, Math.floor(u * segs)), lk = u * segs - sg, p = [lerp(wp[sg][0], wp[sg + 1][0], lk), lerp(wp[sg][1], wp[sg + 1][1], lk)]; circle(p[0], p[1], 14, C.yellow); } }
+  }
+  // ── legs (after the dash so feet can rest on top)
+  const shoe = (p, ang) => { ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(ang); if (xr) { rr(-20, -22, 84, 34, 14); ctx.fillStyle = C.xnavy; ctx.fill(); stroke(8, legCol); } else { rr(-20, -24, 90, 40, 16); ctx.fillStyle = PD.shoe; ctx.fill(); rr(-20, 6, 90, 10, 5); ctx.fillStyle = '#E8E4DA'; ctx.fill(); } ctx.restore(); };
+  const footAng = lerp(0, -0.25, f) - kk * 0.9;
+  const legsDraw = () => {
+    if (xr) { ctx.save(); ctx.globalAlpha = 0.22; line([hip, kn], legCol, 74); line([kn, foot], legCol, 56); ctx.restore(); line([hip, kn], legCol, 12); line([kn, foot], legCol, 11); circle(kn[0], kn[1], 13, legCol); }
+    else { line([hip, kn], C.pants, 80); line([kn, foot], C.pants, 66); line([[hip[0] + 10, hip[1] + 22], [kn[0], kn[1] + 26]], C.pantsShade, 18); circle(kn[0], kn[1], 40, C.pants); if (o.legRed) { ctx.save(); ctx.globalAlpha = 0.45; line([hip, kn], C.red, 80); line([kn, foot], C.red, 66); ctx.restore(); } }
+    shoe(foot, footAng);
+  };
+  // ── airbag
+  const bagC = [lerp(mod[0], f > 0.5 ? 300 : 180, eo(b)), lerp(mod[1], f > 0.5 ? -560 : -490, eo(b))], brx = 170 * eo(b), bry = 180 * eo(b);
+  const bagDraw = () => {
+    if (b <= 0.02) return;
+    ctx.beginPath(); ctx.moveTo(mod[0] - 50, mod[1] - 20); ctx.lineTo(bagC[0] - brx * 0.3, bagC[1] + bry * 0.6); ctx.lineTo(bagC[0] + brx * 0.5, bagC[1] + bry * 0.5); ctx.lineTo(mod[0] + 50, mod[1] - 20); ctx.closePath();
+    if (xr) { ctx.save(); ctx.globalAlpha = 0.3; ctx.fillStyle = C.yellow; ctx.fill(); ctx.restore(); } else { ctx.fillStyle = PD.bag; ctx.fill(); }
+    ctx.beginPath(); ctx.ellipse(bagC[0], bagC[1], brx, bry, -0.3, 0, TAU);
+    if (xr) { ctx.save(); ctx.globalAlpha = 0.3; ctx.fillStyle = C.yellow; ctx.fill(); ctx.restore(); stroke(9, C.yellow); }
+    else { ctx.fillStyle = PD.bag; ctx.fill(); stroke(7, PD.bagEdge); }
+  };
+  if (f > 0.5) { bagDraw(); legsDraw(); if (armReal) armReal(); } else { legsDraw(); if (armReal) armReal(); bagDraw(); }
+  // ── seatbelt
+  const bk = clamp(o.belt || 0);
+  if (bk > 0) { const anc = [-300, -600], hipL = [hip[0] - 40, hip[1] + 6], hipR = [hip[0] + 50, hip[1] - 2];
+    const p2 = [lerp(anc[0], sh[0] + 10, 1), sh[1] - 6], p3 = [ch[0] + 34, ch[1] + 12];
+    ctx.save(); ctx.globalAlpha = clamp(bk * 2); beltLine([anc, p2, p3, hipR].map((p, i) => i === 0 ? p : [lerp(anc[0], p[0], bk), lerp(anc[1], p[1], bk)]), o.hl === 'belt');
+    if (bk > 0.6) beltLine([hipL, [lerp(hipL[0], hipR[0], (bk - 0.6) / 0.4), lerp(hipL[1], hipR[1], (bk - 0.6) / 0.4)]], o.hl === 'belt'); ctx.restore(); }
+  // ── highlight rings
+  const hlA = o.hlA ?? 1;
+  if (o.hl && hlA > 0) { ctx.save(); ctx.globalAlpha = clamp(hlA); const ring = (p, rx, ry, col) => { ctx.beginPath(); ctx.ellipse(p[0], p[1], rx, ry, 0, 0, TAU); ctx.lineWidth = 12; ctx.strokeStyle = col; ctx.setLineDash([30, 18]); ctx.stroke(); ctx.setLineDash([]); };
+    if (o.hl === 'feet') ring([foot[0] + 20, foot[1] - 10], 120, 80, o.hlCol || C.red);
+    if (o.hl === 'module') ring([405, -350], 110, 70, C.yellow);
+    if (o.hl === 'chest') ring([(ch[0] + hd[0]) / 2, (ch[1] + hd[1]) / 2], 120, 170, C.yellow);
+    if (o.hl === 'back') ring(backHl, 90, 230, C.yellow);
+    if (o.hl === 'floorFeet') ring([foot[0] + 20, foot[1] - 10], 110, 60, C.yellow);
+    ctx.restore(); }
+  ctx.restore();
+  const P = (p) => [x + (o.shake || 0) + p[0] * s, y + p[1] * s];
+  return { foot: P(foot), knee: P(kn), head: P(hd), chest: P(ch), hip: P(hip), module: P(mod), bagC: P(bagC), back: P(backHl), dashTop: P([450, -398]), sensor: P(sen), inflator: P([405, -305]) };
+}
+/** two horizontal timing bars: label, fraction, colour (x-ray or light bg). rows = [[label, v, col, valueText]] */
+export function timeBars(x, y, w, rows, k = 1, dark = true) {
+  rows.forEach(([lab, v, col, txt], i) => { const yy = y + i * 260;
+    ctx.font = '900 64px Inter'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = dark ? C.white : C.ink; ctx.fillText(lab, x, yy - 70);
+    rr(x, yy, w, 100, 50); ctx.fillStyle = dark ? C.xnavy : C.white; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = dark ? C.cyan : C.ink; ctx.stroke();
+    const fw = Math.max(100, (w - 16) * clamp(v * k)); rr(x + 8, yy + 8, fw, 84, 42); ctx.fillStyle = col; ctx.fill();
+    if (txt) { ctx.textAlign = 'right'; ctx.fillStyle = dark ? C.white : C.ink; ctx.fillText(txt, x + w, yy - 70); } });
 }

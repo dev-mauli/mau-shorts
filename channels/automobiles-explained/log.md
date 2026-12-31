@@ -22,3 +22,4 @@
 - 2026-12-28 | Which side is your fuel flap on? The tiny arrow on your dashboard | Car tech & features | The Tiny Arrow Next to Your Fuel Gauge #shorts | https://www.youtube.com/shorts/GFw5cIeIBJk | tags 6, hashtags 5
 - 2026-12-29 | Does filling fuel early in the morning really get you more litres? | Driving myths | Filling Fuel in the Morning Won't Get You More #shorts | https://www.youtube.com/shorts/KZdOVrJiJE0 | tags 7, hashtags 6
 - 2026-12-30 | What the octane number on petrol really means (91 vs 95) | Buying guide | Premium Petrol Won't Make Most Cars Faster #shorts | https://www.youtube.com/shorts/_Ig04neW5Mg | tags 5, hashtags 7
+- 2026-12-31 | Feet on the dashboard: what an airbag does to them | Driving tips & safety | Never Put Your Feet on the Dashboard #shorts | https://www.youtube.com/shorts/BpSbXZ-KKqU | tags 6, hashtags 5
