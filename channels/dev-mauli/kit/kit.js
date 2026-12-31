@@ -1960,3 +1960,60 @@ export function bitRow(x, y, w, bits, o = {}) {
   ctx.restore();
   return { X, cw, x2: X(n - 1) + cw };
 }
+
+// ═════════════════════════ DEV MAULI · CONTAINERS / SIGNALS (added 2026-12-31) ═════════════════════════
+/** container block: isoBox with stacked "shipping container" ribs on its sides and a mono name on the top face.
+ *  x,y = centre of top face. o: w (300), dep (150), state 'run' (green led) | 'dead' (pink, dim ribs) | 'warn' (amber),
+ *  glow 0..1, a, label (under the box), shake (px jitter, use with o.t). */
+export function containerBox(x, y, o = {}) {
+  const w = o.w ?? 300, dep = o.dep ?? 150, a = o.a ?? 1, st = o.state ?? 'run'; if (a <= 0) return;
+  const col = st === 'dead' ? D.pink : st === 'warn' ? D.amber : D.text;
+  const jx = o.shake ? (rnd(Math.floor((o.t ?? 0) * 50)) - 0.5) * o.shake : 0; x += jx;
+  isoBox(x, y, w, dep, { a, color: col, lw: 5, glow: o.glow, glowColor: o.glowColor ?? (st === 'dead' ? D.pink : D.amber),
+    side1: st === 'dead' ? '#1d1220' : '#141824', side2: st === 'dead' ? '#180f1a' : '#10131c' });
+  const hw = w / 2, hh = w * 0.29;
+  ctx.save(); ctx.globalAlpha *= a * (st === 'dead' ? 0.55 : 0.8); ctx.strokeStyle = st === 'dead' ? D.pink : D.faint; ctx.lineWidth = 3;
+  for (let k = 1; k <= 5; k++) { const f = k / 6;   // vertical ribs on both visible sides
+    ctx.beginPath(); ctx.moveTo(x - hw + hw * f, y + hh * f + 14); ctx.lineTo(x - hw + hw * f, y + hh * f + dep - 14);
+    ctx.moveTo(x + hw * f, y + hh * (1 - f) + 14); ctx.lineTo(x + hw * f, y + hh * (1 - f) + dep - 14); ctx.stroke(); }
+  ctx.restore();
+  const led = st === 'dead' ? D.red : st === 'warn' ? D.amber : D.green;
+  ctx.save(); ctx.globalAlpha *= a; circle(x - hw * 0.5, y + hh * 0.5 + dep * 0.25, 9, led); ctx.restore();
+  if (o.name) { ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.transform(1, 0.58, -1, 0.58, 0, 0);   // lie on the top face
+    mono(o.name, 0, 0, o.nameSize ?? 40, col, 'center', 700); ctx.restore(); }
+  if (o.label) mono(o.label, x, y + hh + dep + 56, o.labelSize ?? 38, o.labelColor ?? D.dim, 'center', 700, a);
+}
+/** signal bolt: a lightning glyph inside a pill with a mono name (e.g. SIGKILL pink, SIGTERM cyan). x,y centre, o: a, s, size */
+export function signalBolt(x, y, name, color = D.pink, o = {}) {
+  const a = o.a ?? 1, s = o.s ?? 1, size = o.size ?? 44; if (a <= 0 || s <= 0) return;
+  const tw = monoW(name, size, 700), w = tw + 130, h = size * 1.9;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  rr(-w / 2, -h / 2, w, h, h / 2); ctx.fillStyle = color + '22'; ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.stroke();
+  const bx = -w / 2 + 52; ctx.beginPath(); ctx.moveTo(bx + 8, -h * 0.34); ctx.lineTo(bx - 14, 4); ctx.lineTo(bx + 2, 4); ctx.lineTo(bx - 8, h * 0.34);
+  ctx.lineTo(bx + 16, -6); ctx.lineTo(bx, -6); ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+  mono(name, 24, 2, size, color, 'center', 700); ctx.restore();
+}
+/** power plug + cable (line art). The cable runs from (sx, sy) to the plug at (x, y), plug pointing along ang (rad).
+ *  o: color, a, spark 0..1 (sparks at the prongs, for the pull-out moment) */
+export function powerPlug(sx, sy, x, y, ang, o = {}) {
+  const a = o.a ?? 1, col = o.color ?? D.text; if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  const bx = x - Math.cos(ang) * 120, by = y - Math.sin(ang) * 120;
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.bezierCurveTo(sx, sy + 160, bx - Math.cos(ang) * 200, by - Math.sin(ang) * 200 + 80, bx - Math.cos(ang) * 60, by - Math.sin(ang) * 60);
+  ctx.strokeStyle = col; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.translate(x, y); ctx.rotate(ang);
+  rr(-120, -46, 92, 92, 16); ctx.fillStyle = D.bg2; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 6; ctx.stroke();
+  rr(-150, -18, 36, 36, 8); ctx.fillStyle = D.bg2; ctx.fill(); ctx.stroke();
+  for (const py of [-22, 22]) { rr(-28, py - 7, 50, 14, 5); ctx.fillStyle = col; ctx.fill(); }
+  if (o.spark) { ctx.globalAlpha *= clamp(o.spark); ctx.strokeStyle = D.amber; ctx.lineWidth = 6;
+    for (let k = 0; k < 6; k++) { const an = -0.9 + k * 0.36, r1 = 50, r2 = 50 + 40 * o.spark; ctx.beginPath();
+      ctx.moveTo(30 + Math.cos(an) * r1, Math.sin(an) * r1); ctx.lineTo(30 + Math.cos(an) * r2, Math.sin(an) * r2); ctx.stroke(); } }
+  ctx.restore();
+}
+/** wall socket (line art) for powerPlug: x,y centre of the face, facing left (plug comes in from the left). o: color, a, live (green dot) */
+export function socket(x, y, o = {}) {
+  const a = o.a ?? 1, col = o.color ?? D.text; if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; rr(x - 20, y - 90, 100, 180, 18); ctx.fillStyle = '#141824'; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 6; ctx.stroke();
+  for (const py of [-22, 22]) { rr(x - 20, y + py - 9, 36, 18, 5); ctx.fillStyle = D.bg; ctx.fill(); ctx.strokeStyle = D.faint; ctx.lineWidth = 3; ctx.stroke(); }
+  circle(x + 50, y - 60, 9, o.live === false ? D.faint : D.green); ctx.restore();
+}
