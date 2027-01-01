@@ -415,7 +415,7 @@ export function pointer(x, y, label, color, a = 1, size = 46) {
 }
 
 // tiny Java/C-ish highlighter: keywords, numbers, comments
-const KW = new Set(['FROM', 'RUN', 'COPY', 'WORKDIR', 'AS', 'GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float', 'LIKE', 'volatile', 'ref', 'POST', 'await', 'async', 'function', 'try', 'catch', 'in', 'print', 'JOIN', 'INNER', 'of', 'NOT', 'EXISTS', 'IS', 'NULL', 'IN', 'TABLE', 'INT', 'TIMESTAMP', 'DATETIME', 'BIGINT', 'time_t', 'include']);
+const KW = new Set(['FROM', 'RUN', 'COPY', 'WORKDIR', 'AS', 'GET', 'int', 'while', 'if', 'else', 'return', 'for', 'new', 'long', 'class', 'public', 'static', 'void', 'SELECT', 'FROM', 'WHERE', 'CREATE', 'INDEX', 'ON', 'AND', 'EXPLAIN', 'ANALYZE', 'const', 'let', 'def', 'double', 'decimal', 'var', 'true', 'false', 'float', 'LIKE', 'volatile', 'ref', 'POST', 'await', 'async', 'function', 'try', 'catch', 'in', 'print', 'JOIN', 'INNER', 'of', 'NOT', 'EXISTS', 'IS', 'NULL', 'IN', 'TABLE', 'INT', 'TIMESTAMP', 'DATETIME', 'BIGINT', 'time_t', 'include', 'ORDER', 'BY', 'LIMIT', 'OFFSET', 'DESC']);
 function tokens(s) { return s.match(/\/\/.*$|--(?=\s|$).*$|"[^"]*"|'[^']*'|\d[\d_,]*|[A-Za-z_]\w*|\s+|./g) || []; }
 /** code card: lines (<= 6, short), hl = highlighted line index, hlColor, title. size = font px (>= 40 keeps it phone-readable) */
 export function codeCard(x, y, w, lines, o = {}) {
@@ -2016,4 +2016,32 @@ export function socket(x, y, o = {}) {
   ctx.save(); ctx.globalAlpha *= a; rr(x - 20, y - 90, 100, 180, 18); ctx.fillStyle = '#141824'; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 6; ctx.stroke();
   for (const py of [-22, 22]) { rr(x - 20, y + py - 9, 36, 18, 5); ctx.fillStyle = D.bg; ctx.fill(); ctx.strokeStyle = D.faint; ctx.lineWidth = 3; ctx.stroke(); }
   circle(x + 50, y - 60, 9, o.live === false ? D.faint : D.green); ctx.restore();
+}
+
+
+// ═════════════════════════ DEV MAULI · PAGINATION / OFFSET (added 2027-01-01) ═════════════════════════
+/** loading spinner: rotating arc (x,y centre, r radius), t drives the spin */
+export function spinner(x, y, r, t, color = D.pink, a = 1) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.strokeStyle = D.border; ctx.lineWidth = r * 0.22; ctx.stroke();
+  const a0 = t * 7; ctx.beginPath(); ctx.arc(x, y, r, a0, a0 + 1.9); ctx.strokeStyle = color; ctx.stroke(); ctx.restore();
+}
+/** quote card: mono lines with highlighted spans. x,y top-left. lines [string], o.hl [{l, from, to, c}] (char ranges, p 0..1 grows),
+ *  o.title (doc name in the strip), o.size (44), o.a. Returns {h} */
+export function quoteCard(x, y, w, lines, o = {}) {
+  const size = o.size ?? 44, lh = size * 1.55, head = o.title ? 76 : 20, h = head + 36 + lines.length * lh + 20, a = o.a ?? 1;
+  if (a <= 0) return { h };
+  card(x, y, w, h, { a, fill: '#151823' });
+  ctx.save(); ctx.globalAlpha *= a;
+  if (o.title) { mono(o.title, x + 40, y + 40, 30, D.dim, 'left', 700); ctx.fillStyle = D.border; ctx.fillRect(x, y + 76, w, 3); }
+  ctx.fillStyle = D.amber; ctx.fillRect(x + 22, y + head + 30, 8, lines.length * lh - 10);
+  ctx.font = `400 ${size}px ${MONO}`; const cw = ctx.measureText('M').width;
+  lines.forEach((ln, i) => {
+    const ly = y + head + 36 + i * lh + lh / 2 - 6, lx = x + 58;
+    for (const hl of o.hl || []) if (hl.l === i && (hl.p ?? 1) > 0) {
+      const x1 = lx + hl.from * cw - 6, ww = (hl.to - hl.from) * cw + 12;
+      rr(x1, ly - lh / 2 + 6, ww * (hl.p ?? 1), lh - 12, 8); ctx.fillStyle = (hl.c ?? D.amber) + '40'; ctx.fill(); }
+    mono(ln, lx, ly, size, D.text, 'left', 400);
+  });
+  ctx.restore(); return { h };
 }
