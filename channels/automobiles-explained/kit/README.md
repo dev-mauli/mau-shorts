@@ -272,3 +272,12 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: a pill timed on the last word of a line ("face") shows < 0.5 s; time it on an earlier word ("knees").
 - Lesson: a red pill at x 700, y 230 on tripScenery sits on the sun (880, 260); keep top pills at x <= 520 there.
 - Lesson: in xtags, hide a bigText (WHY?) before the tag pops at the same spot, not 0.2 s after.
+
+## Added 2027-01-01 (Stop Grinding Your Car Into Reverse)
+- V.spurGear(x,y,r,n,rot,col,{add,lw,fill,blur,dir}) generic x-ray spur gear (front view, trapezoid teeth, hub + 4 holes); blur = white motion arcs for a fast spin.
+- V.turnArrow(x,y,R,dir,a,a0,col) curved yellow rotation arrow around a gear (dir +1 clockwise, -1 anticlockwise).
+- V.reverseX(x,y,s,t,{inRot,outRot,idRot,idle,clash,blur,arrows,hl,ok}) x-ray reverse gear set: input gear (left, FROM ENGINE) and reverse gear (right, TO WHEELS) apart, idler slides up into the gap (idle 0..1; at 1 all three mesh with correct tooth phase and counter-rotate), clash = red gears + sparks + shake at the idler/input contact (use idle ~0.9 with the input spinning), ok = meshed idler yellow, arrows = turn arrows (input CW, idler ACW, output CW). Best s 0.95 at (540, 760); works in V.inset at s 0.4-0.55. Returns {inG,idler,out,contact,meshY}.
+- Lesson: V.gearPlate at s 1.2, y 820 puts its bottom labels (2, 4, R) under the caption: use s 1.05 at y 660 with top pills at y 130 (top labels sit at ~y 235).
+- Lesson: V.shoe on the clutch pad hides the CLUTCH label; pass labels=false and draw CLUTCH above the pedal arm (290, 240), BRAKE/GAS at y 1030. A right-aligned label left of the shoe gets cut off by the push-in.
+- Lesson: swap a top pill in place (REVERSE → NO SYNCHRO, OR → 1ST FOR A MOMENT) instead of stacking a second pill that lands on the plate or the caption.
+- Lesson: a sheet's timestamp covers the top-left corner; check top pills in a full-size frame before "fixing" them.

@@ -3600,3 +3600,70 @@ export function timeBars(x, y, w, rows, k = 1, dark = true) {
     const fw = Math.max(100, (w - 16) * clamp(v * k)); rr(x + 8, yy + 8, fw, 84, 42); ctx.fillStyle = col; ctx.fill();
     if (txt) { ctx.textAlign = 'right'; ctx.fillStyle = dark ? C.white : C.ink; ctx.fillText(txt, x + w, yy - 70); } });
 }
+
+// ═════════════ REVERSE IDLER (added for "Stop Grinding Your Car Into Reverse") ═════════════
+/** one x-ray spur gear, front view: radius r (pitch), n teeth, rot (rad), col outline, fillCol, blur 0..1 = motion arcs (fast spin) */
+export function spurGear(gx, gy, r, n, rot, col = C.cyan, o = {}) {
+  const p = TAU / n, add = o.add ?? 18;
+  ctx.save(); ctx.translate(gx, gy); ctx.rotate(rot); ctx.lineJoin = 'round';
+  ctx.beginPath();
+  for (let k = 0; k < n; k++) { const a = k * p;
+    const pts = [[a - p * 0.5, r - add], [a - p * 0.22, r - add], [a - p * 0.14, r + add], [a + p * 0.14, r + add], [a + p * 0.22, r - add]];
+    for (const [aa, rr2] of pts) ctx.lineTo(Math.cos(aa) * rr2, Math.sin(aa) * rr2); }
+  ctx.closePath(); ctx.fillStyle = o.fill || C.xnavy; ctx.fill(); ctx.lineWidth = o.lw || 8; ctx.strokeStyle = col; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, TAU); ctx.lineWidth = 5; ctx.globalAlpha = 0.6; ctx.stroke(); ctx.globalAlpha = 1;
+  for (let k = 0; k < 4; k++) { const a = k * TAU / 4; circle(Math.cos(a) * r * 0.4, Math.sin(a) * r * 0.4, r * 0.1, col); }
+  circle(0, 0, r * 0.2, col); circle(0, 0, r * 0.1, C.xnavy);
+  ctx.restore();
+  if (o.blur > 0) { ctx.save(); ctx.globalAlpha = 0.55 * clamp(o.blur); ctx.strokeStyle = C.white; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    for (let k = 0; k < 3; k++) { const a0 = rot * 0.35 + k * TAU / 3; ctx.beginPath(); ctx.arc(gx, gy, r + add + 26, a0, a0 + 0.8 * (o.dir || 1)); ctx.stroke(); } ctx.restore(); }
+}
+/** curved direction arrow around a gear (yellow): dir +1 clockwise / -1 anticlockwise, a alpha */
+export function turnArrow(gx, gy, R, dir = 1, a = 1, a0 = -2.2, col = C.yellow) {
+  if (a <= 0) return;
+  const a1 = a0 + 1.5 * dir;
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = 16; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(gx, gy, R, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke();
+  const hx = gx + Math.cos(a1) * R, hy = gy + Math.sin(a1) * R, tg = a1 + dir * Math.PI / 2;
+  ctx.translate(hx, hy); ctx.rotate(tg); ctx.beginPath(); ctx.moveTo(34, 0); ctx.lineTo(-14, -30); ctx.lineTo(-14, 30); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+  ctx.restore();
+}
+/** x-ray reverse gear set, front view (~760 x 760 at s 1, origin = between the two big gears).
+ *  Input gear (left, on the input shaft) and reverse gear (right, on the output shaft to the wheels) sit apart, NOT touching;
+ *  the small idler below slides UP into the gap to join them (that is what selecting R does; no synchro).
+ *  o = { inRot (input gear angle), outRot (used while not meshed), idRot (idler angle while not meshed), idle 0..1 (slide-in; 1 = meshed),
+ *        clash 0..1 (red teeth + sparks where the idler hits the spinning input gear), blur 0..1 (input spinning fast), arrows 0..1
+ *        (yellow turn arrows: input CW, idler ACW, output CW), hl 'in'|'idler'|'out'|'all', ok 0..1 (meshed teeth turn yellow) }
+ *  Returns screen points { inG, idler, out, contact, inShaft, outShaft }. */
+export function reverseX(x, y, s, t, o = {}) {
+  const R1 = 140, R2 = 100, N1 = 20, N2 = 14, gxI = -200, gxO = 200, gyB = -150;
+  const dy = Math.sqrt((R1 + R2) ** 2 - 200 ** 2), meshY = gyB + dy, startY = meshY + 330;
+  const idle = clamp(o.idle || 0), iy = lerp(startY, meshY, eo(idle)), clash = clamp(o.clash || 0), hl = o.hl || '';
+  const inRot = o.inRot ?? 0, pI = TAU / N2, pO = TAU / N1;
+  let idRot = o.idRot ?? 0, outRot = o.outRot ?? 0;
+  const th1 = Math.atan2(meshY - gyB, 0 - gxI), th2 = th1 + Math.PI, th3 = Math.atan2(meshY - gyB, 0 - gxO), th4 = th3 + Math.PI;
+  if (idle >= 0.999) {
+    idRot = th2 + pI / 2 - (inRot - th1) * (R1 / R2);
+    const u = (((th4 - idRot) / pI) % 1 + 1) % 1; outRot = th3 - pO * (0.5 - u);
+  }
+  const shake = clash > 0 ? Math.sin(t * 95) * 10 * clash : 0;
+  ctx.save(); ctx.translate(x + shake, y); ctx.scale(s, s); ctx.lineCap = 'round';
+  // casing outline + shafts (end-on)
+  rr(-440, -420, 880, 900, 50); ctx.lineWidth = 7; ctx.strokeStyle = C.cyan; ctx.globalAlpha = 0.4; ctx.stroke(); ctx.globalAlpha = 1;
+  const ok = clamp(o.ok || 0);
+  const colFor = (k) => (hl === k || hl === 'all' ? C.yellow : C.cyan);
+  spurGear(gxI, gyB, R1, N1, inRot, clash > 0.3 ? C.red : colFor('in'), { blur: o.blur || 0, dir: 1, lw: hl === 'in' ? 11 : 8 });
+  spurGear(gxO, gyB, R1, N1, outRot, colFor('out'), { lw: hl === 'out' ? 11 : 8 });
+  spurGear(0, iy, R2, N2, idRot, clash > 0.3 ? C.red : (ok > 0.5 ? C.yellow : colFor('idler')), { lw: hl === 'idler' ? 11 : 8, add: 16 });
+  // slide rail for the idler (dashed track)
+  if (idle < 1) { ctx.save(); ctx.setLineDash([18, 16]); ctx.strokeStyle = C.cyan; ctx.globalAlpha = 0.5; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, meshY); ctx.lineTo(0, startY + R2 + 40); ctx.stroke(); ctx.restore(); }
+  const cx = lerp(gxI, 0, R1 / (R1 + R2)), cy = lerp(gyB, iy, R1 / (R1 + R2));
+  if (clash > 0) { ctx.save(); ctx.globalAlpha = clash * (0.5 + 0.3 * Math.sin(t * 40)); circle(cx, cy, 60, C.red); ctx.restore();
+    ctx.save(); for (let i = 0; i < 30; i++) { const q = (t * 1.8 + rnd(i)) % 1, a = -2.6 + rnd(i + 3) * 2.2; ctx.globalAlpha = clash * (1 - q);
+      circle(cx + Math.cos(a) * q * (120 + rnd(i + 1) * 220), cy + Math.sin(a) * q * (120 + rnd(i + 2) * 200) + q * q * 160, 6 + rnd(i + 5) * 7, rnd(i + 4) > 0.45 ? C.yellow : C.red); } ctx.restore(); }
+  const ar = clamp(o.arrows || 0);
+  turnArrow(gxI, gyB, R1 + 60, 1, ar, -2.5); turnArrow(0, iy, R2 + 52, -1, ar, 2.3); turnArrow(gxO, gyB, R1 + 60, 1, ar, -1.2);
+  ctx.restore();
+  const P = (lx, ly) => [x + lx * s, y + ly * s];
+  return { inG: P(gxI, gyB), idler: P(0, iy), out: P(gxO, gyB), contact: P(cx, cy), inShaft: P(gxI, gyB), outShaft: P(gxO, gyB), meshY: y + meshY * s };
+}
