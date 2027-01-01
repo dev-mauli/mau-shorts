@@ -278,3 +278,14 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: a prop pouring by itself reads as floating; give it a hand (hero 'give' + prop tilt) and aim the stream from the hand (hand ≈ x + 268, y - 43 at s 0.72).
 - Lesson: 'मुझे और सिखाइए' wraps at 128 px: split '*मुझे और | *सिखाइए'.
 - Lesson: 145 Hindi words at hm_omega x1.08 with lead 0.3 / gap 0.15 / outro 0.6 = 57.7 s (166 words ran 65 s, 150 ran 60.2 s).
+
+## Added 2027-01-01 (Sita's chudamani run)
+- chudamani(x,y,s,t,{glowA,a,spin}): Sita's head-jewel (gold petals, pearl ring, ruby centre, pearl drop, hook; rotating glints). Works as a woman 'diya'/'touch' handProp (s 0.3-0.4) or hero 'hold' prop (s 0.5).
+- aanchalKnot(x,y,s,t,{k,saree,sareeD,border}): close-up of a saree end with a knot, two bangled hands untying it; k 0..1 opens the flaps and reveals the chudamani.
+- palm(x,y,s,rot,{skin,skinD,sleeve,bangles,cup}): palm-up hand + forearm for hand-to-hand close-ups (Hanuman's orange hand setting the jewel in Ram's blue palm).
+- cow(x,y,s,t,{flip,calf,headRot,walk,color,shade}): gentle Indian cow (hump, dewlap, curved horns, red tilak) facing right; calf:true = small calf (use a brown color so cow and calf don't merge into one white blob). Cow head ≈ x + 385*s; flipped calf head ≈ x - 300*s.
+- dabba(x,y,s,{open,ladoo,a}) steel tiffin with laddoos · kameez(x,y,s,{color,check,rot}) folded shirt (woman 'diya' prop) · yarnBall(x,y,s,a) wool + needles (hand-knit sweater) · knit(x,y,w,h) V-stitch texture.
+- Cast: Sita in Lanka = woman({saree '#D9A520', sareeD '#B8862E', border maroon, blouse maroon}); bride Sita = woman({saree '#C8323A', blouse gold}) with chudamani at her hair parting; Ram = hero({epic, skinC '#4E6FA8', yellow dhoti, saffron cloth}).
+- Lesson: frame(x,y,w,h) takes the TOP-LEFT corner, not the centre. varmala between two people reads as a string from her face: hang it round one neck (x1/x2 ≈ neck ± 45, drop 55).
+- Lesson: hanuman({flip:true}) throws the tail loop to the left, over the figure beside him; keep him unflipped with the other figure on his left. 'और गला भर आया?' and 'कोई निशानी दीजिए' wrap at 128 px: split them.
+- Lesson: 163 Hindi words at hf_alpha x1.08 with lead 0.3 / gap 0.14 / outro 0.5 = 58.8 s (168 words ran 60.2 s, 195 ran 69.3 s).

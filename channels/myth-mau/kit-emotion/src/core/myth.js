@@ -2820,3 +2820,135 @@ export function sofa(x, y, w = 620, color = '#5A4A6A', shade = '#4A3A5A') {
   ctx.fillStyle = shade; rr(x - w / 2, y - 170, w, 190, 40); ctx.fill(); ctx.fillStyle = color; rr(x - w / 2 - 30, y, w + 60, 120, 36); ctx.fill();
   ctx.fillStyle = shade; rr(x - w / 2 - 50, y - 60, 90, 200, 30); ctx.fill(); rr(x + w / 2 - 40, y - 60, 90, 200, 30); ctx.fill();
 }
+
+// ───────────── added 2027-01-01 (Sita's chudamani run) ─────────────
+// chudamani(x,y,s,t,{glowA,a,spin}): Sita's divine head-jewel: round gold ornament of petals, pearl ring, central ruby,
+// a pearl drop below and a small hook above. origin = centre; s 1 ≈ 240 px wide.
+export function chudamani(x, y, s = 1, t = 0, { glowA = 0.25, a = 1, spin = 0 } = {}) {
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  if (glowA) glow(0, 0, 260, C.flame, glowA);
+  line([[0, -104], [0, -140]], C.goldD, 10); ctx.strokeStyle = C.gold; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(0, -152, 14, 0, TAU); ctx.stroke();
+  ctx.save(); ctx.rotate(spin);
+  for (let i = 0; i < 12; i++) { const an = i / 12 * TAU; ctx.save(); ctx.rotate(an); ctx.fillStyle = i % 2 ? C.goldD : C.gold; ctx.beginPath(); ctx.moveTo(-22, -70); ctx.quadraticCurveTo(0, -128, 22, -70); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  ctx.restore();
+  circle(0, 0, 82, C.goldD); circle(0, 0, 74, C.gold);
+  for (let i = 0; i < 16; i++) { const an = i / 16 * TAU; circle(Math.cos(an) * 60, Math.sin(an) * 60, 9, '#FBF4E6'); circle(Math.cos(an) * 60 - 3, Math.sin(an) * 60 - 3, 3, '#FFFFFF'); }
+  circle(0, 0, 44, C.goldD); circle(0, 0, 38, '#B0182E'); ell(0, 6, 30, 26, '#8E1024');
+  ell(-12, -14, 13, 8, 'rgba(255,220,220,0.75)', -0.5); circle(14, 12, 4, 'rgba(255,200,200,0.5)');
+  // pearl drop
+  line([[0, 82], [0, 118]], C.goldD, 6); ell(0, 140, 18, 24, '#FBF4E6'); circle(-6, 132, 5, '#FFFFFF');
+  for (let i = 0; i < 3; i++) { const an = t * 0.9 + i * 2.1; glint(Math.cos(an) * 70, Math.sin(an) * 70, 16 + 8 * Math.max(0, Math.sin(t * 3 + i * 2)), 0.5 + 0.5 * Math.sin(t * 2 + i)); }
+  ctx.restore();
+}
+
+// dabba(x,y,s,{open,ladoo,a}): round steel tiffin box seen at a slant with laddoos inside; open 0..1 lifts the lid.
+// origin = bottom centre; s 1 ≈ 300 px wide.
+export function dabba(x, y, s = 1, { open = 0, ladoo = 4, a = 1 } = {}) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#8E98A4'; ctx.beginPath(); ctx.moveTo(-150, -150); ctx.lineTo(-150, 0); ctx.ellipse(0, 0, 150, 44, 0, Math.PI, 0, true); ctx.lineTo(150, -150); ctx.fill();
+  ctx.fillStyle = '#B9C2CC'; ctx.fillRect(-150, -150, 60, 150); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(-110, -140, 16, 140);
+  ctx.fillStyle = '#6E7884'; ctx.fillRect(-150, -60, 300, 8);
+  ell(0, -150, 150, 44, '#5E6874'); ell(0, -146, 140, 38, '#4A525C');
+  if (open > 0.05) for (let i = 0; i < ladoo; i++) { const lx = [-70, 0, 70, -35, 35][i] ?? 0, ly = [-150, -156, -150, -182, -182][i] ?? -160; circle(lx, ly, 36, '#E9962E'); circle(lx - 10, ly - 10, 12, '#F6C06A'); for (let k = 0; k < 5; k++) circle(lx + Math.cos(k * 1.7) * 20, ly + Math.sin(k * 2.3) * 18, 3, '#B86A1E'); }
+  ctx.save(); ctx.translate(0, -150 - open * 150); ctx.rotate(-open * 0.35); ctx.translate(open * 90, 0);
+  ell(0, 0, 156, 46, '#8E98A4'); ell(0, -10, 150, 42, '#B9C2CC'); ell(-40, -18, 60, 14, 'rgba(255,255,255,0.35)'); rr(-30, -40, 60, 24, 10); ctx.fillStyle = '#6E7884'; ctx.fill();
+  ctx.restore();
+  ctx.restore();
+}
+
+// palm(x,y,s,rot,{skin,skinD,sleeve,bangles,cup}): a hand seen from above, palm up, forearm coming from -x (rotate to aim).
+// origin = palm centre; s 1 ≈ 170 px palm. cup curls the fingers.
+export function palm(x, y, s = 1, rot = 0, { skin = C.dskin, skinD = C.dskinD, sleeve = null, bangles = false, cup = 0.3 } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  line([[-520, 20], [-90, 0]], skinD, 124); line([[-520, 20], [-90, 0]], skin, 112);
+  if (sleeve) { ctx.fillStyle = sleeve; rr(-640, -76, 240, 160, 30); ctx.fill(); }
+  if (bangles) for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? '#C8323A' : C.gold; rr(-250 + i * 24, -66, 16, 136, 8); ctx.fill(); }
+  ell(0, 0, 100, 86, skinD); ell(0, 0, 94, 80, skin);
+  for (let i = 0; i < 4; i++) { const fy = -54 + i * 36, fl = [120, 140, 132, 106][i] * (1 - cup * 0.5); line([[70, fy], [70 + fl, fy + cup * 30]], skinD, 38); line([[70, fy], [70 + fl, fy + cup * 30]], skin, 30); }
+  line([[10, -70], [70, -130]], skinD, 44); line([[10, -70], [70, -130]], skin, 36);
+  ctx.strokeStyle = 'rgba(120,70,50,0.35)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-50, 30); ctx.quadraticCurveTo(0, 0, 50, 20); ctx.stroke();
+  ctx.restore();
+}
+
+// aanchalKnot(x,y,s,t,{k,saree,sareeD,border}): close-up of the end of a saree (aanchal) with a small knot tied in it,
+// two hands with bangles untying it; k 0..1 opens the knot and reveals the chudamani. origin = knot centre.
+export function aanchalKnot(x, y, s = 1, t = 0, { k = 0, saree = '#D9A520', sareeD = '#B8862E', border = C.maroon } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  // cloth panel
+  ctx.fillStyle = sareeD; ctx.beginPath(); ctx.moveTo(-620, 120); ctx.quadraticCurveTo(0, 40, 620, 140); ctx.lineTo(620, 1300); ctx.lineTo(-620, 1300); ctx.fill();
+  ctx.fillStyle = saree; ctx.beginPath(); ctx.moveTo(-620, 150); ctx.quadraticCurveTo(0, 70, 620, 170); ctx.lineTo(620, 1300); ctx.lineTo(-620, 1300); ctx.fill();
+  ctx.strokeStyle = border; ctx.lineWidth = 36; ctx.beginPath(); ctx.moveTo(-620, 190); ctx.quadraticCurveTo(0, 110, 620, 210); ctx.stroke();
+  ctx.strokeStyle = C.gold; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-620, 214); ctx.quadraticCurveTo(0, 134, 620, 234); ctx.stroke();
+  for (let i = 0; i < 6; i++) { ctx.strokeStyle = 'rgba(120,80,20,0.25)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-500 + i * 190, 260); ctx.quadraticCurveTo(-470 + i * 190, 450, -520 + i * 190, 700); ctx.stroke(); }
+  // the knot: a gathered bundle that opens into four flaps
+  const o = eo(clamp(k));
+  if (o > 0.02) glow(0, 0, lerp(80, 300, o), C.flame, 0.3 * o);
+  for (let i = 0; i < 4; i++) { const an = -Math.PI / 2 + i * Math.PI / 2 + 0.6, r = lerp(40, 105, o); ctx.save(); ctx.rotate(an + o * 0.3); ctx.globalAlpha *= lerp(1, 0.55, o); ctx.fillStyle = i % 2 ? sareeD : saree; ctx.beginPath(); ctx.moveTo(-50, 0); ctx.quadraticCurveTo(0, -r * 0.2, 50, 0); ctx.lineTo(lerp(30, 70, o), r); ctx.quadraticCurveTo(0, r + 40, lerp(-30, -70, o), r); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  if (o < 0.6) { ctx.save(); ctx.globalAlpha *= 1 - o / 0.6; ell(0, 0, 90, 80, sareeD); ell(-10, -10, 80, 70, saree); ctx.strokeStyle = border; ctx.lineWidth = 18; ctx.beginPath(); ctx.arc(0, 0, 60, 0.4, 2.6); ctx.stroke(); line([[-20, -60], [-60, -140], [-10, -170]], sareeD, 34); line([[30, -60], [80, -130]], saree, 34); ctx.restore(); }
+  if (o > 0.35) chudamani(0, -20, lerp(0.3, 0.8, o), t, { glowA: 0.2, a: seg(o, 0.35, 0.8) });
+  // hands pulling the knot open
+  const hx = lerp(150, 330, o);
+  palm(-hx, 120, 0.9, -0.5, { bangles: true, cup: 0.6 });
+  ctx.save(); ctx.scale(-1, 1); palm(-hx, 120, 0.9, -0.5, { bangles: true, cup: 0.6 }); ctx.restore();
+  ctx.restore();
+}
+
+// cow(x,y,s,t,{flip,calf,headRot,walk,tail}): gentle Indian cow (hump, dewlap, short curved horns) in side view facing right;
+// calf:true = a small calf (big head, long legs, no hump or horns). origin = ground under the body centre; s 1 ≈ 620 px long.
+export function cow(x, y, s = 1, t = 0, { flip = false, calf = false, headRot = 0, walk = null, color = '#EFE8DC', shade = '#D6CCBC' } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(flip ? -s : s, s);
+  const bw = calf ? 180 : 250, bh = calf ? 95 : 125, by = calf ? -290 : -330, leg = calf ? 230 : 250;
+  const sw = walk == null ? 0 : Math.sin(walk) * 0.35;
+  const legLen = -by - bh * 0.5;
+  const L2 = (lx, ph, far) => { ctx.save(); ctx.translate(lx, by + bh * 0.5); ctx.rotate(ph); ctx.fillStyle = far ? shade : color; rr(-20, -10, 40, legLen + 10, 16); ctx.fill(); ctx.fillStyle = '#4A3A30'; rr(-22, legLen - 24, 44, 26, 8); ctx.fill(); ctx.restore(); };
+  L2(-bw * 0.62, -sw, true); L2(bw * 0.55, sw, true);
+  // tail
+  const tw = Math.sin(t * 2.2) * 0.15;
+  ctx.save(); ctx.translate(-bw * 0.95, by - bh * 0.35); ctx.rotate(0.25 + tw); line([[0, 0], [-30, 90], [-24, 190]], shade, 14); ell(-24, 205, 14, 26, '#4A3A30'); ctx.restore();
+  ell(0, by, bw, bh, color); ell(0, by + bh * 0.45, bw * 0.92, bh * 0.45, shade);
+  if (!calf) { ell(bw * 0.52, by - bh * 0.78, 80, 56, color); }
+  L2(-bw * 0.5, sw, false); L2(bw * 0.66, -sw, false);
+  // neck + head
+  ctx.save(); ctx.translate(bw * 0.78, by - bh * 0.35); ctx.rotate(headRot);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(-60, -50); ctx.quadraticCurveTo(80, -90, 140, -40); ctx.lineTo(170, 60); ctx.quadraticCurveTo(60, 110, -40, 90); ctx.fill();
+  if (!calf) { ctx.fillStyle = shade; ctx.beginPath(); ctx.moveTo(0, 80); ctx.quadraticCurveTo(70, 200, 130, 90); ctx.fill(); }
+  const hs = calf ? 1.05 : 1;
+  ctx.save(); ctx.translate(150, -10); ctx.scale(hs, hs);
+  ell(40, 30, 62, 86, color, -0.35); ell(78, 100, 40, 32, '#E7B9A8', -0.35); circle(86, 100, 6, '#8A5A50'); circle(70, 110, 5, '#8A5A50');
+  ell(-24, -28, 48, 20, shade, -0.5); ell(-22, -28, 30, 11, '#E7B9A8', -0.5);
+  if (!calf) { line([[10, -46], [4, -92], [28, -120]], '#D9C8A8', 16); line([[36, -44], [48, -90], [76, -106]], '#CDB890', 14); }
+  circle(38, 6, 11, '#2A1E1A'); circle(35, 3, 4, '#FFFFFF'); ctx.strokeStyle = '#2A1E1A'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(38, 4, 17, Math.PI * 1.1, Math.PI * 1.7); ctx.stroke();
+  if (!calf) { ctx.fillStyle = '#C8323A'; ctx.beginPath(); ctx.moveTo(14, -30); ctx.lineTo(30, -6); ctx.lineTo(44, -34); ctx.fill(); }
+  ctx.restore(); ctx.restore();
+  ctx.restore();
+}
+
+// kameez(x,y,s,{color,check}): a son's old shirt, folded neatly (collar on top). origin = centre; s 1 ≈ 300 px wide.
+export function kameez(x, y, s = 1, { color = '#7FA6D6', shade = '#5F86B8', check = true, rot = 0 } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  ctx.fillStyle = shade; rr(-150, -100, 300, 210, 18); ctx.fill(); ctx.fillStyle = color; rr(-144, -94, 288, 196, 14); ctx.fill();
+  if (check) { ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 5; for (let i = -120; i <= 120; i += 40) { ctx.beginPath(); ctx.moveTo(i, -94); ctx.lineTo(i, 102); ctx.stroke(); } for (let j = -70; j <= 90; j += 40) { ctx.beginPath(); ctx.moveTo(-144, j); ctx.lineTo(144, j); ctx.stroke(); } }
+  ctx.fillStyle = '#F6F1E4'; ctx.beginPath(); ctx.moveTo(-70, -96); ctx.lineTo(0, -40); ctx.lineTo(70, -96); ctx.lineTo(40, -110); ctx.lineTo(0, -80); ctx.lineTo(-40, -110); ctx.fill();
+  ctx.fillStyle = shade; ctx.fillRect(-8, -40, 16, 140); for (let i = 0; i < 3; i++) circle(0, -10 + i * 40, 7, '#F6F1E4');
+  ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(-144, 60, 288, 8);
+  ctx.restore();
+}
+
+// yarnBall(x,y,s,a): a ball of red wool with two knitting needles (a mother's hand-knit sweater). origin = centre.
+export function yarnBall(x, y, s = 1, a = 1, color = '#B8323A') {
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  line([[-120, 90], [110, -110]], '#C8A46A', 12); line([[-100, -100], [120, 60]], '#C8A46A', 12); circle(110, -110, 12, C.goldD); circle(120, 60, 12, C.goldD);
+  circle(0, 0, 80, color); ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 7;
+  for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.ellipse(0, 0, 80, 30 + i * 10, -0.6 + i * 0.35, 0, TAU); ctx.stroke(); }
+  line([[70, 40], [150, 110], [230, 100]], color, 9);
+  ctx.restore();
+}
+
+// knit(x,y,w,h,color): V-stitch knit texture over a rectangle (sweater close-up / patch on a torso).
+export function knit(x, y, w, h, color = 'rgba(255,255,255,0.16)') {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 5;
+  for (let cx = x + 14; cx < x + w; cx += 28) for (let cy = y + 10; cy < y + h; cy += 26) { ctx.beginPath(); ctx.moveTo(cx - 10, cy); ctx.lineTo(cx, cy + 12); ctx.lineTo(cx + 10, cy); ctx.stroke(); }
+  ctx.restore();
+}
