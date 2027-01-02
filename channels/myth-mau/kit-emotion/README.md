@@ -289,3 +289,14 @@ copy this whole folder to ~/faceless-shorts/<short-name>/ and add data/, renders
 - Lesson: frame(x,y,w,h) takes the TOP-LEFT corner, not the centre. varmala between two people reads as a string from her face: hang it round one neck (x1/x2 ≈ neck ± 45, drop 55).
 - Lesson: hanuman({flip:true}) throws the tail loop to the left, over the figure beside him; keep him unflipped with the other figure on his left. 'और गला भर आया?' and 'कोई निशानी दीजिए' wrap at 128 px: split them.
 - Lesson: 163 Hindi words at hf_alpha x1.08 with lead 0.3 / gap 0.14 / outro 0.5 = 58.8 s (168 words ran 60.2 s, 195 ran 69.3 s).
+
+## Added 2027-01-02 (Bhima carries his family out of the lac house run)
+- blaze(x,y,w,h,t,{a,n,seed,sparks}): flat layered fire (red, saffron, gold tongues) with glow and rising sparks. origin = base centre.
+- lacPalace(x,y,s,t,{fire}): the house of lac as a two-storey maroon haveli (jharokhas, chhatris with small curved tops, no onion domes) with fire 0..1 climbing it.
+- tunnelCut(t,{k,fire,fy}): night cross-section: burning lac house above, earth layers, the secret suranga to a forest exit; k 0..1 walks the family along it behind Bhima's diya.
+- wetCloth(x,y,s,t,{drip,color}): soaked angavastra bundle dripping water (works as hero 'hold' prop at hy + 60). banyan(x,y,h,t): vat-vriksha with aerial roots.
+- bhimaCarry({x,y,s,t,stage,run,k1,k2,k3}): Bhima carrying his family (Adi Parva CL): stage 1 Kunti on his left shoulder, 2 + the twins at his hips, 3 + Yudhishthira and Arjuna held in his arms (forearms drawn over their waists); run 0..1 bobs and walks. Presets exported: BHIMA, KUNTI (widowed, white saree), BRO.{yudh, arjuna, nakula, sahadeva}.
+- Lesson: palace() has a big central dome that reads as a mosque/Taj under a warm filter: use lacPalace (haveli with chhatris) for Mahabharata-era palaces.
+- Lesson: a lap ellipse under a woman seated on a shoulder reads as a plate: drop it and draw a small knee fold in her own saree colour plus a hanging end.
+- Lesson: held figures' forearms must wrap at waist height (y ~ +110 local) or they cross the faces of figures below; keep all held faces clear.
+- Lesson: 164 Hindi words at hm_omega x1.08 with lead 0.3 / gap 0.12 / outro 0.45 = 58.7 s (179 words ran 65.1 s, 210 ran 75.2 s).

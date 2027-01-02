@@ -2952,3 +2952,105 @@ export function knit(x, y, w, h, color = 'rgba(255,255,255,0.16)') {
   for (let cx = x + 14; cx < x + w; cx += 28) for (let cy = y + 10; cy < y + h; cy += 26) { ctx.beginPath(); ctx.moveTo(cx - 10, cy); ctx.lineTo(cx, cy + 12); ctx.lineTo(cx + 10, cy); ctx.stroke(); }
   ctx.restore();
 }
+
+// ── Added 2027-01-02 (Bhima carries his family out of the lac house) ─────────────
+// blaze(x, y, w, h, t, {a, n, seed}): flat layered fire (maroon-red, saffron, gold tongues) with glow + rising sparks. origin = base centre.
+export function blaze(x, y, w, h, t = 0, { a = 1, n = 9, seed = 3, sparks = 14 } = {}) {
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  glow(x, y - h * 0.45, Math.max(w, h) * 0.9, '#FF8A3A', 0.16);
+  const tongue = (cx, bw, th, ph, col) => {
+    const f = Math.sin(t * 7 + ph) * 0.12, sway = Math.sin(t * 4.3 + ph * 1.7) * bw * 0.35;
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(cx - bw, y);
+    ctx.quadraticCurveTo(cx - bw * 0.9, y - th * 0.55, cx + sway, y - th * (1 + f));
+    ctx.quadraticCurveTo(cx + bw * 0.9, y - th * 0.55, cx + bw, y); ctx.fill();
+  };
+  for (const [col, hk, wk] of [['#B8323A', 1, 1], [C.saffron, 0.72, 0.7], [C.flame, 0.45, 0.45]])
+    for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, cx = x - w / 2 + u * w, th = h * hk * (0.55 + 0.45 * rnd(seed + i * 3.1)) * (1 - Math.abs(u - 0.5) * 0.8); tongue(cx, (w / n) * 0.9 * wk + 6, th, seed + i * 2.3, col); }
+  for (let i = 0; i < sparks; i++) { const p = (t * 0.5 + rnd(seed * 7 + i)) % 1; ctx.globalAlpha = a * (1 - p) * 0.9; circle(x - w / 2 + rnd(i * 5.3 + seed) * w + Math.sin(t * 3 + i) * 20, y - h * 0.3 - p * h * 1.1, 5 * (1 - p) + 2, i % 2 ? C.flame : C.flameCore); }
+  ctx.restore();
+}
+// lacPalace(x, y, s, t, {fire, night}): the house of lac at Varanavata (palace() in warm lac-red tones) with fire 0..1 climbing it. origin = base centre.
+export function lacPalace(x, y, s = 1, t = 0, { fire = 0 } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const A = '#8A3A34', B = '#6E2A28', D = '#4E1C1E', win = '#2A0E12';
+  // two-storey haveli: flat roofs, jharokha balconies, chhatri pavilions with small curved shikhara tops (no onion domes)
+  ctx.fillStyle = B; ctx.fillRect(-420, -430, 840, 430); ctx.fillStyle = A; ctx.fillRect(-380, -400, 760, 400);
+  ctx.fillStyle = D; ctx.fillRect(-440, -450, 880, 26); ctx.fillRect(-440, -220, 880, 20);
+  for (let i = -3; i <= 3; i++) { ctx.fillStyle = win; ctx.beginPath(); ctx.moveTo(i * 105 - 30, 0); ctx.lineTo(i * 105 - 30, -110); ctx.quadraticCurveTo(i * 105, -150, i * 105 + 30, -110); ctx.lineTo(i * 105 + 30, 0); ctx.fill(); }
+  for (let i = -3; i <= 3; i++) { const wx = i * 105; ctx.fillStyle = D; rr(wx - 44, -330, 88, 90, 8); ctx.fill(); ctx.fillStyle = win; rr(wx - 30, -320, 60, 64, 20); ctx.fill(); ctx.fillStyle = B; ctx.fillRect(wx - 50, -246, 100, 14); }
+  const chhatri = (cx, by, w) => { ctx.fillStyle = D; ctx.fillRect(cx - w / 2, by - 12, w, 12); for (const px of [-w / 2 + 8, w / 2 - 16]) ctx.fillRect(cx + px, by - 90, 8, 80);
+    ctx.fillStyle = B; ctx.fillRect(cx - w / 2 - 10, by - 104, w + 20, 16); ctx.fillStyle = A; ctx.beginPath(); ctx.moveTo(cx - w / 2, by - 104); ctx.quadraticCurveTo(cx - w * 0.3, by - 160, cx, by - 190); ctx.quadraticCurveTo(cx + w * 0.3, by - 160, cx + w / 2, by - 104); ctx.fill();
+    circle(cx, by - 196, 8, C.goldD); };
+  ctx.fillStyle = B; ctx.fillRect(-160, -560, 320, 110); ctx.fillStyle = D; ctx.fillRect(-176, -574, 352, 20);
+  for (let i = -1; i <= 1; i++) { ctx.fillStyle = win; rr(i * 90 - 24, -540, 48, 70, 16); ctx.fill(); }
+  chhatri(-330, -450, 110); chhatri(330, -450, 110); chhatri(0, -574, 140);
+  if (fire > 0) { ctx.fillStyle = `rgba(255,140,60,${0.22 * fire})`; ctx.fillRect(-440, -600, 880, 600);
+    blaze(0, 0, 900, lerp(150, 700, fire), t, { a: Math.min(1, fire * 2), n: 14, seed: 5, sparks: 20 });
+    blaze(-330, -450, 200, 240 * fire, t + 1, { a: fire, n: 5, seed: 9, sparks: 4 }); blaze(330, -450, 200, 240 * fire, t + 2, { a: fire, n: 5, seed: 13, sparks: 4 }); }
+  ctx.restore();
+}
+// tunnelCut(t, {k, fire, walkers}): cross-section at night: the burning lac house on the left at ground level, earth below, and the
+// secret suranga running under it to an exit in the forest on the right. k 0..1 = progress of the family along the tunnel (a diya leads).
+export function tunnelCut(t, { k = 0.5, fire = 1, fy = 640 } = {}) {
+  skyNight(t, { moon: [860, 200], moonR: 60, band: false });
+  for (let i = 0; i < 5; i++) tree(760 + i * 90, fy + 6, 260 + rnd(i) * 120, '#14253C', t);
+  lacPalace(260, fy, 0.5, t, { fire });
+  ctx.fillStyle = '#4A3226'; ctx.fillRect(-300, fy, W + 600, H); ctx.fillStyle = '#5A3E2E'; ctx.fillRect(-300, fy, W + 600, 18);
+  for (let i = 0; i < 4; i++) { ctx.fillStyle = ['#3E2A20', '#452F24', '#3A261C', '#42291F'][i]; ctx.fillRect(-300, fy + 120 + i * 150, W + 600, 70); }
+  for (let i = 0; i < 24; i++) ell(rnd(i * 3.7) * W, fy + 80 + rnd(i * 1.9) * 560, 14 + rnd(i) * 16, 9, '#2E1E16');
+  // tunnel path
+  const P = [[150, fy + 40], [180, fy + 330], [420, fy + 400], [760, fy + 360], [940, fy + 40]];
+  ctx.save(); ctx.strokeStyle = '#1A100C'; ctx.lineWidth = 150; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(...P[0]); for (const p of P.slice(1)) ctx.lineTo(...p); ctx.stroke();
+  ctx.strokeStyle = '#2A1A12'; ctx.lineWidth = 120; ctx.stroke(); ctx.restore();
+  // walkers along it
+  const pt = (u) => { const segs = P.length - 1, f = clamp(u) * segs, i = Math.min(segs - 1, Math.floor(f)), r = f - i; return [lerp(P[i][0], P[i + 1][0], r), lerp(P[i][1], P[i + 1][1], r)]; };
+  const order = [[0, 1.25, 'bhima'], [-0.05, 0.9, 'kunti'], [-0.09, 1, 'm'], [-0.13, 1, 'm'], [-0.17, 0.95, 'm'], [-0.21, 0.95, 'm']];
+  for (const [du, hs, who] of order) { const u = k + du; if (u < 0.02 || u > 0.98) continue; const [px, py] = pt(u); if (who === 'bhima') { glow(px + 30, py + 35 - 100, 160, C.flame, 0.22); diya(px + 26, py + 10 - 60, 0.32, t, 1); }
+    walker(px, py + 55, 118 * hs, t * 6 + du * 20, { bow: false, color: '#0C0810', hair: who === 'kunti', saree: who === 'kunti', bun: true }); }
+}
+// wetCloth(x, y, s, t, {drip, color}): a soaked angavastra twisted into a bundle, dripping water. origin = bundle centre.
+export function wetCloth(x, y, s = 1, t = 0, { drip = 1, color = C.saffron, wet = '#B8722A' } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(-90, -30); ctx.quadraticCurveTo(0, -70, 90, -30); ctx.quadraticCurveTo(110, 30, 60, 70); ctx.quadraticCurveTo(0, 95, -60, 70); ctx.quadraticCurveTo(-110, 30, -90, -30); ctx.fill();
+  ctx.fillStyle = wet; ell(-20, 30, 55, 30, wet); ell(40, 10, 30, 20, wet);
+  ctx.strokeStyle = 'rgba(90,50,20,0.5)'; ctx.lineWidth = 6; for (const dx of [-50, -10, 30, 60]) { ctx.beginPath(); ctx.moveTo(dx, -40); ctx.quadraticCurveTo(dx + 10, 10, dx - 5, 70); ctx.stroke(); }
+  ell(-30, -30, 22, 8, 'rgba(255,255,255,0.35)');
+  if (drip) for (let i = 0; i < 5; i++) { const p = (t * 1.1 + i / 5) % 1, dx = -50 + i * 25; ctx.globalAlpha = drip * (1 - p); ell(dx, 80 + p * 240, 7, 11, '#9FD3FF'); }
+  ctx.restore();
+}
+// banyan(x, y, h, t): wide vat-vriksha with hanging aerial roots (the family rests under it). origin = trunk base.
+export function banyan(x, y, h = 700, t = 0, { color = '#143232', root = '#1C3A34', trunk = '#3A2A24' } = {}) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = trunk; ctx.beginPath(); ctx.moveTo(-70, 0); ctx.quadraticCurveTo(-40, -h * 0.4, -60, -h * 0.62); ctx.lineTo(60, -h * 0.62); ctx.quadraticCurveTo(40, -h * 0.4, 70, 0); ctx.fill();
+  for (let i = 0; i < 9; i++) { const rx = -h * 0.75 + i * h * 0.19, top = -h * (0.62 + rnd(i) * 0.08); line([[rx, top], [rx + Math.sin(t * 0.6 + i) * 6, -h * (0.05 + rnd(i * 3) * 0.35)]], root, 7); }
+  ctx.fillStyle = color; for (const [dx, dy, r] of [[0, -0.8, 0.36], [-0.45, -0.7, 0.3], [0.45, -0.7, 0.3], [-0.78, -0.62, 0.2], [0.78, -0.62, 0.2], [-0.2, -1.0, 0.24], [0.25, -1.0, 0.24]]) { ctx.beginPath(); ctx.arc(dx * h + Math.sin(t * 0.7 + dx) * 4, dy * h, r * h, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
+// BHIMA / family presets
+export const BHIMA = { look: 'epic', big: 1.22, moustache: true, dhoti: '#3E6B4A', dhotiD: '#2F5438', clothC: C.saffron };
+export const KUNTI = { unmarried: true, ascetic: true, saree: '#F2EDE2', sareeD: '#D8CDB2', blouse: '#E6D8BC', border: C.goldD, wrinkle: 0.25 };
+export const BRO = {
+  yudh: { look: 'epic', moustache: true, beard: '#2A1C18', dhoti: C.maroon, dhotiD: C.maroonD, clothC: '#F2E3C2' },
+  arjuna: { look: 'epic', moustache: true, skinC: '#A8724F', skinDC: '#8A5A3C', dhoti: '#F6F1E4', dhotiD: '#D8CDB2', clothC: C.saffron },
+  nakula: { look: 'epic', moustache: true, dhoti: C.blue, dhotiD: C.blueD, clothC: C.gold },
+  sahadeva: { look: 'epic', moustache: true, dhoti: C.teal, dhotiD: '#225E60', clothC: C.cream },
+};
+// bhimaCarry({x, y, s, t, stage, run, sleepy}): Bhima carrying his family (Adi Parva CL): stage 1 = mother on his shoulder, 2 = + the twins on his
+// sides, 3 = + Yudhishthira and Arjuna on his arms. run 0..1 bobs the whole group. origin = Bhima's chest.
+export function bhimaCarry({ x = 540, y = 760, s = 1, t = 0, stage = 3, run = 0, eyes = 'open', mouth = 'soft', k1 = 1, k2 = 1, k3 = 1 } = {}) {
+  const bob = run ? Math.abs(Math.sin(t * 9)) * -18 * run : 0;
+  ctx.save(); ctx.translate(x, y + bob); ctx.scale(s, s);
+  const held = (pre, hx, hy, hs, tilt, k) => { if (k <= 0) return; ctx.save(); ctx.globalAlpha *= Math.min(1, k * 2); hero({ ...pre, x: hx, y: lerp(hy + 60, hy, eo(k)), s: hs, t, tilt, eyes: 'closed', mouth: 'soft', hands: 'down' }); ctx.restore(); };
+  // twins behind the arms, lower at the hips
+  if (stage >= 2) { held(BRO.nakula, -235, 430, 0.44, 0.2, k2); held(BRO.sahadeva, 235, 430, 0.44, -0.2, k2); }
+  hero({ ...BHIMA, x: 0, y: 0, s: 1, t, eyes, mouth, hands: 'down', walk: run ? t * 9 : null });
+  if (stage >= 3) { held(BRO.yudh, -310, 20, 0.44, 0.32, k3); held(BRO.arjuna, 310, 20, 0.44, -0.32, k3); }
+  // forearms wrapped round the held brothers (drawn over them)
+  if (stage >= 3) for (const sx of [-1, 1]) { line([[sx * 150, -100], [sx * 205, 110], [sx * 345, 100]], C.dskinD, 66); line([[sx * 150, -100], [sx * 205, 110], [sx * 345, 100]], C.dskin, 54); }
+  // mother seated on his left shoulder (viewer's left), her hand on his head
+  if (stage >= 1 && k1 > 0) { ctx.save(); ctx.globalAlpha *= Math.min(1, k1 * 2); const ky = lerp(-20, -222, eo(k1));
+    woman({ ...KUNTI, x: -150, y: ky, s: 0.42, t, showLegs: false, hands: 'down', eyes: eyes === 'closed' ? 'closed' : 'down', mouth: 'soft' });
+    ell(-150, ky + 86, 74, 20, KUNTI.sareeD); ell(-150, ky + 80, 68, 16, KUNTI.saree); line([[-205, ky + 86], [-215, ky + 150]], KUNTI.saree, 22); ctx.restore(); }
+  ctx.restore();
+}
