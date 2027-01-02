@@ -24,3 +24,4 @@
 - 2026-12-30 | What the octane number on petrol really means (91 vs 95) | Buying guide | Premium Petrol Won't Make Most Cars Faster #shorts | https://www.youtube.com/shorts/_Ig04neW5Mg | tags 5, hashtags 7
 - 2026-12-31 | Feet on the dashboard: what an airbag does to them | Driving tips & safety | Never Put Your Feet on the Dashboard #shorts | https://www.youtube.com/shorts/BpSbXZ-KKqU | tags 6, hashtags 5
 - 2027-01-01 | Why you must stop fully before shifting into reverse | How car parts work | Stop Grinding Your Car Into Reverse #shorts | https://www.youtube.com/shorts/MJqsWzAibtM | tags 7, hashtags 6
+- 2027-01-02 | Why your indicator clicks twice as fast when a bulb blows | Car tech & features | Your Indicator Ticking Fast Means This #shorts | https://www.youtube.com/shorts/byVDaHFCXGU | tags 5, hashtags 7

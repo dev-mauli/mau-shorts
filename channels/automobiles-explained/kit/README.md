@@ -281,3 +281,13 @@ Example: "Should You Warm Up Your Car?" (58 s, 20 shots). Copy this whole folder
 - Lesson: V.shoe on the clutch pad hides the CLUTCH label; pass labels=false and draw CLUTCH above the pedal arm (290, 240), BRAKE/GAS at y 1030. A right-aligned label left of the shoe gets cut off by the push-in.
 - Lesson: swap a top pill in place (REVERSE → NO SYNCHRO, OR → 1ST FOR A MOMENT) instead of stacking a second pill that lands on the plate or the caption.
 - Lesson: a sheet's timestamp covers the top-left corner; check top pills in a full-size frame before "fixing" them.
+
+## Added 2027-01-02 (Your Indicator Ticking Fast Means This)
+- V.TURN palette (green tell-tale, amber lamps, dead grey) · V.blinkOn(t, rate) flasher ON half at rate flashes/min · V.blinkTimes(t0,t1,rate) ON times for 'tock' cues (ticks synced to the blinking).
+- V.iconTurn(col,dir) / V.turnLamp(x,y,s,on,dir,hl) green turn-arrow tell-tale tile (dir -1 left, +1 right) on V.dashPanel.
+- V.blinkers(x,y,s,{on,dead,hl,red}) amber front / side-repeater / rear indicator lamps on a modern side-view V.car (same x,y,s); returns their screen points. V.topBlink(x,y,s,{side,on,dead,red,ang}) the same on a top-down V.carTop.
+- V.bulbX(x,y,s,{on,broken,led}) x-ray indicator bulb close-up: filament glows, broken 0..1 snaps it red and darkens the glass; led = LED chips instead of a filament.
+- V.flasherX(x,y,s,{t,rate,on,dead,meter,hl,labels}) x-ray flasher circuit: 12V battery → FLASHER box (chip + watching eye) → FRONT / SIDE / REAR bulbs with current dots; dead bulb red, meter = CURRENT bar (red when a bulb is out). Best s 0.94 at (460, 780): wider cuts 12V on the left or FRONT on the right.
+- Lesson: iconTurn's arrow is drawn pointing left at scale 1; check arrow direction in a full-size frame (first draft pointed the wrong way).
+- Lesson: flasher-circuit shots need cam x ≈ 520; a push toward x 640 crops the bulb labels.
+- Lesson: a pill that appears on the last word of a line ("speeds up") shows < 0.6 s; time it on the word before ("drop").

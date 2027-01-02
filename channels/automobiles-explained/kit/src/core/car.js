@@ -3667,3 +3667,128 @@ export function reverseX(x, y, s, t, o = {}) {
   const P = (lx, ly) => [x + lx * s, y + ly * s];
   return { inG: P(gxI, gyB), idler: P(0, iy), out: P(gxO, gyB), contact: P(cx, cy), inShaft: P(gxI, gyB), outShaft: P(gxO, gyB), meshY: y + meshY * s };
 }
+
+// ═════════════ INDICATORS (added for "Your Indicator Ticking Fast Means This") ═════════════
+export const TURN = { green: '#4CC46A', amber: '#FF9F1C', amberHi: '#FFD08A', dead: '#5A5F6B', deadHi: '#7A808C' };
+/** true while a flasher running at rate flashes/min is in its ON half. t = seconds */
+export const blinkOn = (t, rate = 90) => ((t * rate / 60) % 1 + 1) % 1 < 0.5;
+/** times (in [t0, t1)) when a flasher at rate switches ON, for tock cues */
+export function blinkTimes(t0, t1, rate = 90) { const p = 60 / rate, out = []; for (let k = Math.ceil(t0 / p); k * p < t1; k++) out.push(k * p); return out; }
+/** green turn-arrow icon (dashboard symbol), dir -1 left / +1 right, drawn at the origin (~250 wide) */
+export function iconTurn(col, dir = -1) {
+  ctx.save(); ctx.scale(-dir, 1); ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(120, -34); ctx.lineTo(-10, -34); ctx.lineTo(-10, -92); ctx.lineTo(-125, 0); ctx.lineTo(-10, 92); ctx.lineTo(-10, 34); ctx.lineTo(120, 34); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+/** dashboard turn-signal tell-tale tile (lampTile look), on = lit green, dir -1/+1, hl = yellow ring */
+export function turnLamp(x, y, s, on, dir = -1, hl = 0) { lampTile(x, y, s, TURN.green, on ? 1 : 0, (c) => iconTurn(c, dir), hl); }
+/** amber indicator lamps on a MODERN side-view V.car (call right after it with the same x, y, s; car faces right).
+ *  o = { on (bool), dead: 'front'|'side'|'rear' (that lamp stays dark), hl: 'front'|'side'|'rear' yellow ring, red: same keys red ring,
+ *  bob }. Returns screen points { front, side, rear }. */
+export function blinkers(x, y, s, o = {}) {
+  const P = { front: [366, -124], side: [300, -176], rear: [-378, -112] }, out = {};
+  ctx.save(); ctx.translate(x, y + (o.bob || 0) * s); ctx.scale(s, s);
+  for (const k of ['front', 'side', 'rear']) {
+    const [px, py] = P[k], lit = o.on && o.dead !== k;
+    if (lit) { ctx.save(); ctx.globalAlpha = 0.3; circle(px, py, k === 'side' ? 70 : 90, TURN.amber); ctx.globalAlpha = 0.45; circle(px, py, k === 'side' ? 42 : 56, TURN.amber); ctx.restore(); }
+    const col = lit ? TURN.amber : (o.dead === k ? TURN.dead : '#C9781A'), hi = lit ? TURN.amberHi : (o.dead === k ? TURN.deadHi : '#E08E2A');
+    if (k === 'side') { ell(px, py, 28, 15, col); ell(px - 7, py - 4, 11, 5, hi); }
+    else if (k === 'front') { rr(px - 24, py - 14, 44, 28, 9); ctx.fillStyle = col; ctx.fill(); rr(px - 16, py - 9, 16, 8, 3); ctx.fillStyle = hi; ctx.fill(); }
+    else { rr(px - 12, py - 16, 24, 32, 6); ctx.fillStyle = col; ctx.fill(); rr(px - 7, py - 11, 9, 10, 3); ctx.fillStyle = hi; ctx.fill(); }
+    for (const [key, c] of [['hl', C.yellow], ['red', C.red]]) if (o[key] === k) { ctx.beginPath(); ctx.arc(px, py, k === 'side' ? 60 : 72, 0, TAU); ctx.lineWidth = 13; ctx.strokeStyle = c; ctx.stroke(); }
+    out[k] = [x + px * s, y + (py + (o.bob || 0)) * s];
+  }
+  ctx.restore(); return out;
+}
+/** amber indicator corners on a top-down V.carTop (same x, y, s, ang). side -1 left / +1 right; on; dead 'front'|'rear'; red = red ring key */
+export function topBlink(x, y, s, o = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(o.ang || 0); ctx.scale(s, s); const sd = o.side || 1, out = {};
+  for (const [k, py] of [['front', -198], ['rear', 198]]) {
+    const px = sd * 92, lit = o.on && o.dead !== k;
+    if (lit) { ctx.save(); ctx.globalAlpha = 0.4; circle(px, py, 60, TURN.amber); ctx.restore(); }
+    circle(px, py, 20, lit ? TURN.amber : (o.dead === k ? TURN.dead : '#C9781A'));
+    if (o.red === k) { ctx.beginPath(); ctx.arc(px, py, 64, 0, TAU); ctx.lineWidth = 12; ctx.strokeStyle = C.red; ctx.stroke(); }
+    out[k] = [px, py];
+  }
+  ctx.restore(); return out;
+}
+/** x-ray indicator bulb close-up (~300 x 520 at s 1, origin = glass centre). o = { on, broken 0..1 (filament snaps, glass darkens),
+ *  led (LED bulb: tiny chips instead of a filament), t } */
+export function bulbX(x, y, s, o = {}) {
+  const on = o.on ? 1 : 0, br = clamp(o.broken || 0);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (on && br < 0.5) { ctx.save(); ctx.globalAlpha = 0.28; circle(0, 0, 230, TURN.amber); ctx.globalAlpha = 0.35; circle(0, 0, 160, C.yellow); ctx.restore(); }
+  // base
+  rr(-70, 120, 140, 150, 14); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = C.cyan; ctx.stroke();
+  for (let k = 0; k < 3; k++) line([[-70, 150 + k * 40], [70, 165 + k * 40]], C.cyan, 5);
+  circle(0, 290, 18, C.cyan);
+  // glass
+  ctx.beginPath(); ctx.arc(0, 0, 135, Math.PI * 0.72, Math.PI * 2.28); ctx.lineTo(60, 122); ctx.lineTo(-60, 122); ctx.closePath();
+  ctx.fillStyle = br > 0.5 ? '#1A2433' : (on ? 'rgba(255,159,28,0.55)' : C.xnavy); ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = C.cyan; ctx.stroke();
+  ell(-60, -60, 28, 14, br > 0.5 ? '#35506A' : C.white, -0.8);
+  const fc = br > 0.5 ? C.red : (on ? C.yellow : C.cyan);
+  if (o.led) {
+    line([[0, 120], [0, 10]], C.cyan, 10); rr(-50, -40, 100, 60, 10); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.cyan; ctx.stroke();
+    for (const cx of [-28, 0, 28]) { rr(cx - 10, -22, 20, 20, 4); ctx.fillStyle = on ? C.yellow : C.cyan; ctx.fill(); }
+  } else {
+    line([[-40, 120], [-40, -10]], C.cyan, 8); line([[40, 120], [40, -10]], C.cyan, 8);
+    const gap = br * 26, zig = (a, b) => { const pts = []; for (let k = 0; k <= 8; k++) { const u = lerp(a, b, k / 8); pts.push([-40 + u * 80, -10 + (k % 2 ? -22 : 0) - Math.sin(u * Math.PI) * 30]); } return pts; };
+    if (br < 0.05) line(zig(0, 1), fc, 9);
+    else { ctx.save(); ctx.translate(-gap * 0.4, gap * 0.5); line(zig(0, 0.45), fc, 9); ctx.restore(); ctx.save(); ctx.translate(gap * 0.4, gap * 0.7); line(zig(0.55, 1), fc, 9); ctx.restore(); }
+  }
+  ctx.restore();
+}
+/** x-ray flasher circuit (~1000 x 820 at s 1, origin = centre): battery (left) → FLASHER box → three bulb branches FRONT / SIDE / REAR
+ *  (right). o = { t, rate (flashes/min), on (override lamp state), dead: 0|1|2 (dead bulb index), meter 0..1 (current meter shown),
+ *  hl: 'flasher'|0|1|2, labels (bool) }. Current dots run on the wires while ON. Returns { flasher, bulbs:[3], meter, bat } */
+export function flasherX(x, y, s, o = {}) {
+  const t = o.t || 0, rate = o.rate || 90, on = o.on ?? blinkOn(t, rate), dead = o.dead ?? -1;
+  const live = [0, 1, 2].filter((i) => i !== dead).length, BY = [-300, 0, 300], BX = 330, FX = -110;
+  const out = { bulbs: [] };
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  // wires
+  const wire = (pts, act, i) => { line(pts, act ? C.yellow : C.cyan, 8);
+    if (act) { let Ltot = 0; const segs = []; for (let k = 1; k < pts.length; k++) { const d = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); segs.push(d); Ltot += d; }
+      for (let j = 0; j < Ltot / 70; j++) { let u = ((j * 70 + t * 260) % Ltot); let k = 0; while (u > segs[k] && k < segs.length - 1) { u -= segs[k]; k++; }
+        const a = pts[k], b = pts[k + 1], f = u / segs[k]; circle(lerp(a[0], b[0], f), lerp(a[1], b[1], f), 11, C.white); } } };
+  wire([[-370, -60], [-370, -200], [FX - 110, -200], [FX - 110, -60]], on, -1);
+  for (let i = 0; i < 3; i++) wire([[FX + 100, BY[i] * 0.2], [150, BY[i] * 0.2], [150, BY[i]], [BX - 60, BY[i]]], on && i !== dead, i);
+  // battery
+  rr(-440, -60, 140, 110, 12); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = C.cyan; ctx.stroke();
+  rr(-420, -78, 26, 18, 4); ctx.fillStyle = C.cyan; ctx.fill(); rr(-346, -78, 26, 18, 4); ctx.fill();
+  ctx.font = '900 40px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.cyan; ctx.fillText('12V', -370, -4);
+  out.bat = [x + -370 * s, y + 0];
+  // flasher box
+  const hf = o.hl === 'flasher';
+  rr(FX - 110, -130, 220, 260, 24); ctx.fillStyle = C.xnavy; ctx.fill(); ctx.lineWidth = hf ? 12 : 9; ctx.strokeStyle = hf ? C.yellow : C.cyan; ctx.stroke();
+  rr(FX - 60, -70, 120, 90, 10); ctx.fillStyle = on ? C.yellow : '#1C3A55'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.cyan; ctx.stroke();
+  for (let k = 0; k < 4; k++) { line([[FX - 60 + 20 + k * 27, -70], [FX - 60 + 20 + k * 27, -88]], C.cyan, 5); line([[FX - 60 + 20 + k * 27, 20], [FX - 60 + 20 + k * 27, 38]], C.cyan, 5); }
+  // the "eye" that watches current
+  ell(FX, 80, 44, 24, C.white); circle(FX, 80, 16, C.ink);
+  out.flasher = [x + FX * s, y - 140 * s];
+  // bulbs
+  const names = ['FRONT', 'SIDE', 'REAR'];
+  for (let i = 0; i < 3; i++) {
+    const lit = on && i !== dead, bx = BX, by = BY[i];
+    if (lit) { ctx.save(); ctx.globalAlpha = 0.35; circle(bx, by, 100, TURN.amber); ctx.restore(); }
+    ctx.beginPath(); ctx.arc(bx, by, 62, 0, TAU); ctx.fillStyle = i === dead ? '#1A2433' : (lit ? TURN.amber : C.xnavy); ctx.fill();
+    ctx.lineWidth = o.hl === i ? 13 : 8; ctx.strokeStyle = o.hl === i ? C.yellow : (i === dead ? C.red : C.cyan); ctx.stroke();
+    rr(bx - 80, by - 26, 24, 52, 6); ctx.fillStyle = C.cyan; ctx.fill();
+    if (i === dead) { line([[bx - 30, by - 8], [bx - 8, by - 20], [bx + 4, by + 2]], C.red, 7); line([[bx + 12, by + 6], [bx + 30, by - 10]], C.red, 7); }
+    else line([[bx - 30, by + 6], [bx - 15, by - 14], [bx, by + 6], [bx + 15, by - 14], [bx + 30, by + 6]], lit ? C.white : C.cyan, 7);
+    if (o.labels !== false) { ctx.font = '900 42px Inter'; ctx.textAlign = 'left'; ctx.fillStyle = C.white; ctx.fillText(names[i], bx + 84, by + 2); }
+    out.bulbs.push([x + bx * s, y + by * s]);
+  }
+  // current meter (under the flasher)
+  const m = clamp(o.meter || 0);
+  if (m > 0) {
+    ctx.save(); ctx.globalAlpha = m; const lv = on ? live / 3 : 0, mx = FX - 170, my = 250, mw = 340;
+    rr(mx, my, mw, 56, 28); ctx.fillStyle = '#12304A'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.cyan; ctx.stroke();
+    if (lv > 0) { rr(mx + 8, my + 8, (mw - 16) * lv, 40, 20); ctx.fillStyle = live < 3 ? C.red : C.yellow; ctx.fill(); }
+    line([[mx + 8 + (mw - 16), my - 10], [mx + 8 + (mw - 16), my + 66]], C.white, 5);
+    ctx.font = '900 40px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = C.cyan; ctx.fillText('CURRENT', FX, my + 110);
+    out.meter = [x + FX * s, y + (my + 28) * s];
+    ctx.restore();
+  }
+  ctx.restore(); return out;
+}
